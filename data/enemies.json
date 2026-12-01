@@ -393422,5 +393422,38 @@
       "230444": 1,
       "230447": 1
     }
+  },
+  "712105": {
+    "enemy_id": 712105,
+    "name": "惨禍：エレーナ・パステルコワ",
+    "asset_id": "145302",
+    "hp": 710522,
+    "attack": 9598,
+    "defense": 7651,
+    "speed": 511,
+    "hp_grade": 5,
+    "attack_grade": 2,
+    "defense_grade": 3,
+    "speed_grade": 2,
+    "critical_rate": 0.18000000715255737,
+    "critical_rate_grade": 3,
+    "attribute": 1,
+    "type": 2,
+    "role_type": 3,
+    "rarity": 9,
+    "skill_ids": [
+      210149,
+      220509,
+      220510,
+      220511,
+      230541
+    ],
+    "skill_levels": {
+      "210149": 10,
+      "220509": 10,
+      "220510": 10,
+      "220511": 10,
+      "230541": 10
+    }
   }
 }

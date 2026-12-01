@@ -1978,5 +1978,38 @@
     ],
     "position": 2,
     "party_id": 400300
+  },
+  "712105": {
+    "enemy_id": 712105,
+    "name": "惨禍：エレーナ・パステルコワ",
+    "character_name": "エレーナ・パステルコワ",
+    "asset_id": "145302",
+    "hp": 710522,
+    "attack": 9598,
+    "defense": 7651,
+    "speed": 511,
+    "hp_grade": 5,
+    "attack_grade": 2,
+    "defense_grade": 3,
+    "speed_grade": 2,
+    "critical_rate": 0.18000000715255737,
+    "critical_rate_grade": 3,
+    "attribute": 1,
+    "type": 2,
+    "role_type": 3,
+    "rarity": 9,
+    "action_point": 4,
+    "passive_point": 4,
+    "enemy_flags": 1,
+    "character_team_master_id": 601,
+    "skill_ids": [
+      210149,
+      220509,
+      220510,
+      220511,
+      230541
+    ],
+    "position": 2,
+    "party_id": 400305
   }
 }

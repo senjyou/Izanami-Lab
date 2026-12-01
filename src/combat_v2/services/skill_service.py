@@ -15139,8 +15139,28 @@ class SkillService:
         # 优先复用_block_damage_targets缓存（与damage效果共享索敌），否则select_targets
         sf_target_type = getattr(effect, 'target_type', 'self') or 'self'
         sf_targets = []
+        sf_flags = getattr(effect, 'flags', {}) or {}
         if sf_target_type == "self":
             sf_targets = [caster]
+        elif sf_flags.get('lowest_hp_priority'):
+            # 「最もHP割合の低い味方単体」：候选为**全部存活友方（含施法者）**，按 HP 比例升序
+            # （万分位截断、同值按距离）。不能走 select_targets —— ally_single 映射 FRIENDS
+            # （不含施法者），单挑/无其他友方时会选中空集而整条盾效果丢失
+            # （220510 のぼせないようにね！实测：敌方单挑时盾恒不生效）。
+            # 参考 aura 路径同名分支（约 L9173）与 heal 路径（约 L7692）。
+            if self.target_service:
+                from src.entities_v2.enums import Side as _SideSFD
+                _ally_team = (battlefield.friend_team if caster.side == _SideSFD.ALLY
+                              else battlefield.enemy_team)
+                _all_allies = [u for u in _ally_team if u.is_alive]
+                if _all_allies:
+                    _all_allies.sort(key=lambda u: (
+                        int(u.current_hp / max(u.max_hp, 1) * 10000) / 10000,
+                        self.target_service._get_sort_key(caster, u)))
+                    sf_targets = [_all_allies[0]]
+                    _log.info("[SHIELD_FROM_DMG] %s: lowest_hp_priority -> %s (hp_pct=%.1f%%)",
+                              caster.name, sf_targets[0].name,
+                              sf_targets[0].current_hp / max(sf_targets[0].max_hp, 1) * 100)
         else:
             cached_targets = getattr(self, '_block_damage_targets', None)
             if cached_targets is not None and isinstance(cached_targets, dict) and sf_target_type in cached_targets:

@@ -121527,7 +121527,9 @@
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
-            "flags": {},
+            "flags": {
+              "lowest_hp_priority": true
+            },
             "ignore_defense": 0,
             "ignore_shield": 0
           }
@@ -121597,7 +121599,8 @@
       "手动配置: Block1 enemy_single_lowest_hp_ratio 威力 EN攻击(is_en_attack)；Block2 adjacent_enemies 威力50 EN 2体（字面常数50，无tag）。",
       "Block3 shield_from_damage 于 ally_single（技能级 display_target_priority=7 = HP比例最低），value_tag=shield(与ダメージ×N%)。",
       "Block4 (self_has_mark 湯上り) 自身 add_ep 1；Block5 (self_lacks_mark 湯上り) 自身 heal 最大HP×10%（heal_base=max_hp, value=10）。",
-      "damage 使用 enemy_single_lowest_hp_ratio（技能开始HP快照 + 万分位截断），adjacent_enemies 复用其主目标。"
+      "damage 使用 enemy_single_lowest_hp_ratio（技能开始HP快照 + 万分位截断），adjacent_enemies 复用其主目标。",
+      "Block3 改用 flags.lowest_hp_priority=True（候选=全部存活友方含施法者，HP 比例万分之一截断升序）。原 ally_single + 技能级 priority=7 走 select_targets(ally_single→FRIENDS 不含自身)，在无其他存活友方时选中空集 → 盾整条丢失；己方版同样存在该缺陷，同步修正。"
     ]
   },
   "120197": {
@@ -122184,6 +122187,564 @@
       "手动配置: Block1 味方後列横一列(ally_back → force BACK row) dmg_taken_down value_tag=dmg, 3回被弾まで(attack_limited=3, duration_type=attack, stackable)。",
       "Block2 (self_hp_above 60): 自身 mark「湯上り」(is_buff_mark, unremovable=自身以外解除不可, duration=-1) + 自身 dmg_taken_down 15.0(字面常数, unremovable) 带 linked_mark=湯上り（湯上り消失时联动解除）。",
       "原文「後列優先で味方横一列」：技能级 display_target_priority=2(BACK_LINE) 与 target_type=ally_back 双保险；若场上无後列友方则本技能不赋予减伤（无「回退到自身前排」分支，见文档引擎缺口G2）。"
+    ]
+  },
+  "210149": {
+    "skill_id": 210149,
+    "name": "必殺カウンター、わわっ！？",
+    "skill_type": 3,
+    "resource_cost": 8,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "dmg_taken_down",
+            "target_type": "ally_all",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": -1,
+            "duration_type": "hit",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true,
+              "hit_limited": 5
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "active_level_min",
+          "value": 5
+        },
+        "effects": [
+          {
+            "effect_type": "heal_over_time",
+            "target_type": "ally_all",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "cure",
+            "value_source": null,
+            "duration": 2,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "heal_base": "atk",
+              "value_type": "percent"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "add_status",
+            "target_type": "enemy_all",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "debuff",
+            "value_source": null,
+            "duration": 2,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "status_type": "action_damage",
+              "is_en_attack": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 5,
+    "display_target_type": 2,
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文 Lv1-4：味方全体に 5ヒットまで被ダメ減少{dmg}%（dmg tag Lv1=32.5 → Lv3=50）。",
+      "原文 Lv5+：追加 HOT（威力{cure}, 2行動）与敌全体 攻撃力{debuff}% の継続ダメージ（2行動）。",
+      "cure/debuff 两个 tag 在 Lv1-4 = 0.0、Lv5+ 才有值（敌方进阶点=5，己方为 Lv11），故 Block2 用 active_level_min=5 门控；否则 Lv1-4 会产生 0% HOT 与 action_damage 保底 1 点白伤。",
+      "「5ヒットまで」按原文口径用 hit_limited（damage_service 已有防守侧 per-hit 消耗路径，G1 已修）。",
+      "ally_all → SELF_AND_FRIENDS（含自身），符合「味方全体」。"
+    ]
+  },
+  "220509": {
+    "skill_id": 220509,
+    "name": "サウナでゆっくり♪",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": 2,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": {
+      "type": "self_hp_below",
+      "value": 60
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "heal",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "heal_base": "atk",
+              "value_type": "percent"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "self_has_mark",
+          "mark_name": "湯上り"
+        },
+        "effects": [
+          {
+            "effect_type": "remove_mark",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "湯上り",
+              "remove_all": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": null,
+    "display_target_type": 1,
+    "parse_status": "manual",
+    "parse_notes": [
+      "Block1 自身 heal value_tag=威力（heal_base=atk, percent）。敌方 威力 Lv1=35 → Lv10=55。",
+      "Block2（self_has_mark 湯上り）：remove_mark 自身，默认 remove_linked=True 联动移除随湯上り解除的 15% 被ダメ減少（同己方 120195 口径）。",
+      "原文「自身のHPが60%以上の場合、このスキルは発動しない」→ global_condition self_hp_below 60。"
+    ]
+  },
+  "220510": {
+    "skill_id": 220510,
+    "name": "のぼせないようにね！",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single_lowest_hp_ratio",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "is_en_attack": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "adjacent_enemies",
+            "target_identifier": null,
+            "value": 50.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "is_en_attack": true,
+              "target_count": 2
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 3,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "shield_from_damage",
+            "target_type": "ally_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "shield",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "lowest_hp_priority": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 4,
+        "condition": {
+          "type": "self_has_mark",
+          "mark_name": "湯上り"
+        },
+        "effects": [
+          {
+            "effect_type": "add_ep",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 1,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 5,
+        "condition": {
+          "type": "self_lacks_mark",
+          "mark_name": "湯上り"
+        },
+        "effects": [
+          {
+            "effect_type": "heal",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 0.5,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "heal_base": "max_hp",
+              "value_type": "percent"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": 7,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "Block1 enemy_single_lowest_hp_ratio 威力 EN攻击。敌方 威力 Lv1=100 → Lv3=156（Lv3 之后封顶）。",
+      "Block2 adjacent_enemies 威力50（字面常数，无 tag）EN 2体。",
+      "Block3 shield_from_damage 于 ally_single（FRIENDS 不含自身）；技能级 display_target_priority=7（LOWEST_HP_PERCENT）实现「最もHP割合の低い味方単体」。改为 flags.lowest_hp_priority=True 走「全部存活友方（含施法者）按 HP 比例升序」，与 aura/heal 路径同名分支一致；原 ally_single+priority=7 在敌方单挑时无人可选 → 盾丢失（真 bug）。",
+      "Block4/5 用 self_has_mark / self_lacks_mark 互斥分支。",
+      "【与己方差异】敌方 Block5 heal = 最大HP×0.5%，己方 120196 = 最大HP×10%（陷阱 6：敌方 cure 值被削弱）。",
+      "shield tag：敌方 Lv1-3=150、Lv10=200；己方为 Lv10=150 / Lv15=200（进阶点不同）。"
+    ]
+  },
+  "220511": {
+    "skill_id": 220511,
+    "name": "火力上げてくよ！",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": {
+          "type": "self_has_mark",
+          "mark_name": "湯上り"
+        },
+        "effects": [
+          {
+            "effect_type": "add_status",
+            "target_type": "enemy_single_lowest_hp_ratio",
+            "target_identifier": null,
+            "value": 15.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 2,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "status_type": "action_damage",
+              "is_en_attack": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "add_ep",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 1,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "self_lacks_mark",
+          "mark_name": "湯上り"
+        },
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single_lowest_hp_ratio",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "is_en_attack": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "heal",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 0.5,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "heal_base": "max_hp",
+              "value_type": "percent"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": 7,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "Block1（self_has_mark 湯上り）：敌 add_status(action_damage) 2行動 value=15.0（攻撃力×15%，字面常数，TemplateTags 无对应 tag）+ 自身 add_ep 1。",
+      "Block2（self_lacks_mark 湯上り）：enemy_single_lowest_hp_ratio 威力 EN攻击 + 自身 heal 最大HP×0.5%。",
+      "【与己方差异】敌方 heal = 最大HP×0.5%，己方 120197 = 最大HP×10%；敌方 威力 Lv1=100 → Lv5=156 → Lv10=212（己方 Lv15=212）。",
+      "两分支由 block condition 互斥。"
+    ]
+  },
+  "230541": {
+    "skill_id": 230541,
+    "name": "これがととのいだー！",
+    "skill_type": 2,
+    "resource_cost": 2,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_turn_start",
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "dmg_taken_down",
+            "target_type": "ally_back",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": -1,
+            "duration_type": "hit",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true,
+              "hit_limited": 3
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "self_hp_above",
+          "value": 60
+        },
+        "effects": [
+          {
+            "effect_type": "mark",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 1,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "湯上り",
+              "is_buff_mark": true,
+              "unremovable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "dmg_taken_down",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 15.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "unremovable": true,
+              "linked_mark": "湯上り"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": 2,
+    "display_target_range": 6,
+    "display_target_type": 2,
+    "parse_status": "manual",
+    "parse_notes": [
+      "Block1 味方後列横一列（ally_back，後列为空时回退前列，G2 已修）dmg_taken_down value_tag=dmg，3ヒットまで（hit_limited=3）。敌方 dmg tag Lv1=32.5 → Lv3=50 → Lv10=67.5。",
+      "Block2（self_hp_above 60）：自身 mark「湯上り」（is_buff_mark、unremovable=自身以外解除不可、永続）+ 自身 dmg_taken_down 15.0（字面常数，unremovable，linked_mark=湯上り 联动解除）。",
+      "技能级 display_target_priority=2（BACK_LINE）+ target_type=ally_back 双保险，与己方 130203 同构。"
     ]
   }
 }

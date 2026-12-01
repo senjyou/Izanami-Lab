@@ -104129,5 +104129,269 @@
       }
     },
     "display_info": {}
+  },
+  "210149": {
+    "skill_id": 210149,
+    "name": "必殺カウンター、わわっ！？",
+    "skill_type": 3,
+    "skill_kind": 2,
+    "resource_cost": 8,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      },
+      {
+        "level": 5,
+        "value": 6
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "味方全体に対し、5ヒットまで被ダメージを{dmg}%減少させる効果を付与する"
+      },
+      {
+        "min_level": 5,
+        "template": "味方全体に対し、5ヒットまで被ダメージを{dmg}%減少させる効果を付与する。\nさらに味方全体に2行動の間、行動時に威力{cure}でHPを回復する効果を付与し、敵全体に2行動の間、攻撃力{debuff}%の継続ダメージを与える"
+      }
+    ],
+    "template_tags": {
+      "dmg": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 32.5
+          },
+          {
+            "level": 3,
+            "value": 50.0
+          }
+        ]
+      },
+      "cure": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 0.0
+          },
+          {
+            "level": 4,
+            "value": 0.0
+          },
+          {
+            "level": 5,
+            "value": 10.0
+          },
+          {
+            "level": 10,
+            "value": 15.0
+          }
+        ]
+      },
+      "debuff": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 0.0
+          },
+          {
+            "level": 4,
+            "value": 0.0
+          },
+          {
+            "level": 5,
+            "value": 10.0
+          },
+          {
+            "level": 10,
+            "value": 15.0
+          }
+        ]
+      }
+    }
+  },
+  "220509": {
+    "skill_id": 220509,
+    "name": "サウナでゆっくり♪",
+    "skill_type": 1,
+    "skill_kind": 4,
+    "resource_cost": 1,
+    "cooldown": 2,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 8
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "自身のHPを威力{威力}で回復する。\n自身が「湯上り」状態の場合、「湯上り」を解除する。\n自身のHPが60%以上の場合、このスキルは発動しない"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 35.0
+          },
+          {
+            "level": 5,
+            "value": 45.0
+          },
+          {
+            "level": 10,
+            "value": 55.0
+          }
+        ]
+      }
+    }
+  },
+  "220510": {
+    "skill_id": 220510,
+    "name": "のぼせないようにね！",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 11
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "最もHP割合が低い敵単体を対象として威力{威力}でEN攻撃し、最もHP割合の低い味方単体に対して与えたダメージ×{shield}%分のシールドを与える。\nさらに対象の敵単体に隣接する敵2体に対して威力50でEN攻撃する。\n加えて自身が「湯上り」状態の場合、自身のEXゲージを1加算する。\n自身が「湯上り」状態ではない場合、自身のHPを最大HP×0.5%回復する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 100.0
+          },
+          {
+            "level": 3,
+            "value": 156.0
+          }
+        ]
+      },
+      "shield": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 150.0
+          },
+          {
+            "level": 3,
+            "value": 150.0
+          },
+          {
+            "level": 10,
+            "value": 200.0
+          }
+        ]
+      }
+    }
+  },
+  "220511": {
+    "skill_id": 220511,
+    "name": "火力上げてくよ！",
+    "skill_type": 1,
+    "skill_kind": 3,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 13
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "自身が「湯上り」状態の場合、最もHP割合が低い敵単体に対し2行動の間、攻撃力×15%の継続ダメージを与え、自身のEXゲージを1加算する。\n自身が「湯上り」状態ではない場合、最もHP割合が低い敵単体に対して威力{威力}でEN攻撃し、自身のHPを最大HP×0.5%回復する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 100.0
+          },
+          {
+            "level": 5,
+            "value": 156.0
+          },
+          {
+            "level": 10,
+            "value": 212.0
+          }
+        ]
+      }
+    }
+  },
+  "230541": {
+    "skill_id": 230541,
+    "name": "これがととのいだー！",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 2,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "ターン開始時に発動。後列優先で味方横一列に対し、3ヒットまで被ダメージを{dmg}%減少させる効果を付与する。\nさらに自身のHPが60%以上の場合、自身に対し「湯上り」（自身以外解除不可）と、被ダメージを15%減少させる効果を付与する。被ダメージ減少効果は解除不可だが、「湯上り」と同時に解除される"
+      }
+    ],
+    "template_tags": {
+      "dmg": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 32.5
+          },
+          {
+            "level": 3,
+            "value": 50.0
+          },
+          {
+            "level": 10,
+            "value": 67.5
+          }
+        ]
+      }
+    }
   }
 }
