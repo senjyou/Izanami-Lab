@@ -1347,6 +1347,14 @@ class SkillService:
             # 例如 シャル・ウィ・ダンス？(210100): damage→enemy_single_lowest_hp_ratio(1体),
             #   spd_down→enemy_all(5体)。ノーブル・グレイス是spd_down目标但非damage目标，
             #   合并后all_block_targets含全部5体，アイギスランパード/代助一避均可触发。
+            _damage_effect_pairs = set()
+            _damage_target_types = set()
+            for _b in resolved.effect_blocks:
+                for _e in _b.effects:
+                    if getattr(_e, 'effect_type', None) in ATTACK_DAMAGE_EFFECT_TYPES:
+                        _tt_ = getattr(_e, 'target_type', None)
+                        _damage_target_types.add(_tt_)
+                        _damage_effect_pairs.add((getattr(_e, 'effect_type', None), _tt_))
             _seen_nd_ids = set(_pt.unit_id for _pt in self._pre_scanned_cover_candidates)
             for _nd_block in resolved.effect_blocks:
                 # 条件确定性失败的block不会执行，其非伤害效果目标不计入预扫描
@@ -1383,13 +1391,77 @@ class SkillService:
                                 # 避免又退化成最近目标造成幻影触发
                                 _nd_targets = []
                         else:
-                            _nd_range = self._resolve_target_range(_nd_tt)
+                            # 特殊索敌类型（highest_atk / lowest_hp_ratio / column_* / row_* …）
+                            # **必须先取全部候选再后过滤**，不能先按显示范围（ONE_PAWN/LINE/COLUMN）
+                            # 缩窄：否则 select_targets 会先按「最近」选出 1 人/一排，后过滤已无从选择。
+                            # 这与实际 damage 执行路径一致（那边同样先 ALL_PAWNS 再
+                            # _postfilter_damage_targets）。
+                            #
+                            # 实测 220512（モーレツドリブル）：
+                            #   - remove_shield 的 enemy_single_highest_atk 缩到最近的 mood(ATK5000)，
+                            #     真实最高ATK是暴風小隊長(8000)；
+                            #   - spd_down / dmg_dealt_down 的 enemy_column_highest_atk 落到最近一排。
+                            # 这些假目标并入 all_block_targets 后，令 130013 代助一避 的
+                            # target_is_front_ally 误判成立（未挨打的正前方友方白拿 Evade）。
+                            #
+                            # consume_stealth=False 保证预扫描只模拟重定向、不实际消费ステルス；
+                            # 另外「跟随攻击目标」的附加效果（add_status 等）不在此重复索敌，
+                            # 见下方 _ND_FOLLOWS_ATTACK。
+                            _ND_COLUMN_ROW_TYPES = {
+                                "enemy_column_furthest", "enemy_column_mark_priority",
+                                "enemy_column_highest_atk", "enemy_column_highest_hp_ratio",
+                                "enemy_column_highest_damage_dealt",
+                                "enemy_column_lowest_mark_count",
+                                "enemy_row_highest_atk", "enemy_row_others",
+                                "enemy_row_of_lowest_mark_count",
+                                "enemy_row_lowest_mark_count",
+                            }
+                            _ND_SPECIAL_TYPES = _ND_COLUMN_ROW_TYPES | {
+                                "enemy_single_highest_atk", "enemy_single_highest_spd",
+                                "enemy_single_lowest_spd", "enemy_single_furthest",
+                                "enemy_single_highest_hp_ratio", "enemy_single_lowest_hp_ratio",
+                                "enemy_single_highest_current_hp", "enemy_single_highest_max_hp",
+                                "enemy_single_lowest_max_hp", "enemy_single_lowest_def",
+                                "enemy_single_lowest_hp", "enemy_single_highest_hp",
+                                "enemy_single_highest_mark_count",
+                                "enemy_single_lowest_mark_count",
+                                "enemy_single_highest_crit_rate",
+                                "enemy_single_highest_hp_ratio_en_priority",
+                            }
+                            # 「跟随攻击目标」的附加效果不参与独立索敌：
+                            # add_status / add_status_to_attack 等的 target_type 指的是
+                            # **被施加状态的人**（就是本技能 damage 已选中的目标），
+                            # 自己再算一次会把 stealth 消费两遍
+                            # （120025: damage 与 add_status 都是 enemy_single_furthest，
+                            #  重复消费使 duration 3 减不到 2）。
+                            #
+                            # 注意不能只按 target_type 字符串去重：220512 的
+                            # remove_shield 与 damage 同为 enemy_single_highest_atk，
+                            # 但 remove_shield 必须按「真实最高ATK + stealth 重定向」
+                            # 自己算一次，否则退化成「最近」而选错人。
+                            _ND_FOLLOWS_ATTACK = {
+                                "add_status", "add_status_to_attack", "carried_debuff",
+                                "enchant_damage", "add_damage", "add_damage_to_attack",
+                            }
+                            _is_col_row_nd = _nd_tt in _ND_COLUMN_ROW_TYPES
+                            _is_special_nd = ((_nd_tt in _ND_SPECIAL_TYPES or _is_col_row_nd)
+                                              and _nd_et not in _ND_FOLLOWS_ATTACK)
+                            _nd_range = (self._resolve_target_range("enemies")
+                                         if _is_special_nd
+                                         else self._resolve_target_range(_nd_tt))
                             _nd_tso = type('obj', (object,), {
                                 'display_target_type': self._resolve_target_type(_nd_tt),
                                 'display_target_range': _nd_range,
                                 'display_target_priority': self._current_skill_priority,
+                                'target_type_name': _nd_tt,
                             })()
                             _nd_targets = self.target_service.select_targets(_nd_tso, caster, battlefield)
+                            if _is_special_nd:
+                                _nd_targets = self._postfilter_damage_targets(
+                                    _nd_tt, _nd_targets, caster,
+                                    getattr(_nd_effect, 'flags', {}) or {},
+                                    consume_stealth=False,
+                                )
                         for _pt in _nd_targets:
                             if _pt.unit_id not in _seen_nd_ids and _pt.is_alive and _pt.side != caster.side:
                                 _seen_nd_ids.add(_pt.unit_id)

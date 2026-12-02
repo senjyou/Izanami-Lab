@@ -7,7 +7,7 @@
 import os
 import tkinter as tk
 from tkinter import ttk
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 
 from gui.constants import (
     ELEMENT_NAMES,
@@ -15,6 +15,7 @@ from gui.constants import (
     ROLE_TYPE_NAMES,
     RARITY_NAMES,
     ENEMY_IMAGE_DIR,
+    AVATAR_DIR,
 )
 from gui.widgets.modal import _bind_modal_minimize_restore
 
@@ -25,10 +26,26 @@ class EnemyDetailDialog(tk.Toplevel):
     # 敌方位置名称映射
     POSITION_NAMES = {1: "左前", 2: "中前", 3: "右前", 4: "左后", 5: "中后", 6: "右后"}
 
-    def __init__(self, parent, app, enemy_data: Dict[str, Any], title="敌方详情"):
+    def __init__(self, parent, app, enemy_data: Dict[str, Any], title="敌方详情",
+                 stats_override: Optional[Dict[str, Any]] = None,
+                 avatar_cid: Optional[int] = None,
+                 meta_lines: Optional[list] = None):
+        """
+        Args:
+            enemy_data: 敌方条目（需含 name/hp/attack/defense/speed/critical_rate/
+                attribute/type/role_type/rarity/action_point/passive_point/skill_ids）
+            stats_override: 覆盖显示用的面板数值（如战术演习的阶段加成后数值）。
+                只影响展示，不改变 enemy_data 原始值。
+            avatar_cid: 指定用 roles/avatars 目录下的同名角色头像 ID。
+                缺省时按 enemy_data["model_asset_id"] 去 enemies（横版）目录取图。
+            meta_lines: 追加显示在基本信息区的额外行（如「阶段: 5」）。
+        """
         super().__init__(parent)
         self.app = app
         self.enemy_data = enemy_data
+        self._stats_override = stats_override or {}
+        self._avatar_cid = avatar_cid
+        self._meta_lines = meta_lines or []
         self._avatar_photo = None  # 保持头像引用避免被GC回收
 
         self.title(title)
@@ -89,14 +106,32 @@ class EnemyDetailDialog(tk.Toplevel):
         top_frame = tk.Frame(content, bg=s["bg"])
         top_frame.pack(fill="x", padx=10, pady=5)
 
-        # 头像（原图300x144，缩放到250x120保持比例）
-        AVATAR_W, AVATAR_H = 250, 120
+        # 头像：按**原图实际宽高比**等比缩放，不硬压。
+        # 两套素材比例差很大：
+        #   enemies/（横版）300x144 = 2.08:1  → 展示区按 ~250x120
+        #   avatars/（竖版）141x180 = 0.78:1  → 展示区按 ~150x190
+        # 之前一律压成 250x120，竖版头像被横向拉伸变形。
+        MAX_W, MAX_H = 250, 190
+        avatar_path_kind, src_path = self._resolve_avatar_path()
+        src_w, src_h = self._image_size(src_path) if src_path else (0, 0)
+
+        if src_w > 0 and src_h > 0:
+            # 只缩小、不放大：原图小于展示上限时保持原始像素尺寸，
+            # 避免小图被拉糊（竖版 avatar 141x180 比 250x190 上限小）。
+            scale = min(MAX_W / src_w, MAX_H / src_h, 1.0)
+            AVATAR_W = max(1, int(src_w * scale))
+            AVATAR_H = max(1, int(src_h * scale))
+        else:
+            AVATAR_W, AVATAR_H = 250, 120
+
         avatar_canvas = tk.Canvas(top_frame, width=AVATAR_W, height=AVATAR_H,
                                    bg=s["bg"], highlightthickness=0)
         avatar_canvas.pack(side=tk.LEFT, padx=(0, 10))
 
-        photo = self._load_enemy_avatar(
-            self.enemy_data.get("model_asset_id", ""), AVATAR_W, AVATAR_H)
+        photo = (self._load_avatar_by_cid(self._avatar_cid, AVATAR_W, AVATAR_H)
+                 if self._avatar_cid
+                 else self._load_enemy_avatar(
+                     self.enemy_data.get("model_asset_id", ""), AVATAR_W, AVATAR_H))
         if photo:
             self._avatar_photo = photo
             avatar_canvas.create_image(AVATAR_W // 2, AVATAR_H // 2,
@@ -111,26 +146,45 @@ class EnemyDetailDialog(tk.Toplevel):
         info_frame.pack(side=tk.LEFT, fill="y")
 
         name = self.enemy_data.get("name", "???")
-        level = self.enemy_data.get("level", 1)
-        slot = self.enemy_data.get("slot", 1)
-        pos_text = self.POSITION_NAMES.get(slot, f"位置{slot}")
+
+        # 站位：对抗压制战用 slot(1-6)，战术演习用 position(1-6)，两者同义。
+        # 之前只认 slot，战术演习取不到就默认 1（显示成左前）。
+        pos_num = self.enemy_data.get("position")
+        if pos_num is None:
+            pos_num = self.enemy_data.get("slot")
+        pos_text = self.POSITION_NAMES.get(pos_num, "未知") if pos_num else "未知"
 
         ttk.Label(info_frame, text=name,
                    font=("Microsoft YaHei UI", 14, "bold")).pack(anchor="w")
-        ttk.Label(info_frame, text=f"等级: {level}",
-                   font=("Microsoft YaHei UI", 10)).pack(anchor="w", pady=(5, 0))
+        # 等级：仅当条目**确实带 level** 时才显示。
+        # 战术演习的敌方数据没有 level 字段（作战等级不参与模拟），
+        # 之前 get("level", 1) 会凭空造出一个「等级: 1」的无用信息。
+        level = self.enemy_data.get("level")
+        if level is not None:
+            ttk.Label(info_frame, text=f"等级: {level}",
+                       font=("Microsoft YaHei UI", 10)).pack(anchor="w", pady=(5, 0))
         ttk.Label(info_frame, text=f"位置: {pos_text}",
-                   font=("Microsoft YaHei UI", 10)).pack(anchor="w")
+                   font=("Microsoft YaHei UI", 10)).pack(anchor="w",
+                   pady=(5, 0) if level is None else 0)
+        for line in self._meta_lines:
+            ttk.Label(info_frame, text=line,
+                      font=("Microsoft YaHei UI", 10)).pack(anchor="w")
 
         # ── 中部：属性网格 ──
         stats_frame = ttk.LabelFrame(content, text="属性")
         stats_frame.pack(fill="x", padx=10, pady=5)
 
-        hp = self.enemy_data.get("hp", 0)
-        attack = self.enemy_data.get("attack", 0)
-        defense = self.enemy_data.get("defense", 0)
-        speed = self.enemy_data.get("speed", 0)
-        crit = self.enemy_data.get("critical_rate", 0)
+        def _stat(key, default=0):
+            """优先取 stats_override（如阶段加成后数值），否则取原始条目。"""
+            if key in self._stats_override:
+                return self._stats_override[key]
+            return self.enemy_data.get(key, default)
+
+        hp = _stat("hp")
+        attack = _stat("attack")
+        defense = _stat("defense")
+        speed = _stat("speed")
+        crit = _stat("critical_rate")
         attribute = ELEMENT_NAMES.get(self.enemy_data.get("attribute", 0), "未知")
         char_type = CHAR_TYPE_NAMES.get(self.enemy_data.get("type", 0), "未知")
         role_type = ROLE_TYPE_NAMES.get(self.enemy_data.get("role_type", 0), "未知")
@@ -171,6 +225,53 @@ class EnemyDetailDialog(tk.Toplevel):
     def _on_scroll_canvas_resize(self, event):
         """滚动画布尺寸变化时，同步内容宽度"""
         self._scroll_canvas.itemconfig(self._scroll_canvas_window, width=event.width)
+
+    def _resolve_avatar_path(self):
+        """按优先级返回 (kind, path)：kind 为 'avatar'|'enemy'|None。
+
+        与 _load_*_avatar 的取图顺序保持一致，供等比缩放读取原始尺寸。
+        """
+        if self._avatar_cid:
+            p = AVATAR_DIR / f"{self._avatar_cid}.png"
+            if p.exists():
+                return "avatar", p
+        model_id = self.enemy_data.get("model_asset_id", "")
+        if model_id:
+            p = ENEMY_IMAGE_DIR / f"{model_id}.png"
+            if p.exists():
+                return "enemy", p
+        return None, None
+
+    @staticmethod
+    def _image_size(path):
+        """读取图片原始宽高；失败返回 (0, 0)。"""
+        try:
+            from PIL import Image
+            with Image.open(path) as im:
+                return im.width, im.height
+        except Exception:
+            return 0, 0
+
+    def _load_avatar_by_cid(self, cid: int, w: int, h: int):
+        """加载同名角色竖版头像（avatars 目录，按角色 ID 命名）"""
+        if not cid:
+            return None
+        from PIL import Image
+        avatar_path = AVATAR_DIR / f"{cid}.png"
+        if not avatar_path.exists():
+            return None
+        try:
+            pil_img = Image.open(avatar_path)
+            pil_img = pil_img.resize((w, h), Image.LANCZOS)
+            import tempfile
+            with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tmp:
+                tmp_path = tmp.name
+            pil_img.save(tmp_path, "PNG")
+            photo = tk.PhotoImage(file=tmp_path)
+            os.unlink(tmp_path)
+            return photo
+        except Exception:
+            return None
 
     def _load_enemy_avatar(self, model_asset_id: str, w: int, h: int):
         """加载敌方头像（按ModelAssetId命名，缩放到指定尺寸）"""

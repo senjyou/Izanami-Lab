@@ -120986,7 +120986,9 @@
             "hit_count": 1,
             "hit_count_tag": null,
             "condition": null,
-            "flags": {},
+            "flags": {
+              "exclude_primary": true
+            },
             "ignore_defense": 0,
             "ignore_shield": 0
           },
@@ -120997,14 +120999,15 @@
             "value": 50,
             "value_tag": null,
             "value_source": null,
-            "duration": 1,
-            "duration_type": "action",
+            "duration": -1,
+            "duration_type": null,
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
             "flags": {
-              "value_type": "fixed"
+              "value_type": "fixed",
+              "exclude_primary": true
             },
             "ignore_defense": 0,
             "ignore_shield": 0
@@ -121025,7 +121028,8 @@
             "flags": {
               "value_type": "percent",
               "stackable": true,
-              "attack_limited": 1
+              "attack_limited": 1,
+              "exclude_primary": true
             },
             "ignore_defense": 0,
             "ignore_shield": 0
@@ -121041,7 +121045,9 @@
       "手动配置：global_condition self_lacks_mark(勝負) →「勝負」状態では発動しない。",
       "Block1：最も攻撃力の高い敵単体（enemy_single_highest_atk）damage value_tag=威力 + 同一目标 remove_shield(remove_all)。",
       "Block2：対象と同じ縦一列（enemy_column_highest_atk，锚点=最高ATK敌）damage value_tag=威力2 + spd_down 50(fixed,1行動) + dmg_dealt_down 10%(attack_limited=1, 重複可)。",
-      "已知偏差：引擎无「縦一列の他の敵単体」（排除 Block1 主目标）的索敌，Block2 同时命中同列主目标（文档引擎缺口 G1）。"
+      "已知偏差：引擎无「縦一列の他の敵単体」（排除 Block1 主目标）的索敌，Block2 同时命中同列主目标（文档引擎缺口 G1）。",
+      "Block2 spd_down：原文「行動速度を50低下させ」无持续行动数限定 → **永续**（duration=-1）。此前误配 duration=1/action（1行動），属敌我共通的 bug。「次の攻撃での与ダメージを10%減少」才是 attack_limited=1 的限次效果，两者不可混淆。",
+      "Block2 三个效果均加 flags.exclude_primary=True（G10）：原文「同じ縦一列の**他の**敵単体」要求排除 Block1 主目标，否则锚点被重复命中、spd_down/dmg_dealt_down 错落到锚点。此前文档记为「引擎缺口 G1 已知偏差」，实为配置缺 flag，引擎能力已具备。"
     ]
   },
   "120191": {
@@ -122933,8 +122939,8 @@
             "value": 50,
             "value_tag": null,
             "value_source": null,
-            "duration": 1,
-            "duration_type": "action",
+            "duration": -1,
+            "duration_type": null,
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
@@ -122983,7 +122989,8 @@
       "damage value_tag=威力2（敌 Lv1=60 / Lv3=93.6 / Lv10=113.76）+ spd_down 50(fixed, 1行動)",
       "+ dmg_dealt_down 10%(attack_limited=1, 重複可)。",
       "exclude_primary 为本次新增的引擎能力（见 G10）：排除 Block1 的主目标（最高ATK敵半身），",
-      "修正己方 120190 中「同列主目标被重复命中」的已知偏差。"
+      "修正己方 120190 中「同列主目标被重复命中」的已知偏差。",
+      "Block2 spd_down：原文「行動速度を50低下させ」无持续行动数限定 → **永续**（duration=-1）。此前误配 duration=1/action（1行動），属敌我共通的 bug。「次の攻撃での与ダメージを10%減少」才是 attack_limited=1 的限次效果，两者不可混淆。"
     ]
   },
   "220513": {

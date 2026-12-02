@@ -36,6 +36,7 @@ from gui.constants import (
     GRID_ALLY_POSITIONS,
     TACTICAL_PRESET_DIR,
 )
+from gui.dialogs.enemy_detail import EnemyDetailDialog
 from gui.utils import _cjk_fit, _format_special_notes_single, _format_special_notes_multi
 from gui.widgets.result_table import ResultTablePanel
 from gui.widgets.rdps import (
@@ -301,9 +302,16 @@ class TacticalExerciseTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
         # ── 右侧：选中敌方头像（分辨率 110x140）──
         AVATAR_W, AVATAR_H = 110, 140
         self._enemy_avatar_display = tk.Canvas(enemy_right, width=AVATAR_W, height=AVATAR_H,
-                                                bg=s["surface"], highlightthickness=0)
+                                                bg=s["surface"], highlightthickness=0,
+                                                cursor="hand2")
         self._enemy_avatar_display.pack(padx=5, pady=5)
         self._enemy_avatar_display._photo = None
+        # 点击头像查看敌方详情（面板 + 技能）
+        self._enemy_avatar_display.bind("<Button-1>", lambda e: self._open_enemy_detail())
+
+        self._enemy_detail_hint = ttk.Label(
+            enemy_right, text="点击头像查看详情", font=("Microsoft YaHei UI", 8))
+        self._enemy_detail_hint.pack(pady=(0, 4))
 
         # ── 己方编队 + 己方回忆卡（同行） ──
         s = self.app._get_scheme()
@@ -571,6 +579,47 @@ class TacticalExerciseTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
         self._enemy_preview_labels["elem"].config(text=attr_names.get(data["attribute"], "?"))
         self._enemy_preview_labels["ctype"].config(text=type_names.get(data["type"], "?"))
         self._enemy_preview_labels["role"].config(text=role_names.get(data["role_type"], "?"))
+
+    # ── 敌方详情弹窗（面板 + 技能） ──────────────────────────
+
+    @staticmethod
+    def _stage_scaled_stats(data: Dict[str, Any], n: int) -> Dict[str, Any]:
+        """按阶段 n 计算面板数值（与 _update_stage_calc / dummy_presets 的公式一致）。"""
+        linear_factor = 1.0 + 0.2 * n
+        quadratic_factor = 0.005 * max(0, n - 3) * max(0, n - 2)
+        stat_mult = linear_factor + quadratic_factor
+        return {
+            "hp": int(data.get("hp", 0) * stat_mult),
+            "attack": int(data.get("attack", 0) * stat_mult),
+            "defense": int(data.get("defense", 0) * stat_mult),
+            "speed": int(data.get("speed", 0) * (1.0 + 0.05 * n)),
+            "critical_rate": data.get("critical_rate", 0) + 0.01 * n,
+        }
+
+    def _open_enemy_detail(self):
+        """点击敌方头像 → 弹出敌方详情（面板 + 技能），样式与对抗压制战一致。"""
+        eid = self._selected_enemy_id
+        if eid is None:
+            return
+        data = self._get_enemy_entry(eid)
+        if not data:
+            return
+
+        # 自定义木桩（负 ID）没有解包素材，也没有 skill_ids 之外的元数据：
+        # 仍复用同一弹窗，只是头像走占位、面板取木桩自身数值。
+        n = self._var_stage_input.get()
+        stats = self._stage_scaled_stats(data, n)
+        meta_lines = [f"阶段: {n}"]
+        avatar_cid = ENEMY_AVATAR_MAP.get(eid)
+
+        dialog = EnemyDetailDialog(
+            self, self.app, data,
+            title="敌方详情",
+            stats_override=stats,
+            avatar_cid=avatar_cid,
+            meta_lines=meta_lines,
+        )
+        self.wait_window(dialog)
 
     def _get_selection(self) -> Dict[str, Any]:
         """获取当前选择"""

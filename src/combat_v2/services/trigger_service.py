@@ -58,6 +58,12 @@ class TriggerContext:
     targets: List[UnitState] = field(default_factory=list)
     triggered_by: Optional[UnitState] = None
     primary_target: Optional[UnitState] = None
+    # 真正**挨打**的目标（damage/hp_ratio_damage/damage_special 的索敌结果）。
+    # targets 可能被扩展进「非伤害效果的敌方目标」（如 spd_down 的索敌结果）以便
+    # target_is_self 之类的条件能看到全部效果目标；但「身边的人是否挨打」这类判定
+    # （target_is_front_ally）只能看真正挨打的人，否则会给没挨打的单位白挂 Evade。
+    # 为空时回退到 targets（兼容旧调用）。
+    attack_targets: List[UnitState] = field(default_factory=list)
 
     skill: Optional[Any] = None
     damage_map: Dict[str, int] = field(default_factory=dict)
@@ -218,22 +224,26 @@ class TriggerService:
     def trigger_before_as_attacked(self, targets: List[UnitState],
                                      battlefield: BattlefieldState,
                                      attacker: Optional[UnitState] = None,
-                                     skill_id: Optional[int] = None) -> List[TriggerAction]:
+                                     skill_id: Optional[int] = None,
+                                     attack_targets: Optional[List[UnitState]] = None) -> List[TriggerAction]:
         ctx = TriggerContext(
             TriggerTiming.BEFORE_AS_ATTACKED, battlefield,
             targets=targets,
             actor=attacker,
             skill=skill_id,
+            attack_targets=list(attack_targets) if attack_targets is not None else [],
         )
         return self.check_triggers(TriggerTiming.BEFORE_AS_ATTACKED, ctx)
 
     def trigger_before_any_attacked(self, targets: List[UnitState],
                                       battlefield: BattlefieldState,
-                                      attacker: Optional[UnitState] = None) -> List[TriggerAction]:
+                                      attacker: Optional[UnitState] = None,
+                                      attack_targets: Optional[List[UnitState]] = None) -> List[TriggerAction]:
         ctx = TriggerContext(
             TriggerTiming.BEFORE_ANY_ATTACKED, battlefield,
             targets=targets,
             actor=attacker,
+            attack_targets=list(attack_targets) if attack_targets is not None else [],
         )
         return self.check_triggers(TriggerTiming.BEFORE_ANY_ATTACKED, ctx)
 
