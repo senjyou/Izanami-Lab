@@ -104393,5 +104393,319 @@
         ]
       }
     }
+  },
+  "210150": {
+    "skill_id": 210150,
+    "name": "ビッグプレーは突然に",
+    "skill_type": 3,
+    "skill_kind": 1,
+    "resource_cost": 8,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 1
+      },
+      {
+        "level": 5,
+        "value": 5
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "「勝負」状態ではない場合、敵横一列に威力{威力}で攻撃する。\n「勝負」状態の場合、敵単体に威力{威力2}で5ヒット攻撃する"
+      },
+      {
+        "min_level": 5,
+        "template": "「勝負」状態ではない場合、敵横一列に威力{威力}で攻撃する。\n「勝負」状態の場合、敵単体に威力{威力2}で5ヒット攻撃し、1行動の間与ダメージを{dmg}%減少させるデバフを付与する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 80.0
+          },
+          {
+            "level": 3,
+            "value": 124.80000305175781
+          }
+        ]
+      },
+      "威力2": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 35.0
+          },
+          {
+            "level": 3,
+            "value": 54.599998474121094
+          }
+        ]
+      },
+      "dmg": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 0.0
+          },
+          {
+            "level": 4,
+            "value": 0.0
+          },
+          {
+            "level": 5,
+            "value": 50.0
+          },
+          {
+            "level": 10,
+            "value": 65.0
+          }
+        ]
+      }
+    }
+  },
+  "220512": {
+    "skill_id": 220512,
+    "name": "モーレツドリブル",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": 2,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 5
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "最も攻撃力の高い敵単体に威力{威力}で攻撃し、所持しているシールドを全て解除する。\nさらに対象と同じ縦一列の他の敵単体に威力{威力2}で攻撃し、行動速度を50低下させ、次の攻撃での与ダメージを10%減少させる。\n「勝負」状態の場合、このスキルは発動しない"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 50.0
+          },
+          {
+            "level": 3,
+            "value": 78.0
+          },
+          {
+            "level": 10,
+            "value": 94.80000305175781
+          }
+        ]
+      },
+      "威力2": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 60.0
+          },
+          {
+            "level": 3,
+            "value": 93.5999984741211
+          },
+          {
+            "level": 10,
+            "value": 113.76000213623047
+          }
+        ]
+      }
+    }
+  },
+  "220513": {
+    "skill_id": 220513,
+    "name": "わたしが決める",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 1
+      },
+      {
+        "level": 5,
+        "value": 9
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "「勝負」状態ではない場合、敵横一列に威力{威力}で攻撃する。\n「勝負」状態の場合、敵単体に威力{威力2}で攻撃する"
+      },
+      {
+        "min_level": 5,
+        "template": "「勝負」状態ではない場合、敵横一列に威力{威力}で攻撃する。\n「勝負」状態の場合、敵単体に威力{威力2}で攻撃し、与えたダメージの15%分自身のHPを回復する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 60.0
+          },
+          {
+            "level": 3,
+            "value": 93.5999984741211
+          },
+          {
+            "level": 10,
+            "value": 120.4800033569336
+          }
+        ]
+      },
+      "威力2": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 100.0
+          },
+          {
+            "level": 3,
+            "value": 156.0
+          },
+          {
+            "level": 10,
+            "value": 200.8000030517578
+          }
+        ]
+      }
+    }
+  },
+  "230542": {
+    "skill_id": 230542,
+    "name": "準備運動は大事",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "自身がアクティブスキルまたはEXスキルを使用した後に発動。自身に対し1行動の間、1ヒットまで被ダメージを{dmg}%減少させる効果と、向けられるデバフを1つまで無効にする効果を付与する。\n「勝負」状態の場合、このスキルは発動しない"
+      },
+      {
+        "min_level": 10,
+        "template": "自身がアクティブスキルまたはEXスキルを使用した後に発動。自身に対し1行動の間、1ヒットまで被ダメージを{dmg}%減少させる効果と、向けられるデバフを1つまで無効にする効果を付与する。さらに味方3体の攻撃力を1行動の間{atk}%上昇させる。\n「勝負」状態の場合、このスキルは発動しない"
+      }
+    ],
+    "template_tags": {
+      "dmg": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 10.0
+          },
+          {
+            "level": 5,
+            "value": 15.0
+          }
+        ]
+      },
+      "atk": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 0.0
+          },
+          {
+            "level": 9,
+            "value": 0.0
+          },
+          {
+            "level": 10,
+            "value": 15.0
+          }
+        ]
+      }
+    }
+  },
+  "230543": {
+    "skill_id": 230543,
+    "name": "試合はここから+",
+    "skill_type": 2,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 1
+      },
+      {
+        "level": 5,
+        "value": 3
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "自身のHPが40%以下になった際に発動。敵前後列に威力{威力}で攻撃し、自身に「勝負」を付与する"
+      },
+      {
+        "min_level": 5,
+        "template": "自身のHPが40%以下になった際に発動。敵前後列に威力{威力}で攻撃し、自身に「勝負」を付与する。さらに自身に対し、アクティブスキルの使用で獲得するEXゲージを100%増加させるバフを付与する。"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 80.0
+          },
+          {
+            "level": 3,
+            "value": 124.80000305175781
+          },
+          {
+            "level": 5,
+            "value": 124.80000305175781
+          },
+          {
+            "level": 10,
+            "value": 160.63999938964844
+          }
+        ]
+      }
+    }
   }
 }

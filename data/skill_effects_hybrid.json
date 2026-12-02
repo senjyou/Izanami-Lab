@@ -122746,5 +122746,538 @@
       "Block2（self_hp_above 60）：自身 mark「湯上り」（is_buff_mark、unremovable=自身以外解除不可、永続）+ 自身 dmg_taken_down 15.0（字面常数，unremovable，linked_mark=湯上り 联动解除）。",
       "技能级 display_target_priority=2（BACK_LINE）+ target_type=ally_back 双保险，与己方 130203 同构。"
     ]
+  },
+  "210150": {
+    "skill_id": 210150,
+    "name": "ビッグプレーは突然に",
+    "skill_type": 3,
+    "resource_cost": 8,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": {
+          "type": "self_lacks_mark",
+          "mark_name": "勝負"
+        },
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_row",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "self_has_mark",
+          "mark_name": "勝負"
+        },
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力2",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 5,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "dmg_dealt_down",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true,
+              "level_min": 5
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 6,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "按「勝負」mark 双分支，与己方 110089 同构。",
+      "Block1 self_lacks_mark(勝負) → enemy_row(敵横一列) damage value_tag=威力（敌 Lv1=80 → Lv3=124.8 封顶）。",
+      "Block2 self_has_mark(勝負) → enemy_single damage value_tag=威力2 hit_count=5（敵単体5ヒット；Lv1=35 → Lv3=54.6）。",
+      "Block2 追加 dmg_dealt_down(value_tag=dmg / 1行動 action / effect 级 level_min=5)：",
+      "敌方 dmg tag 在 Lv1-4 = 0.0、Lv5=50、Lv10=65（己方是 Lv11+），故 effect 级按 Lv5 门控，",
+      "避免 Lv1-4 付与 0% 空 debuff。"
+    ]
+  },
+  "220512": {
+    "skill_id": 220512,
+    "name": "モーレツドリブル",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": 2,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": {
+      "type": "self_lacks_mark",
+      "mark_name": "勝負"
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single_highest_atk",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "remove_shield",
+            "target_type": "enemy_single_highest_atk",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "remove_all": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_column_highest_atk",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力2",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "exclude_primary": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "spd_down",
+            "target_type": "enemy_column_highest_atk",
+            "target_identifier": null,
+            "value": 50,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "fixed",
+              "exclude_primary": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "dmg_dealt_down",
+            "target_type": "enemy_column_highest_atk",
+            "target_identifier": null,
+            "value": 10,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true,
+              "attack_limited": 1,
+              "exclude_primary": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "global_condition self_lacks_mark(勝負)：「勝負」状態では発動しない。",
+      "Block1：最も攻撃力の高い敵単体（enemy_single_highest_atk）damage value_tag=威力",
+      "（敌 Lv1=50 / Lv3=78 / Lv10=94.8）+ 同一目标 remove_shield(remove_all)。",
+      "Block2：対象と同じ縦一列の**他の**敵単体（enemy_column_highest_atk + flags.exclude_primary）",
+      "damage value_tag=威力2（敌 Lv1=60 / Lv3=93.6 / Lv10=113.76）+ spd_down 50(fixed, 1行動)",
+      "+ dmg_dealt_down 10%(attack_limited=1, 重複可)。",
+      "exclude_primary 为本次新增的引擎能力（见 G10）：排除 Block1 的主目标（最高ATK敵半身），",
+      "修正己方 120190 中「同列主目标被重复命中」的已知偏差。"
+    ]
+  },
+  "220513": {
+    "skill_id": 220513,
+    "name": "わたしが決める",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": {
+          "type": "self_lacks_mark",
+          "mark_name": "勝負"
+        },
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_row",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "self_has_mark",
+          "mark_name": "勝負"
+        },
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力2",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "lifesteal",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 15,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "level_min": 5
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 6,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "Block1 self_lacks_mark(勝負) → enemy_row damage value_tag=威力（敌 Lv1=60 / Lv3=93.6 / Lv10=120.48）。",
+      "Block2 self_has_mark(勝負) → enemy_single damage value_tag=威力2（敌 Lv1=100 / Lv3=156 / Lv10=200.8）",
+      "+ lifesteal 15%（「与えたダメージの15%分自身のHPを回復」）。",
+      "15% 在 SkillMaster 无对应 tag（TemplateTags 仅 威力/威力2），按既先例（110011/120018/120093）写字面量；",
+      "己方是 Lv11+ 才有，敌方 AddKinds 为 Lv1=1 / Lv5=9，故 effect 级 level_min=5。"
+    ]
+  },
+  "230542": {
+    "skill_id": 230542,
+    "name": "準備運動は大事",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "after_own_action",
+    "allow_ex_trigger": true,
+    "global_condition": {
+      "type": "self_lacks_mark",
+      "mark_name": "勝負"
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "dmg_taken_down",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "hit_limited": 1
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "debuff_immune",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "hit_limited": 1
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "atk_up",
+            "target_type": "ally_all",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "atk",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "target_count": 3,
+              "level_min": 10
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": null,
+    "display_target_type": 1,
+    "parse_status": "manual",
+    "parse_notes": [
+      "trigger_type=after_own_action（「自身がアクティブスキルまたはEXスキルを使用した後に発動」）",
+      "+ allow_ex_trigger=true（EX 使用也算）。",
+      "global_condition self_lacks_mark(勝負)：「勝負」状態の場合このスキルは発動しない。",
+      "dmg_taken_down(value_tag=dmg / 1行動 action / hit_limited=1)：敵 dmg tag Lv1=10 → Lv5=15。",
+      "debuff_immune(hit_limited=1 / 1行動)：「向けられるデバフを1つまで無効」。",
+      "atk_up(value_tag=atk / 1行動 / ally_all + target_count=3 / effect 级 level_min=10)：",
+      "「味方3体の攻撃力を1行動の間{atk}%上昇」。敌方 atk tag 在 Lv1-9 = 0.0、Lv10 = 15（己方 Lv11+），",
+      "故按 Lv10 门控，避免 Lv1-9 付与 0% 空 buff。"
+    ]
+  },
+  "230543": {
+    "skill_id": 230543,
+    "name": "試合はここから+",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_hp_below",
+    "global_condition": {
+      "type": "self_hp_percent",
+      "operator": "<=",
+      "value": 40
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_column",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "mark",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "勝負",
+              "is_buff_mark": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "active_level_min",
+          "value": 5
+        },
+        "effects": [
+          {
+            "effect_type": "ep_gain_up",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 100,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 7,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "trigger_type=on_hp_below + global_condition self_hp_percent<=40（「自身のHPが40%以下になった際に発動」）。",
+      "**按敌方原文**：敌方文本没有「このスキルは戦闘中に一度しか発動しない」（己方 130197 才有）→ 不设 once_per_battle，每次 HP 重新跨越 40% 阈值都会再发动。",
+      "**按敌方原文**：敌方文本是「自身に「勝負」を付与する」，没有「（解除不可）」（己方 130197 才有）→ mark 不设 unremovable，可被解除。",
+      "Block1：enemy_column（敵前後列=縦一列2体）damage value_tag=威力（敌 Lv1=80 / Lv3=124.8 / Lv10=160.64）；自身に mark「勝負」（is_buff_mark / duration=-1 永続、但不带解除不可）。",
+      "Block2（active_level_min=5）：ep_gain_up 100% 永续。敌方 AddKinds 为 Lv1=1 / Lv5=3（己方 Lv11），对应「アクティブスキルの使用で獲得するEXゲージを100%増加」。"
+    ]
   }
 }

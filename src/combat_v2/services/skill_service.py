@@ -3204,6 +3204,11 @@ class SkillService:
                         else:
                             anchor_col = self.target_service._get_column_index(anchor)
                             dmg_targets = [u for u in dmg_targets if self.target_service._get_column_index(u) == anchor_col]
+                            # exclude_primary：「対象と同じ縦一列の**他の**敵単体」（220512 Block2）
+                            _ef_flags = getattr(effect, 'flags', {}) or {}
+                            if _ef_flags.get('exclude_primary'):
+                                dmg_targets = [u for u in dmg_targets
+                                               if u.unit_id != anchor.unit_id]
                         self._block_damage_targets[effect.target_type] = dmg_targets
                         _log.info("[SKILL_EXEC] %s: column_highest_atk filter -> col=%d targets=%s",
                                   caster.name, anchor_col, [t.name for t in dmg_targets])
@@ -13114,6 +13119,20 @@ class SkillService:
             else:
                 anchor_col = self.target_service._get_column_index(anchor)
                 dmg_targets = [u for u in dmg_targets if self.target_service._get_column_index(u) == anchor_col]
+                # exclude_primary：「対象と同じ縦一列の**他の**敵単体」（220512 モーレツドリブル
+                # Block2）—— 必须排除同技能前序 damage 的主目标（最高ATK敌本体），
+                # 否则同列锚点会被重复命中（G10；己方 120190 原先的已知偏差）。
+                #
+                # 幂等保护：aura 路径会把**已经后过滤过**的 _block_damage_targets 再喂进来一次
+                # （[AURA_APPLY] using cached damage targets → 再次 postfilter）。此时输入只剩
+                # 「主目标以外的同列单位」，anchor 就是其中之一；若再排一次就会把整组清空，
+                # 导致同技能的 spd_down / dmg_dealt_down 全部落空。
+                # 判据：排除后为空 ⇒ 输入已是排除后的结果，原样返回。
+                if effect_flags and effect_flags.get('exclude_primary'):
+                    _ep_filtered = [u for u in dmg_targets
+                                    if u.unit_id != anchor.unit_id]
+                    if _ep_filtered:
+                        dmg_targets = _ep_filtered
         elif target_type == "enemy_single_highest_hp_ratio_en_priority":
             # ENタイプ(character_type=2)優先でHP割合最高（S7 220463 ウェーブバッシュ）
             _en_pool = [u for u in dmg_targets if getattr(u, 'character_type', 0) == 2]

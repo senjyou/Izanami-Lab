@@ -6794,6 +6794,236 @@
       "verify_token": "Description=メイズの内部で出会った『衛士』を名乗る少女。『戦術機』と呼ばれるＭＧに似た人型兵器に乗っている。\nパートナーのクリスカと共に『紅の姉妹』という異名で畏れられており、幼い見た目から想像もつかない驚異的な技能で機体を操る。"
     },
     {
+      "fact_id": "f_162_title",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.title",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 的称号是「聖導神国の聖女」。",
+      "corpus_line": "CharacterMaster#162301",
+      "verify_token": "聖導神国の聖女"
+    },
+    {
+      "fact_id": "f_162_name",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.name",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 的本名为「リーリヤ・オリエンス」。",
+      "corpus_line": "CharacterBaseMaster#162",
+      "verify_token": "Name=リーリヤ・オリエンス"
+    },
+    {
+      "fact_id": "f_162_ruby",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.name_ruby",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 的读音为「りーりやおりえんす」。",
+      "corpus_line": "CharacterBaseMaster#162",
+      "verify_token": "Ruby=りーりやおりえんす"
+    },
+    {
+      "fact_id": "f_162_birthday",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.birthday",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 的生日是 8 月 28 日。",
+      "corpus_line": "CharacterBaseMaster#162",
+      "verify_token": "Birthday=8月28日"
+    },
+    {
+      "fact_id": "f_162_height",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.height",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 的身高是 158 cm。",
+      "corpus_line": "CharacterBaseMaster#162",
+      "verify_token": "Height=158"
+    },
+    {
+      "fact_id": "f_162_hobby",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.hobby",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 的爱好是「人の話を聞くこと・日向ぼっこ」。",
+      "corpus_line": "CharacterBaseMaster#162",
+      "verify_token": "Hobby=人の話を聞くこと・日向ぼっこ"
+    },
+    {
+      "fact_id": "f_162_favorite",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.favorite",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 喜欢「日の差す暖かいところ・歌・友好」。",
+      "corpus_line": "CharacterBaseMaster#162",
+      "verify_token": "Favorite=日の差す暖かいところ・歌・友好"
+    },
+    {
+      "fact_id": "f_162_birthplace",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.birthplace",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 出身于「ハイロス」。",
+      "corpus_line": "CharacterBaseMaster#162",
+      "verify_token": "BirthPlace=ハイロス"
+    },
+    {
+      "fact_id": "f_162_team",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.team",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 隶属队伍「ステラマリス」。",
+      "corpus_line": "CharacterBaseMaster#162",
+      "verify_token": "Team=ステラマリス"
+    },
+    {
+      "fact_id": "f_162_school",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.school",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 所属学校为「---」。",
+      "corpus_line": "CharacterBaseMaster#162",
+      "verify_token": "School=---"
+    },
+    {
+      "fact_id": "f_162_description",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "profile.description",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 的设定介绍：ステラマリスのリーダー。陽だまりの大陸、聖導神国ハイロス出身の留学生。聖陽教の聖女として、誰にでも分け隔てなく慈愛を注ぐ純粋無垢な少女。しかしその一方で、悪気なく他人の領域に踏み込んでしまう危うさも持つ。",
+      "corpus_line": "CharacterBaseMaster#162",
+      "verify_token": "Description=ステラマリスのリーダー。陽だまりの大陸、聖導神国ハイロス出身の留学生。聖陽教の聖女として、誰にでも分け隔てなく慈愛を注ぐ純粋無垢な少女。しかしその一方で、悪気なく他人の領域に踏み込んでしまう危うさも持つ。"
+    },
+    {
+      "fact_id": "f_162_voice",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "category": "voice.first_line",
+      "status": "recorded",
+      "statement": "リーリヤ・オリエンス 的首页语音「日々の恵みに感謝を。食べ物は残したりしません。感謝の気持ちで美味しくいただくことが大事ですから。」。",
+      "corpus_line": "HomeSpeechMaster#16230101",
+      "verify_token": "Speech=日々の恵みに感謝を。食べ物は残したりしません。感謝の気持ちで美味しくいただくことが大事ですから。"
+    },
+    {
+      "fact_id": "f_163_title",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.title",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 的称号是「辺境軍国の武人」。",
+      "corpus_line": "CharacterMaster#163301",
+      "verify_token": "辺境軍国の武人"
+    },
+    {
+      "fact_id": "f_163_name",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.name",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 的本名为「アヤ・モノヴェ」。",
+      "corpus_line": "CharacterBaseMaster#163",
+      "verify_token": "Name=アヤ・モノヴェ"
+    },
+    {
+      "fact_id": "f_163_ruby",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.name_ruby",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 的读音为「あやものゔぇ」。",
+      "corpus_line": "CharacterBaseMaster#163",
+      "verify_token": "Ruby=あやものゔぇ"
+    },
+    {
+      "fact_id": "f_163_birthday",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.birthday",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 的生日是 7 月 7 日。",
+      "corpus_line": "CharacterBaseMaster#163",
+      "verify_token": "Birthday=7月7日"
+    },
+    {
+      "fact_id": "f_163_height",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.height",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 的身高是 142 cm。",
+      "corpus_line": "CharacterBaseMaster#163",
+      "verify_token": "Height=142"
+    },
+    {
+      "fact_id": "f_163_hobby",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.hobby",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 的爱好是「なし」。",
+      "corpus_line": "CharacterBaseMaster#163",
+      "verify_token": "Hobby=なし"
+    },
+    {
+      "fact_id": "f_163_favorite",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.favorite",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 喜欢「頑張った日の甘いもの・武に長けた者」。",
+      "corpus_line": "CharacterBaseMaster#163",
+      "verify_token": "Favorite=頑張った日の甘いもの・武に長けた者"
+    },
+    {
+      "fact_id": "f_163_birthplace",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.birthplace",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 出身于「ヤシマ」。",
+      "corpus_line": "CharacterBaseMaster#163",
+      "verify_token": "BirthPlace=ヤシマ"
+    },
+    {
+      "fact_id": "f_163_team",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.team",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 隶属队伍「ステラマリス」。",
+      "corpus_line": "CharacterBaseMaster#163",
+      "verify_token": "Team=ステラマリス"
+    },
+    {
+      "fact_id": "f_163_school",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.school",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 所属学校为「---」。",
+      "corpus_line": "CharacterBaseMaster#163",
+      "verify_token": "School=---"
+    },
+    {
+      "fact_id": "f_163_description",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "category": "profile.description",
+      "status": "recorded",
+      "statement": "アヤ・モノヴェ 的设定介绍：陽だまりの大陸、辺境軍国ヤシマ出身の留学生。祖国への忠誠と厳しい規律を重んじる、生真面目な武人。徒手格闘技に優れ、誰よりも鍛錬に励む努力家。自らの体格をコンプレックスに感じており、そこに触れた者には怒りをあらわにする。",
+      "corpus_line": "CharacterBaseMaster#163",
+      "verify_token": "Description=陽だまりの大陸、辺境軍国ヤシマ出身の留学生。祖国への忠誠と厳しい規律を重んじる、生真面目な武人。徒手格闘技に優れ、誰よりも鍛錬に励む努力家。自らの体格をコンプレックスに感じており、そこに触れた者には怒りをあらわにする。"
+    },
+    {
       "fact_id": "f_500_title",
       "character_base_id": 500,
       "character_id": 500301,
@@ -13415,6 +13645,230 @@
       "statement": "イーニァ・シェスチナ 的好きな異性のタイプ在原作文本中未记载。",
       "terms": [
         "イーニァ・シェスチナ",
+        "好きな異性のタイプ"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_162_blood_type",
+      "fact_id": "u_162_blood_type",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "item": "血液型",
+      "status": "unrecorded_in_source",
+      "statement": "リーリヤ・オリエンス 的血液型在原作文本中未记载。",
+      "terms": [
+        "リーリヤ・オリエンス",
+        "血液型"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_162_three_sizes",
+      "fact_id": "u_162_three_sizes",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "item": "スリーサイズ",
+      "status": "unrecorded_in_source",
+      "statement": "リーリヤ・オリエンス 的スリーサイズ在原作文本中未记载。",
+      "terms": [
+        "リーリヤ・オリエンス",
+        "スリーサイズ"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_162_family",
+      "fact_id": "u_162_family",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "item": "家族構成",
+      "status": "unrecorded_in_source",
+      "statement": "リーリヤ・オリエンス 的家族構成在原作文本中未记载。",
+      "terms": [
+        "リーリヤ・オリエンス",
+        "家族構成"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_162_weight",
+      "fact_id": "u_162_weight",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "item": "体重",
+      "status": "unrecorded_in_source",
+      "statement": "リーリヤ・オリエンス 的体重在原作文本中未记载。",
+      "terms": [
+        "リーリヤ・オリエンス",
+        "体重"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_162_age",
+      "fact_id": "u_162_age",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "item": "年齢",
+      "status": "unrecorded_in_source",
+      "statement": "リーリヤ・オリエンス 的年齢在原作文本中未记载。",
+      "terms": [
+        "リーリヤ・オリエンス",
+        "年齢"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_162_special_skill",
+      "fact_id": "u_162_special_skill",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "item": "特技",
+      "status": "unrecorded_in_source",
+      "statement": "リーリヤ・オリエンス 的特技在原作文本中未记载。",
+      "terms": [
+        "リーリヤ・オリエンス",
+        "特技"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_162_catchphrase",
+      "fact_id": "u_162_catchphrase",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "item": "口癖",
+      "status": "unrecorded_in_source",
+      "statement": "リーリヤ・オリエンス 的口癖在原作文本中未记载。",
+      "terms": [
+        "リーリヤ・オリエンス",
+        "口癖"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_162_romantic_type",
+      "fact_id": "u_162_romantic_type",
+      "character_base_id": 162,
+      "character_id": 162301,
+      "item": "好きな異性のタイプ",
+      "status": "unrecorded_in_source",
+      "statement": "リーリヤ・オリエンス 的好きな異性のタイプ在原作文本中未记载。",
+      "terms": [
+        "リーリヤ・オリエンス",
+        "好きな異性のタイプ"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_163_blood_type",
+      "fact_id": "u_163_blood_type",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "item": "血液型",
+      "status": "unrecorded_in_source",
+      "statement": "アヤ・モノヴェ 的血液型在原作文本中未记载。",
+      "terms": [
+        "アヤ・モノヴェ",
+        "血液型"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_163_three_sizes",
+      "fact_id": "u_163_three_sizes",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "item": "スリーサイズ",
+      "status": "unrecorded_in_source",
+      "statement": "アヤ・モノヴェ 的スリーサイズ在原作文本中未记载。",
+      "terms": [
+        "アヤ・モノヴェ",
+        "スリーサイズ"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_163_family",
+      "fact_id": "u_163_family",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "item": "家族構成",
+      "status": "unrecorded_in_source",
+      "statement": "アヤ・モノヴェ 的家族構成在原作文本中未记载。",
+      "terms": [
+        "アヤ・モノヴェ",
+        "家族構成"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_163_weight",
+      "fact_id": "u_163_weight",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "item": "体重",
+      "status": "unrecorded_in_source",
+      "statement": "アヤ・モノヴェ 的体重在原作文本中未记载。",
+      "terms": [
+        "アヤ・モノヴェ",
+        "体重"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_163_age",
+      "fact_id": "u_163_age",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "item": "年齢",
+      "status": "unrecorded_in_source",
+      "statement": "アヤ・モノヴェ 的年齢在原作文本中未记载。",
+      "terms": [
+        "アヤ・モノヴェ",
+        "年齢"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_163_special_skill",
+      "fact_id": "u_163_special_skill",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "item": "特技",
+      "status": "unrecorded_in_source",
+      "statement": "アヤ・モノヴェ 的特技在原作文本中未记载。",
+      "terms": [
+        "アヤ・モノヴェ",
+        "特技"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_163_catchphrase",
+      "fact_id": "u_163_catchphrase",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "item": "口癖",
+      "status": "unrecorded_in_source",
+      "statement": "アヤ・モノヴェ 的口癖在原作文本中未记载。",
+      "terms": [
+        "アヤ・モノヴェ",
+        "口癖"
+      ],
+      "expect": "zero_hits"
+    },
+    {
+      "probe_id": "p_163_romantic_type",
+      "fact_id": "u_163_romantic_type",
+      "character_base_id": 163,
+      "character_id": 163301,
+      "item": "好きな異性のタイプ",
+      "status": "unrecorded_in_source",
+      "statement": "アヤ・モノヴェ 的好きな異性のタイプ在原作文本中未记载。",
+      "terms": [
+        "アヤ・モノヴェ",
         "好きな異性のタイプ"
       ],
       "expect": "zero_hits"

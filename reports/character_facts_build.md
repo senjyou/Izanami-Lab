@@ -1,9 +1,9 @@
 # 角色事实词典构建报告
 
-- 语料行数：7316（CharacterBaseMaster, CharacterMaster, CharacterTeamMaster, CharacterSchoolMaster, HomeSpeechMaster, SnsPostMaster）
-- 语料摘要（sha1）：`ad6c1d14b543f41b8ccacc507d1fb94c542ecd14`
-- 已记载事实：702（全部通过 corpus 行 + 校验词校验）
-- 未记载项探针：472，其中 472 个零命中，0 个非零命中
+- 语料行数：7389（CharacterBaseMaster, CharacterMaster, CharacterTeamMaster, CharacterSchoolMaster, HomeSpeechMaster, SnsPostMaster）
+- 语料摘要（sha1）：`0ffa0e213e6e683e1cdb668bd405e0dbcbad472b`
+- 已记载事实：725（全部通过 corpus 行 + 校验词校验）
+- 未记载项探针：488，其中 488 个零命中，0 个非零命中
 
 ## 未记载项探针命中数（全篇语料）
 
@@ -465,6 +465,22 @@
 | `p_156_special_skill` | 156 | 特技 | イーニァ・シェスチナ / 特技 | 0 |
 | `p_156_catchphrase` | 156 | 口癖 | イーニァ・シェスチナ / 口癖 | 0 |
 | `p_156_romantic_type` | 156 | 好きな異性のタイプ | イーニァ・シェスチナ / 好きな異性のタイプ | 0 |
+| `p_162_blood_type` | 162 | 血液型 | リーリヤ・オリエンス / 血液型 | 0 |
+| `p_162_three_sizes` | 162 | スリーサイズ | リーリヤ・オリエンス / スリーサイズ | 0 |
+| `p_162_family` | 162 | 家族構成 | リーリヤ・オリエンス / 家族構成 | 0 |
+| `p_162_weight` | 162 | 体重 | リーリヤ・オリエンス / 体重 | 0 |
+| `p_162_age` | 162 | 年齢 | リーリヤ・オリエンス / 年齢 | 0 |
+| `p_162_special_skill` | 162 | 特技 | リーリヤ・オリエンス / 特技 | 0 |
+| `p_162_catchphrase` | 162 | 口癖 | リーリヤ・オリエンス / 口癖 | 0 |
+| `p_162_romantic_type` | 162 | 好きな異性のタイプ | リーリヤ・オリエンス / 好きな異性のタイプ | 0 |
+| `p_163_blood_type` | 163 | 血液型 | アヤ・モノヴェ / 血液型 | 0 |
+| `p_163_three_sizes` | 163 | スリーサイズ | アヤ・モノヴェ / スリーサイズ | 0 |
+| `p_163_family` | 163 | 家族構成 | アヤ・モノヴェ / 家族構成 | 0 |
+| `p_163_weight` | 163 | 体重 | アヤ・モノヴェ / 体重 | 0 |
+| `p_163_age` | 163 | 年齢 | アヤ・モノヴェ / 年齢 | 0 |
+| `p_163_special_skill` | 163 | 特技 | アヤ・モノヴェ / 特技 | 0 |
+| `p_163_catchphrase` | 163 | 口癖 | アヤ・モノヴェ / 口癖 | 0 |
+| `p_163_romantic_type` | 163 | 好きな異性のタイプ | アヤ・モノヴェ / 好きな異性のタイプ | 0 |
 | `p_500_blood_type` | 500 | 血液型 | オルガ＆ナージャ / 血液型 | 0 |
 | `p_500_three_sizes` | 500 | スリーサイズ | オルガ＆ナージャ / スリーサイズ | 0 |
 | `p_500_family` | 500 | 家族構成 | オルガ＆ナージャ / 家族構成 | 0 |
@@ -487,3 +503,4 @@
 - クリスカ・ビャーチェノワ(151)：缺 profile.title, voice.first_line
 - ニーナ／ジーナ・ミーシナ(155)：缺 profile.title, voice.first_line
 - イーニァ・シェスチナ(156)：缺 profile.title, voice.first_line
+- アヤ・モノヴェ(163)：缺 voice.first_line

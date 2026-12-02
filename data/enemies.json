@@ -393455,5 +393455,38 @@
       "220511": 10,
       "230541": 10
     }
+  },
+  "233205": {
+    "enemy_id": 233205,
+    "name": "惨禍：フィー・ドレーゼ",
+    "asset_id": "113303",
+    "hp": 410059,
+    "attack": 11600,
+    "defense": 6395,
+    "speed": 608,
+    "hp_grade": 3,
+    "attack_grade": 3,
+    "defense_grade": 3,
+    "speed_grade": 4,
+    "critical_rate": 0.18000000715255737,
+    "critical_rate_grade": 3,
+    "attribute": 2,
+    "type": 3,
+    "role_type": 1,
+    "rarity": 9,
+    "skill_ids": [
+      210150,
+      220512,
+      220513,
+      230542,
+      230543
+    ],
+    "skill_levels": {
+      "210150": 10,
+      "220512": 10,
+      "220513": 10,
+      "230542": 10,
+      "230543": 10
+    }
   }
 }
