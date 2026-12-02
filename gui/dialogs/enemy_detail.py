@@ -18,6 +18,7 @@ from gui.constants import (
     AVATAR_DIR,
 )
 from gui.widgets.modal import _bind_modal_minimize_restore
+from src.utils.constants import ENEMY_MAX_SKILL_LEVEL, enemy_skill_levels
 
 
 class EnemyDetailDialog(tk.Toplevel):
@@ -294,11 +295,36 @@ class EnemyDetailDialog(tk.Toplevel):
         except Exception:
             return None
 
+    def _resolve_skill_levels(self):
+        """解析各技能的显示等级 —— 与战斗引擎口径一致。
+
+        优先级：
+        1. 条目自带 skill_levels（对抗压制战有：EnemySkillMaster.Level）；
+        2. 否则按引擎的敌方回退口径 enemy_skill_levels() ——
+           取 SkillMaster 的 DefaultMaxLevel 并夹到 ENEMY_MAX_SKILL_LEVEL(=10)。
+
+        不能简单 get("skill_levels", {}) 后回退到 1：战术演习的敌方条目根本没有
+        这个字段（作战等级不参与模拟），那样会把所有技能显示成 Lv1，
+        而实际战斗用的是 Lv10，导致弹窗里的数值和真实战斗对不上。
+        """
+        skill_ids = self.enemy_data.get("skill_ids", []) or []
+        raw = self.enemy_data.get("skill_levels", {}) or {}
+        levels = {}
+        for sid in skill_ids:
+            val = raw.get(str(sid), raw.get(sid))
+            if val is not None:
+                levels[sid] = int(val)
+        missing = [sid for sid in skill_ids if sid not in levels]
+        if missing:
+            getter = getattr(self.app.data_loader, "get_skill_by_id", None)
+            levels.update(enemy_skill_levels(missing, getter))
+        return levels
+
     def _render_skills(self, parent):
         """渲染技能列表（参考CharacterParamsTab._render_skill_cards，只读版）"""
         s = self.app._get_scheme()
         skill_ids = self.enemy_data.get("skill_ids", [])
-        raw_levels = self.enemy_data.get("skill_levels", {})
+        levels = self._resolve_skill_levels()
 
         if not skill_ids:
             ttk.Label(parent, text="(无技能)",
@@ -319,8 +345,7 @@ class EnemyDetailDialog(tk.Toplevel):
                     anchor="w", padx=5, pady=3)
                 continue
 
-            # 从skill_levels获取技能等级（兼容string/int键），与战斗引擎逻辑一致
-            level = int(raw_levels.get(str(sid), raw_levels.get(sid, 1)))
+            level = levels.get(sid, ENEMY_MAX_SKILL_LEVEL)
 
             card = ttk.Frame(parent, relief="groove", borderwidth=1)
             card.pack(fill="x", padx=3, pady=2)
