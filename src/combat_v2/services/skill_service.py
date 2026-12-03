@@ -14733,9 +14733,22 @@ class SkillService:
 
             removed = 0
             if remove_all:
-                # 移除所有匹配名称的mark
-                marks_to_remove = [b for b in target.debuffs + target.buffs
-                                 if b.effect_type == SkillEffectType.MARK.value and b.name == mark_name]
+                # 移除所有匹配名称的 mark / 状态
+                #
+                # 匹配覆盖两类（否则「偵察」这类状态型 mark 会静默失效）：
+                #   1) effect_type == Mark    —— 「注目」「真心」等标准 mark
+                #   2) effect_type == 名称本身 —— 「偵察」等由 add_status 写入的原始字符串
+                #      状态（_MASTERDATA_STATUS_MAP 对未知状态直接返回原名，
+                #      所以 effect_type 就是「偵察」）。
+                # 旧实现只认第 1 类：日志 `[REMOVE_MARK] removed 0 mark(s) '偵察'`，
+                # 使 210151「自身が「偵察」状態の場合、解除する」与 130200 的
+                # 偵察解除长期失效。
+                marks_to_remove = [
+                    b for b in target.debuffs + target.buffs
+                    if getattr(b, 'name', '') == mark_name
+                    and (b.effect_type == SkillEffectType.MARK.value
+                         or b.effect_type == mark_name)
+                ]
                 for m in marks_to_remove:
                     if m in target.debuffs:
                         target.debuffs.remove(m)
@@ -14751,7 +14764,9 @@ class SkillService:
                     _found = False
                     for lst in [target.debuffs, target.buffs]:
                         for b in lst:
-                            if b.effect_type == SkillEffectType.MARK.value and b.name == mark_name:
+                            if (getattr(b, 'name', '') == mark_name
+                                    and (b.effect_type == SkillEffectType.MARK.value
+                                         or b.effect_type == mark_name)):
                                 lst.remove(b)
                                 removed += 1
                                 _found = True
@@ -14767,7 +14782,9 @@ class SkillService:
                 # 移除1个mark
                 for lst in [target.debuffs, target.buffs]:
                     for b in lst:
-                        if b.effect_type == SkillEffectType.MARK.value and b.name == mark_name:
+                        if (getattr(b, 'name', '') == mark_name
+                                and (b.effect_type == SkillEffectType.MARK.value
+                                     or b.effect_type == mark_name)):
                             lst.remove(b)
                             removed = 1
                             break

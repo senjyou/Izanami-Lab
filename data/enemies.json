@@ -393488,5 +393488,38 @@
       "230542": 10,
       "230543": 10
     }
+  },
+  "333406": {
+    "enemy_id": 333406,
+    "name": "惨禍：エヴィ・レーナルト",
+    "asset_id": "117303",
+    "hp": 648016,
+    "attack": 12698,
+    "defense": 10308,
+    "speed": 523,
+    "hp_grade": 4,
+    "attack_grade": 3,
+    "defense_grade": 4,
+    "speed_grade": 2,
+    "critical_rate": 0.12999999523162842,
+    "critical_rate_grade": 2,
+    "attribute": 4,
+    "type": 3,
+    "role_type": 5,
+    "rarity": 9,
+    "skill_ids": [
+      210151,
+      220514,
+      230544,
+      230545,
+      230546
+    ],
+    "skill_levels": {
+      "210151": 10,
+      "220514": 10,
+      "230544": 10,
+      "230545": 10,
+      "230546": 10
+    }
   }
 }

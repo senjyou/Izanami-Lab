@@ -123286,5 +123286,573 @@
       "Block1：enemy_column（敵前後列=縦一列2体）damage value_tag=威力（敌 Lv1=80 / Lv3=124.8 / Lv10=160.64）；自身に mark「勝負」（is_buff_mark / duration=-1 永続、但不带解除不可）。",
       "Block2（active_level_min=5）：ep_gain_up 100% 永续。敌方 AddKinds 为 Lv1=1 / Lv5=3（己方 Lv11），对应「アクティブスキルの使用で獲得するEXゲージを100%増加」。"
     ]
+  },
+  "210151":   {
+    "skill_id": 210151,
+    "name": "アノマリー・アタック+",
+    "skill_type": 3,
+    "resource_cost": 7,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 3,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "mark",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": 3,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "注目",
+              "stackable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "remove_mark",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "偵察",
+              "remove_all": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "敵単体に威力{威力}で3ヒット（hit_count=3，单个 damage 效果）+「注目」3つ付与。",
+      "威力 tag：敌 Lv1=50 / Lv3=78 / Lv10=106（己方同技能 Lv10=78 / Lv15=106）。",
+      "「自身が「偵察」状態の場合、解除する」→ remove_mark(self, 偵察)。",
+      "**与己方 110090 的差异**：己方文本没有这句偵察解除，敌方有——不能照抄己方。",
+      "注目为 stackable buff mark（duration=-1，可叠 3 层）。"
+    ]
+  },
+  "220514":   {
+    "skill_id": 220514,
+    "name": "ボール・インジェクション",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": {
+          "type": "and",
+          "conditions": [
+            {
+              "type": "self_has_status",
+              "status_name": "偵察"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "effect_type": "remove_buff",
+            "target_type": "enemy_single_lowest_mark_count",
+            "target_identifier": null,
+            "value": 3,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "level_max": 4,
+              "mark_name": "注目"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "remove_buff",
+            "target_type": "enemy_single_lowest_mark_count",
+            "target_identifier": null,
+            "value": 4,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "level_min": 5,
+              "level_max": 9,
+              "mark_name": "注目"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "remove_buff",
+            "target_type": "enemy_single_lowest_mark_count",
+            "target_identifier": null,
+            "value": 6,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "level_min": 10,
+              "mark_name": "注目"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "dmg_dealt_down",
+            "target_type": "enemy_single_lowest_mark_count",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "attack",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "attack_limited": 1,
+              "mark_name": "注目"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "mark",
+            "target_type": "enemy_single_lowest_mark_count",
+            "target_identifier": null,
+            "value": 1,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "注目",
+              "stackable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "and",
+          "conditions": [
+            {
+              "type": "self_lacks_status",
+              "status_name": "偵察"
+            }
+          ]
+        },
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single_lowest_mark_count",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "注目"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "索敌：「注目」が最も少ない敵（enemy_single_lowest_mark_count，flags.mark_name=注目）。",
+      "侦测分支（self_has_status 偵察）：解除敌単体 buff 3/4/6 個 + dmg_dealt_down{ dmg }（1攻撃）",
+      "+「注目」1つ。",
+      "**与己方 120192 的差异**：己方是 3/4/5/6 個四档（Lv1/11/13/15），敌方是三档",
+      "（Lv1-4=3 / Lv5-9=4 / Lv10=6）——按敌方原文实现，不要照抄己方档位。",
+      "非侦测分支：威力攻击（敌 Lv1=100 / Lv3=156 / Lv10=212）。"
+    ]
+  },
+  "230544":   {
+    "skill_id": 230544,
+    "name": "サイドチャネル・リード+",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "after_own_action",
+    "global_condition": {
+      "type": "condition_list",
+      "mode": "all",
+      "conditions": [
+        {
+          "type": "target_has_mark",
+          "mark_name": "注目"
+        },
+        {
+          "type": "self_lacks_status",
+          "status_name": "偵察"
+        }
+      ]
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "add_ep",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 1,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "crit_rate_up",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "crt",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true,
+              "level_min": 10
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "dmg_taken_up",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "attack",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "attack_limited": 1
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 2,
+    "parse_status": "manual",
+    "parse_notes": [
+      "**与己方 130198 的触发源不同（关键）**：",
+      "  己方：「**他の味方**が「注目」状態の敵に攻撃した後に発動」→ after_ally_as_attack",
+      "  敌方：「**自身**が「注目」状態の敵に攻撃した後に発動」→ after_own_action",
+      "不能照抄己方，否则语义完全错位。",
+      "条件：target_has_mark(注目) + self_lacks_status(偵察)（「偵察状態では発動しない」）。",
+      "効果：自身 add_ep 1 + Lv10 起 crit_rate_up{crt}%（1行動、重複可）+ 対象に dmg_taken_up{dmg}%",
+      "（1攻撃、attack_limited=1）。",
+      "敌方 crt tag 在 Lv1-9 = 0、Lv10 = 20（己方 Lv11+），故 effect 级 level_min=10。",
+      "**注意**：原文本是「攻撃した敵単体」，此处用 enemy_single + target_identifier 语义",
+      "由 _last_primary_target 承接（本 block 无 damage，依赖前序动作的主目标）。"
+    ]
+  },
+  "230545":   {
+    "skill_id": 230545,
+    "name": "テイクオーバー・フィールド",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "after_enemy_skill_use",
+    "global_condition": {
+      "type": "actor_has_mark",
+      "mark_name": "注目"
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": "trigger_attacker",
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "level_min": 5
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "atk_down",
+            "target_type": "enemy_single",
+            "target_identifier": "trigger_attacker",
+            "value": null,
+            "value_tag": "atk",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true,
+              "mark_name": "注目",
+              "value_scales_with_target_mark_count": true,
+              "max_count": 5
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "触发：「注目」状態の敵がアクティブスキルを使用した後に発動 → after_enemy_skill_use",
+      "+ global_condition actor_has_mark(注目)。",
+      "效果：Lv5+ 对触发者威力攻击（敌 Lv5=100 / Lv10=156，Lv1-4 为 0）；",
+      "并对触发者施加 atk_down（1行動、重複可），**「注目」1つにつき{atk}%低下、5個上限** →",
+      "flags.value_scales_with_target_mark_count + max_count=5。",
+      "atk tag：敌 Lv1=7.5 / Lv3=10（己方 Lv10=10）。",
+      "威力 tag 在 Lv1-4 = 0，故 effect 级 level_min=5（敌 AddKinds Lv1=4 / Lv5=5 印证）。"
+    ]
+  },
+  "230546":   {
+    "skill_id": 230546,
+    "name": "プレイコール",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_turn_start",
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "consume_hp",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "hp",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "hp_base": "max_hp"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "shield",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 3,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "shield_base": "max_hp",
+              "remove_when_depleted": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "add_status",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "status_type": "偵察",
+              "unremovable": true,
+              "linked_buff_id": "Shield"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "dmg_taken_down",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true,
+              "unremovable": true,
+              "linked_buff_id": "Shield",
+              "level_min": 5
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": null,
+    "display_target_type": 1,
+    "parse_status": "manual",
+    "parse_notes": [
+      "「ターン開始時に発動」→ on_turn_start（无 once_per_battle，敌方原文也没有该句）。",
+      "自身のHPを最大HP×{hp}%消費（consume_hp, hp_base=max_hp）；",
+      "hp tag：敌 Lv1=1.25 / Lv3=0.5（己方 Lv1=25 / Lv10=10，差异巨大，必须按敌方写）。",
+      "自身に最大HP×3%のシールド（shield_base=max_hp, value=3, remove_when_depleted）",
+      "+「偵察」（解除不可，与盾联动解除）。",
+      "Lv5+ 追加 dmg_taken_down{dmg}%（重複可、解除不可、与盾联动）。",
+      "dmg tag 在 Lv1-4 = 0、Lv5=5 / Lv10=10（己方 Lv11+），故 effect 级 level_min=5。",
+      "**与己方 130200 的差异（三点）**：",
+      "  1) 敌方**没有 stealth**（己方有「ステルス」）",
+      "  2) 盾率 3%（己方 60%）",
+      "  3) 敌方**没有**「戦闘中に1度しか発動しない」→ 不设 once_per_battle"
+    ]
   }
 }

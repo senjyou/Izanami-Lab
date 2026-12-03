@@ -2044,5 +2044,38 @@
     ],
     "position": 2,
     "party_id": 400310
+  },
+  "333406": {
+    "enemy_id": 333406,
+    "name": "惨禍：エヴィ・レーナルト",
+    "character_name": "エヴィ・レーナルト",
+    "asset_id": "117303",
+    "hp": 648016,
+    "attack": 12698,
+    "defense": 10308,
+    "speed": 523,
+    "hp_grade": 4,
+    "attack_grade": 3,
+    "defense_grade": 4,
+    "speed_grade": 2,
+    "critical_rate": 0.12999999523162842,
+    "critical_rate_grade": 2,
+    "attribute": 4,
+    "type": 3,
+    "role_type": 5,
+    "rarity": 9,
+    "action_point": 4,
+    "passive_point": 4,
+    "enemy_flags": 1,
+    "character_team_master_id": 401,
+    "skill_ids": [
+      210151,
+      220514,
+      230544,
+      230545,
+      230546
+    ],
+    "position": 5,
+    "party_id": 400315
   }
 }
