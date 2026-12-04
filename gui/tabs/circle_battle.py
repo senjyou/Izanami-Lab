@@ -41,6 +41,7 @@ from gui.widgets.rdps import (
 )
 from gui.dialogs.enemy_detail import EnemyDetailDialog
 from gui.utils import _format_special_notes_single, _format_special_notes_multi
+from gui.widgets.circle_modifiers import AfflictionPanel, PtPreviewCard, StrategyBuffPanel
 
 from gui.tabs.base import BattleTabMixin
 from gui.optimizer_tab_mixin import OptimizeTabMixin
@@ -51,8 +52,9 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
     _OPTIMIZE_MODE = "circle"
     """对抗压制战模式 - 多敌方阵容，阶段1~100，回合耗尽未全灭判败"""
 
-    # 当前支持的赛季（初期仅第5赛季）
-    SUPPORTED_SEASONS = [5]
+    # 当前支持的赛季（v1 数据 season_5/6/7 + v2 数据赛季 8）
+    # 注意：SPINBOX 的 from_/to 单独控制可选范围，这里是显式白名单文档
+    SUPPORTED_SEASONS = [5, 6, 7, 8]
 
     def __init__(self, parent, app):
         super().__init__(parent)
@@ -114,7 +116,8 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
         row1.pack(padx=5, pady=5, fill="x")
 
         ttk.Label(row1, text="赛季:", font=("Microsoft YaHei UI", 9)).pack(side=tk.LEFT, padx=(0, 3))
-        self._var_season = tk.StringVar(value="7")
+        # 默认第 8 赛季（最新；走 v2 管线，显示「殲滅戦 Lv」而非「阶段」）
+        self._var_season = tk.StringVar(value="8")
         self._season_spinbox = ttk.Spinbox(
             row1, from_=1, to=99, textvariable=self._var_season, width=6,
             command=self._on_season_change,
@@ -139,9 +142,15 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
         self._max_turn_label = ttk.Label(row1, text="--", font=("Microsoft YaHei UI", 9, "bold"))
         self._max_turn_label.pack(side=tk.LEFT)
 
+        # ── 对抗压制战 v2：殲滅戦 Lv / 威胁度 / 作戦バフ / PT ──
+        # 先于敌方阵容创建，保证「赛季/阶段选择」之后紧接本面板
+        self._build_circle_v2_panel(f, s)
+
         # ── 敌方阵容预览（2x3网格，参考己方编队布局） ──
         enemy_frame = ttk.LabelFrame(f, text="敌方阵容（点击头像查看详情）")
         enemy_frame.pack(pady=5, fill="x", padx=10)
+        # 记录锚点：v2 面板被 pack_forget 后重新 pack 时插到它前面，保持位置稳定
+        self._v2_panel_anchor = enemy_frame
 
         self._enemy_grid_frame = tk.Frame(enemy_frame, bg=s["bg"])
         self._enemy_grid_frame.pack(fill="x", padx=5, pady=5)
@@ -287,20 +296,121 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
         # （id 属解包数据不能显示，纯名称识别度低，故用真实卡图）
         self.build_result_preview(right_frame)
 
+        # 初始化赛季相关控件可见性（v1/v2 切换）
+        self._sync_season_ui()
+
         # 初始化敌方预览
         self._on_stage_change()
 
     # ── 赛季/阶段切换 ──
 
+    # ── v2 判定与数据适配 ──────────────────────────────────────────────
+
+    def _is_v2_season(self) -> bool:
+        """当前赛季是否走 v2 管线（赛季 8 = 对抗压制战后半战新玩法）。"""
+        try:
+            season = int(self._var_season.get())
+        except Exception:
+            return False
+        v2 = self.app.data_loader.get_circle_battle_v2() or {}
+        return int(v2.get("season") or -1) == season
+
+    def _current_stage_data(self) -> Optional[Dict]:
+        """统一取当前关卡数据：赛季 8 走 v2（含缩放/威胁度），其余走 v1。"""
+        season = int(self._var_season.get())
+        if self._is_v2_season():
+            return self._build_v2_stage_data()
+        return self.app.data_loader.get_circle_battle_stage(season, self._var_stage.get())
+
+    def _build_v2_stage_data(self) -> Optional[Dict]:
+        """把 v2 关卡 + 当前 Lv/威胁度 转成旧格式（enemies 含 hp/attack/... 面板）。"""
+        from src.circle_battle.affliction import build_affliction_types
+        from src.circle_battle.lineup import build_lineup
+
+        data = self.app.data_loader.get_circle_battle_v2() or {}
+        if not data:
+            return None
+        boss_level = int(self._var_boss_level.get()) if hasattr(self, "_var_boss_level") else 100
+        a_sels = self._affliction_panel.get_selections() if hasattr(self, "_affliction_panel") else []
+        a_types = build_affliction_types(data.get("afflictions") or [])
+        lineup = build_lineup(data, boss_level, a_sels, a_types)
+        if not lineup:
+            return None
+
+        pos_map = {1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6}
+        enemies = []
+        for u in lineup.enemies:
+            enemies.append({
+                "slot": u.slot,
+                "position": pos_map.get(u.slot, u.slot),
+                "enemy_id": u.enemy_id,
+                "model_asset_id": u.model_asset_id,
+                "name": u.name,
+                "level": u.unit_level,
+                "hp": u.panel.hp,
+                "attack": u.panel.attack,
+                "defense": u.panel.defense,
+                "speed": u.panel.speed,
+                "critical_rate": u.critical_rate,
+                "attribute": u.attribute,
+                "type": u.type,
+                "role_type": u.role_type,
+                "rarity": u.rarity,
+                "action_point": u.action_point,
+                "passive_point": u.passive_point,
+                "skill_ids": u.skill_ids,
+                "skill_levels": {str(k): v for k, v in u.skill_levels.items()},
+            })
+        return {
+            "quest_id": lineup.quest_id,
+            "max_turn": lineup.max_turn,
+            "weakness_attribute": lineup.weakness_attribute,
+            "enemies": enemies,
+            "_v2": {"boss_level": boss_level, "fear_mult": lineup.fear_mult},
+        }
+
     def _on_season_change(self, event=None):
+        # 赛季切换：v2 赛季隐藏「阶段」，显示「殲滅戦 Lv」
+        self._sync_season_ui()
         self._on_stage_change()
 
+    def _stage_label_text(self) -> str:
+        """战斗日志里显示的关卡描述。"""
+        if self._is_v2_season():
+            try:
+                return "殲滅戦Lv%d" % int(self._var_boss_level.get())
+            except Exception:
+                return "殲滅戦Lv?"
+        return "阶段%d" % self._var_stage.get()
+
+    def _sync_season_ui(self):
+        """按赛季切换「阶段」与「殲滅戦 Lv」控件的可见性。"""
+        v2 = self._is_v2_season()
+        try:
+            if hasattr(self, "_stage_spinbox"):
+                if v2:
+                    self._stage_spinbox.configure(state="disabled")
+                else:
+                    self._stage_spinbox.configure(state="normal")
+            if hasattr(self, "_v2_panel_frame"):
+                if v2:
+                    # 用 before= 放回原位，否则 pack() 会把面板追加到 tab 末尾
+                    anchor = getattr(self, "_v2_panel_anchor", None)
+                    kwargs = {"pady": 5, "fill": "x", "padx": 10}
+                    if anchor is not None and anchor.winfo_exists():
+                        kwargs["before"] = anchor
+                    self._v2_panel_frame.pack(**kwargs)
+                else:
+                    self._v2_panel_frame.pack_forget()
+        except Exception:
+            pass
+
     def _on_stage_change(self, event=None):
-        """阶段变更时刷新敌方阵容预览"""
+        """阶段 / Lv 变更时刷新敌方阵容预览"""
         season = int(self._var_season.get())
         stage = self._var_stage.get()
 
-        stage_data = self.app.data_loader.get_circle_battle_stage(season, stage)
+        stage_data = self._current_stage_data()
         if not stage_data:
             self._weakness_label.config(text="--")
             self._max_turn_label.config(text="--")
@@ -583,7 +693,8 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
             else:
                 mem_friend_positions.append("")
 
-        return {
+        sel = {
+            "schema": 2,
             "friends": friends,
             "friend_positions": friend_positions,
             "mems_friend": [e for e in mem_friend_positions if e],
@@ -591,7 +702,24 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
             "season": int(self._var_season.get()),
             "stage": self._var_stage.get(),
             "enemy_state_overrides": self._collect_enemy_state_overrides(),
+            "sim_count": int(self._var_sim_count.get()),
         }
+
+        # 对抗压制战 v2 字段。旧版读档时按缺省处理。
+        if hasattr(self, "_affliction_panel"):
+            try:
+                sel["boss_level"] = int(self._var_boss_level.get())
+            except Exception:
+                sel["boss_level"] = 100
+            sel["afflictions"] = [
+                {"affliction_id": s.affliction_id, "level": s.level}
+                for s in self._affliction_panel.get_selections()
+            ]
+            sel["strategy_buffs"] = [
+                {"buff_id": s.buff_id, "level": s.level}
+                for s in self._buff_panel.get_selections()
+            ]
+        return sel
 
     # ── 敌方单位创建 ──
 
@@ -659,7 +787,7 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
 
         season = sel["season"]
         stage = sel["stage"]
-        stage_data = self.app.data_loader.get_circle_battle_stage(season, stage)
+        stage_data = self._current_stage_data()
         if not stage_data:
             messagebox.showwarning("阶段错误", f"无法加载第{season}赛季阶段{stage}数据")
             return
@@ -667,7 +795,8 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
         self._start_btn.config(state="disabled")
         self._log_btn.config(state="disabled")
         self._result_panel.clear()
-        self._result_panel.append_summary(f"正在进行对抗压制战 第{season}赛季 阶段{stage}...\n")
+        self._result_panel.append_summary(
+            f"正在进行对抗压制战 第{season}赛季 {self._stage_label_text()}...\n")
 
         thread = threading.Thread(target=self._run_simulation, args=(sel, stage_data), daemon=True)
         thread.start()
@@ -706,6 +835,7 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
                 enable_rdps=global_vals.get("enable_rdps", True),
                 memory_cards=self._build_memory_cards(sel.get("mems_friend", [])),
                 enemy_state_overrides=sel.get("enemy_state_overrides"),
+                circle_modifiers=self._circle_modifier_kwargs(),
             )
 
             self.app.root.after(0, lambda: self._display_results(sim_count, result, sel, stage_data))
@@ -904,7 +1034,7 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
 
         season = sel["season"]
         stage = sel["stage"]
-        stage_data = self.app.data_loader.get_circle_battle_stage(season, stage)
+        stage_data = self._current_stage_data()
         if not stage_data:
             messagebox.showwarning("阶段错误", f"无法加载第{season}赛季阶段{stage}数据")
             return
@@ -912,7 +1042,8 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
         self._start_btn.config(state="disabled")
         self._log_btn.config(state="disabled")
         self._result_panel.clear()
-        self._result_panel.append_summary(f"正在单次战斗并生成日志 第{season}赛季 阶段{stage}...\n")
+        self._result_panel.append_summary(
+            f"正在单次战斗并生成日志 第{season}赛季 {self._stage_label_text()}...\n")
 
         thread = threading.Thread(target=self._run_single_with_log, args=(sel, stage_data), daemon=True)
         thread.start()
@@ -958,6 +1089,8 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
                                                 config=config, narrative=narrative,
                                                 season=sel["season"], stage=sel["stage"],
                                                 enemy_state_overrides=sel.get("enemy_state_overrides"))
+            if self._circle_modifier_kwargs():
+                controller.set_circle_battle_modifiers(**self._circle_modifier_kwargs())
             result = controller.execute_battle()
 
             log_dir = _BASE_PATH / "data" / "battle_logs"
@@ -1159,6 +1292,8 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
                                                     config=config, narrative=narrative,
                                                     season=sel["season"], stage=sel["stage"],
                                                     enemy_state_overrides=sel.get("enemy_state_overrides"))
+                if self._circle_modifier_kwargs():
+                    controller.set_circle_battle_modifiers(**self._circle_modifier_kwargs())
                 result = controller.execute_battle()
                 narrative.write(str(log_path))
 
@@ -1269,7 +1404,24 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
             self._var_season.set(str(data["season"]))
         if "stage" in data:
             self._var_stage.set(data["stage"])
+
+        # 赛季可能从 v1 切到 v2（或反向），先同步控件可见性
+        self._sync_season_ui()
+
+        # 对抗压制战 v2（含殲滅戦 Lv / 威胁度 / 作戦バフ），须在刷新预览之前恢复
+        self._restore_circle_v2_preset(data)
+
+        # 恢复模拟次数
+        sim_count = data.get("sim_count")
+        if sim_count is not None:
+            try:
+                self._var_sim_count.set(int(sim_count))
+            except Exception:
+                pass
+
+        # 前置字段就绪后再刷新敌方预览
         self._on_stage_change()
+        self._on_modifier_change()
 
         # 恢复己方编队
         friend_positions = data.get("friend_positions", [])
@@ -1311,3 +1463,140 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
         if path.exists():
             os.remove(path)
             self._refresh_circle_presets()
+
+    # ── 对抗压制战 v2 面板 ──────────────────────────────────────────────
+
+    def _build_circle_v2_panel(self, parent, scheme):
+        """殲滅戦 Lv 滑块 + 威胁度 + 作戦バフ + PT 预估。"""
+        v2 = self.app.data_loader.get_circle_battle_v2() or {}
+        if not v2:
+            return
+
+        frame = ttk.LabelFrame(parent, text="殲滅戦 Lv / 词条 / PT")
+        frame.pack(pady=5, fill="x", padx=10)
+        self._v2_panel_frame = frame
+
+        max_limit = self.app.data_loader.get_circle_max_level_limit()
+        row = ttk.Frame(frame)
+        row.pack(fill="x", padx=5, pady=4)
+
+        ttk.Label(row, text="殲滅戦 Lv:").pack(side=tk.LEFT)
+        self._var_boss_level = tk.StringVar(value="100")
+        lv_entry = ttk.Entry(row, textvariable=self._var_boss_level, width=6)
+        lv_entry.pack(side=tk.LEFT, padx=4)
+        lv_entry.bind("<Return>", lambda e: self._on_boss_level_change())
+        lv_entry.bind("<FocusOut>", lambda e: self._on_boss_level_change())
+        ttk.Button(row, text="应用", width=6,
+                   command=self._on_boss_level_change).pack(side=tk.LEFT, padx=(0, 6))
+        ttk.Label(row, text="(1 ~ %d)" % max_limit,
+                  foreground="#888").pack(side=tk.LEFT, padx=(0, 6))
+        self._lv_error_label = ttk.Label(row, text="", foreground="#c62828")
+        self._lv_error_label.pack(side=tk.LEFT)
+
+        cols = ttk.Frame(frame)
+        cols.pack(fill="x", padx=5, pady=4)
+
+        self._affliction_panel = AfflictionPanel(
+            cols, v2.get("afflictions") or [], on_change=self._on_modifier_change)
+        self._affliction_panel.pack(side=tk.LEFT, fill="both", expand=True, padx=(0, 5))
+
+        right = ttk.Frame(cols)
+        right.pack(side=tk.LEFT, fill="both", expand=True)
+        self._buff_panel = StrategyBuffPanel(
+            right, v2.get("strategy_buffs") or [], on_change=self._on_modifier_change)
+        self._buff_panel.pack(fill="x")
+
+        self._pt_card = PtPreviewCard(frame)
+        self._pt_card.pack(fill="x", padx=5, pady=(2, 4))
+
+        self._circle_mult = None
+        try:
+            from src.circle_battle.contribution import ContributionMultiplier
+            raw = self.app.data_loader.get_circle_contribution_multiplier() or {}
+            if raw:
+                self._circle_mult = ContributionMultiplier(**raw)
+        except Exception:
+            self._circle_mult = None
+
+        self._on_modifier_change()
+
+    def _on_boss_level_change(self):
+        """殲滅戦 Lv 输入校验：夹到 [1, 上限]，然后刷新预览与 PT。"""
+        max_limit = self.app.data_loader.get_circle_max_level_limit()
+        raw = (self._var_boss_level.get() or "").strip()
+        try:
+            lv = int(raw)
+        except ValueError:
+            self._lv_error_label.config(text="请输入 1~%d 的整数" % max_limit)
+            return
+        clamped = max(1, min(lv, max_limit))
+        if clamped != lv:
+            self._lv_error_label.config(text="已夹到 %d" % clamped)
+        else:
+            self._lv_error_label.config(text="")
+        self._var_boss_level.set(str(clamped))
+        # Lv 决定关卡，需重刷敌方预览
+        self._on_stage_change()
+        self._on_modifier_change()
+
+    def _on_modifier_change(self):
+        """Lv 或词条变化：刷新 PT 预估。"""
+        if not hasattr(self, "_pt_card"):
+            return
+        try:
+            lv = int(self._var_boss_level.get())
+        except Exception:
+            lv = 100
+        sels = self._affliction_panel.get_selections()
+        threat = sum(x.level for x in sels)
+        if self._circle_mult:
+            self._pt_card.update_pt(self._circle_mult, lv, threat, lv > 100)
+
+    def _restore_circle_v2_preset(self, data: dict) -> None:
+        """恢复 v2 字段（schema 2）。旧预设无这些字段时静默跳过。"""
+        if not hasattr(self, "_affliction_panel"):
+            return
+        # 先清空，避免上一份预设的残留勾选/等级
+        self._affliction_panel.clear_all()
+        self._buff_panel.clear_all()
+
+        boss_level = data.get("boss_level")
+        if boss_level is not None:
+            try:
+                self._var_boss_level.set(str(int(boss_level)))
+            except Exception:
+                pass
+        for entry in data.get("afflictions") or []:
+            try:
+                self._affliction_panel.restore_selection(entry["affliction_id"], entry["level"])
+            except Exception:
+                continue
+        for entry in data.get("strategy_buffs") or []:
+            try:
+                self._buff_panel.restore_selection(entry["buff_id"], entry["level"])
+            except Exception:
+                continue
+
+        self._affliction_panel.refresh_summary()
+        self._buff_panel.refresh_summary()
+        self._on_modifier_change()
+
+    def _circle_modifier_kwargs(self) -> dict:
+        """收集威胁度 / 作戦バフ参数，传给 controller。"""
+        if not hasattr(self, "_affliction_panel"):
+            return {}
+        from src.circle_battle.affliction import boss_regen_pct, fear_multiplier
+        from src.circle_battle.strategy_buff import to_buff_specs
+
+        a_sels = self._affliction_panel.get_selections()
+        a_types = self._affliction_panel.types
+        b_sels = self._buff_panel.get_selections()
+        b_types = self._buff_panel.types
+
+        return {
+            "affliction_selections": a_sels,
+            "affliction_types": a_types,
+            "strategy_buff_specs": to_buff_specs(b_sels, b_types),
+            "boss_regen_pct": boss_regen_pct(a_sels, a_types),
+            "fear_mult": fear_multiplier(a_sels, a_types),
+        }

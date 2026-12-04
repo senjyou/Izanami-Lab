@@ -16,6 +16,8 @@ from typing import Optional, Dict, Any
 
 from .battle_flow_controller import BattleFlowController, BattleConfig
 from .battle_logger import battle_logger
+from ..entities_v2.enums import Position, SkillEffectType
+from ..entities_v2.unit_state import BuffState
 
 _log = battle_logger()
 
@@ -45,9 +47,21 @@ class CircleBattleController(BattleFlowController):
         self._initial_dead_units: list = []
         # 快照协同前基础max_hp，用于缩放用户自定义HP
         self._enemy_base_max_hp: Dict[int, int] = {}
+        # 对抗压制战 v2 修饰（未调用 set_circle_battle_modifiers 时为空）
+        self._affliction_selections: list = []
+        self._affliction_types: dict = {}
+        self._strategy_buff_specs: list = []
+        self._boss_regen_pct: float = 0.0
+        self._fear_mult: float = 1.0
 
     def _pre_synergy_setup(self) -> None:
-        """元素协同之前，快照敌方基础max_hp（用户输入的HP基于此值）"""
+        """元素协同之前：套用恐怖心（我方局外白值），并快照敌方基础 max_hp。
+
+        恐怖心必须在协同**之前**套用 —— 它改的是「基礎ステータス」，
+        与元素协同的百分比加成是相乘关系，先乘后乘数值等价，但先套用能让
+        战斗日志里打印的阵容面板与实际一致。
+        """
+        self._apply_fear_to_allies()
         self._enemy_base_max_hp = {}
         for unit in self.battlefield.enemy_team:
             try:
@@ -141,3 +155,218 @@ class CircleBattleController(BattleFlowController):
                   "胜利" if result.get("winner") == "FRIEND" else "失败")
 
         return result
+
+    # ── 对抗压制战 v2：威胁度词条 + 作戦バフ ──────────────────────────────
+
+    def set_circle_battle_modifiers(self, affliction_selections=None,
+                                    affliction_types=None,
+                                    strategy_buff_specs=None,
+                                    boss_regen_pct: float = 0.0,
+                                    fear_mult: float = 1.0) -> None:
+        """注入威胁度与作戦バフ参数。
+
+        必须在 execute_battle() 之前调用。
+
+        Args:
+            affliction_selections: List[AfflictionSelection]，用于 AP/PP 削减判定
+            affliction_types: Dict[int, AfflictionType]
+            strategy_buff_specs: List[BuffSpec]（已按 masterdata Type 转好符号）
+            boss_regen_pct: BOSS 每回合回血百分比（基数为 max_hp）
+            fear_mult: 恐怖心对我方白值的乘数（局外，构建 UnitState 时应已应用；
+                       此处仅用于校验，实际不再二次应用）
+        """
+        self._affliction_selections = list(affliction_selections or [])
+        self._affliction_types = dict(affliction_types or {})
+        self._strategy_buff_specs = list(strategy_buff_specs or [])
+        self._boss_regen_pct = float(boss_regen_pct)
+        self._fear_mult = float(fear_mult)
+
+    def _apply_memory_card_effects(self) -> None:
+        """覆写：在回忆卡效果之后挂载对抗压制战的威胁度/作戦バフ buff。
+
+        时机 = battle_start 之后、首个 turn_start 之前。
+        全部为永续（duration=-1）、不可解除（unremovable=True）。
+        """
+        super()._apply_memory_card_effects()
+        self._apply_circle_battle_buffs()
+
+    def _apply_circle_battle_buffs(self) -> None:
+        """挂载威胁度局内效果与作戦バフ。
+
+        时机 = battle_start（回忆卡之后、首个 turn_start 之前）。
+        全部永续（duration=-1）、不可解除（unremovable=True）。
+
+        修复记录（2026-12-04 管线接通）：
+          - 威胁度 Type 2（PP減少）此前只挂 StatusMaxPp buff，但引擎没有任何
+            消费者，等于无效 → 改为直接下调 initial_passive_point 并夹住 current_pp。
+          - 威胁度 Type 1（AP減少）挂 StatusMaxAp 后 current_ap 仍停在旧值
+            （4 > 新上限 3）→ 挂载后立即夹到新上限。
+          - 恐怖心（Type 7）此前只记录 _fear_mult 从不应用 → 新增
+            _apply_fear_to_allies()，在协同之前按局外白值乘算。
+        """
+        if not getattr(self, "_affliction_selections", None) and                 not getattr(self, "_strategy_buff_specs", None):
+            return
+
+        from ..circle_battle.affliction import (
+            has_ap_reduction, has_pp_reduction,
+        )
+
+        allies = self.battlefield.friend_team
+        applied = []
+
+        # ── 威胁度 Type 1：AP 上限 -1（固定值）──
+        if has_ap_reduction(self._affliction_selections, self._affliction_types):
+            for u in allies:
+                u.buffs.append(BuffState(
+                    buff_id="CB_AFF_AP_DOWN",
+                    name="AP減少",
+                    effect_type=SkillEffectType.STATUS_MAX_AP.value,
+                    value=-1.0,
+                    duration=-1,
+                    timing_type=1,
+                    value_tag=1,
+                    unremovable=True,
+                ))
+                # 上限下降后当前 AP 必须同时夹住，否则会出现 AP=4 / 上限=3
+                cap = self.resource_service.get_max_ap(u)
+                if u.current_ap > cap:
+                    u.current_ap = cap
+            applied.append("AP減少(全体-1)")
+
+        # ── 威胁度 Type 2：PP 上限 -1（固定值）──
+        if has_pp_reduction(self._affliction_selections, self._affliction_types):
+            for u in allies:
+                # 引擎没有 StatusMaxPp 的消费点（ResourceService.restore_pp /
+                # restore_ap_pp 都直接读 initial_passive_point），因此直接下调
+                # 基准值 —— 这与技能路径 add_max_ap 直接改 initial_active_point
+                # 的做法一致。
+                u.initial_passive_point = max(0, int(u.initial_passive_point) - 1)
+                if u.current_pp > u.initial_passive_point:
+                    u.current_pp = u.initial_passive_point
+            applied.append("PP減少(全体-1)")
+
+        # ── 作戦バフ：属性 / 增伤 / 减伤 ──
+        for spec in getattr(self, "_strategy_buff_specs", []) or []:
+            targets = self._units_in_scope(allies, spec.scope)
+            for u in targets:
+                u.buffs.append(BuffState(
+                    buff_id=spec.buff_id,
+                    name=spec.name,
+                    effect_type=spec.effect_type,
+                    value=spec.value,
+                    duration=spec.duration,
+                    timing_type=1,
+                    value_tag=spec.value_tag,
+                    unremovable=spec.unremovable,
+                    is_stackable=True,
+                ))
+            applied.append(f"{spec.name}({spec.scope}, {len(targets)}体)")
+
+        if self._boss_regen_pct > 0:
+            applied.append(f"BOSS回血({self._boss_regen_pct:g}%/回合)")
+
+        if applied:
+            _log.info("[CIRCLE_BATTLE] battle_start 挂载: %s", ", ".join(applied))
+            if self.narrative:
+                self.narrative._add("【对抗压制战】" + "，".join(applied))
+
+    #: 判定阈值：HP 达到「同阵营中位数 × 此倍率」的单位视为 BOSS。
+    #: 赛季 8 实测 BOSS/杂兵 ≈ 51,975,531 / 242,683 ≈ 214 倍，取 4.0 有充足余量。
+    BOSS_HP_RATIO = 4.0
+
+    def _boss_units(self):
+        """识别 BOSS 单位。
+
+        优先用「HP 远高于同阵营中位数」这一特征，避免依赖 unit_id 的构造约定
+        （批量模拟与单场模拟的 unit_id 前缀不同）。若全场 HP 相近则回退到
+        「slot==5」。
+        """
+        enemies = [u for u in self.battlefield.enemy_team if u.is_alive]
+        if not enemies:
+            return []
+        hps = sorted(u.max_hp for u in enemies)
+        median = hps[len(hps) // 2]
+        if median > 0:
+            bosses = [u for u in enemies if u.max_hp >= median * self.BOSS_HP_RATIO]
+            if bosses:
+                return bosses
+        # 回退：约定 slot 5 为 BOSS（赛季 8 全部 100 关均满足）
+        out = []
+        for u in enemies:
+            try:
+                if int(str(u.unit_id).rsplit("_", 1)[-1]) == 5:
+                    out.append(u)
+            except (ValueError, IndexError):
+                continue
+        return out
+
+    @staticmethod
+    def _units_in_scope(units, scope: str):
+        """按 scope 过滤单位（all / front / back）。"""
+        if scope == "all":
+            return list(units)
+        front = {Position.ALLY_LEFT_FRONT, Position.ALLY_CENTER_FRONT,
+                 Position.ALLY_RIGHT_FRONT}
+        back = {Position.ALLY_LEFT_BACK, Position.ALLY_CENTER_BACK,
+                Position.ALLY_RIGHT_BACK}
+        target = front if scope == "front" else back
+        return [u for u in units if getattr(u, "position", None) in target]
+
+    def _apply_fear_to_allies(self) -> None:
+        """恐怖心（威胁度 Type 7）：我方基础四维 × fear_mult。
+
+        原文「味方の基礎ステータス（HP・攻撃力・防御力・行動速度）が N% ダウン」，
+        属**局外**白值修正，因此必须在元素协同之前套用（协同按比例放大，
+        先乘后乘等价，但先套用可让面板展示与实际一致）。
+        乘数为 1 - Σpct/100；无恐怖心时为 1.0，直接跳过。
+        """
+        mult = getattr(self, "_fear_mult", 1.0)
+        if mult >= 1.0:
+            return
+        for u in self.battlefield.friend_team:
+            u.max_hp = max(1, int(u.max_hp * mult))
+            u.current_hp = min(u.current_hp, u.max_hp)
+            u.attack = max(0, int(u.attack * mult))
+            u.defense = max(0, int(u.defense * mult))
+            u.speed = max(0, int(u.speed * mult))
+            base = getattr(u, "_base_max_hp_for_calc", 0)
+            if base:
+                u._base_max_hp_for_calc = max(1, int(base * mult))
+        _log.info("[CIRCLE_BATTLE] 恐怖心: 我方四维 ×%.4f（%d 体）",
+                  mult, len(self.battlefield.friend_team))
+        if self.narrative:
+            self.narrative._add(
+                "【对抗压制战】恐怖心：我方基础属性 ×%.2f" % mult)
+
+    def _execute_turn(self, turn_number: int) -> bool:
+        """覆写：回合开始时先执行 BOSS 継続回復，再走正常回合流程。"""
+        self._on_circle_battle_turn_start(turn_number)
+        return super()._execute_turn(turn_number)
+
+    def _on_circle_battle_turn_start(self, turn_number: int) -> None:
+        """每回合开始：**BOSS** 継続回復（基数 max_hp）。
+
+        原文「ターン開始時にボスのHPが N% 回復する」—— 只作用于 BOSS，
+        此前实现会连杂兵一起回血。
+        """
+        pct = getattr(self, "_boss_regen_pct", 0.0)
+        if pct <= 0:
+            return
+        for u in self._boss_units():
+            if not u.is_alive or u.max_hp <= 0:
+                continue
+            heal = int(u.max_hp * pct / 100.0)
+            if heal <= 0:
+                _log.info("[CIRCLE_BATTLE] turn %d: %s 回血取整为 0（max_hp=%d, %.1f%%）",
+                          turn_number, u.name, u.max_hp, pct)
+                continue
+            before = u.current_hp
+            u.current_hp = min(u.max_hp, u.current_hp + heal)
+            actual = u.current_hp - before
+            if actual > 0:
+                _log.info("[CIRCLE_BATTLE] turn %d: BOSS回血 %s +%d (%d→%d/%d)",
+                          turn_number, u.name, actual, before, u.current_hp, u.max_hp)
+                if self.narrative:
+                    self.narrative._add(
+                        "【BOSS継続回復】%s +%d (%d/%d)"
+                        % (u.name, actual, u.current_hp, u.max_hp))

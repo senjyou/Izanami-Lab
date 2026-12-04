@@ -3994,9 +3994,14 @@ class SkillService:
         # per-target hp_scaling.max_bonus_pct: 基于每个目标当前HP比例计算伤害加成
         # (S6 大雷 220367: max_bonus_pct=100, HP=100%时 +100%, HP=50%时 +50%)
         # 覆盖 dmg_skill_obj.hp_scaling_bonus (单次计算的全局值) 为 per-target 值
+        # min_hp_pct: HP%下限锚点。默认0 → 旧行为（HP0%=+0%，HP100%=+max）。
+        #   230550 残心晶撃「HP50%地点を最小値とし、対象のHPが多いほどダメージが+50%まで増加する」
+        #   → min_hp_pct=50：HP<=50% は増傷0、HP100% で +max、50%~100% を線形補間
         _hp_scaling_per_target_max = 0.0
+        _hp_scaling_min_pct = 0.0
         if hp_scaling_flag and isinstance(hp_scaling_flag, dict):
             _hp_scaling_per_target_max = float(hp_scaling_flag.get('max_bonus_pct', 0) or 0)
+            _hp_scaling_min_pct = float(hp_scaling_flag.get('min_hp_pct', 0) or 0)
 
         # 准备per-target附魔处理：收集ENCHANT_DAMAGE/ADD_DAMAGE/SUB_UNIT/carried_debuff buffs
         # 并初始化 _per_target_enchant_cache（_apply_block_enchant_damage 读取此缓存）
@@ -4014,10 +4019,19 @@ class SkillService:
             # per-target hp_scaling: 覆盖全局 hp_scaling_bonus
             if _hp_scaling_per_target_max > 0:
                 _tgt_hp_ratio = (target.current_hp / target.max_hp) if target.max_hp > 0 else 0
-                _per_target_bonus = _tgt_hp_ratio * _hp_scaling_per_target_max
+                # min_hp_pct 锚点：HP% 在 [min_pct, 100] 区间内线性映射到 [0, max]
+                _tgt_hp_pct = _tgt_hp_ratio * 100.0
+                if _hp_scaling_min_pct > 0:
+                    _span = 100.0 - _hp_scaling_min_pct
+                    _t = (_tgt_hp_pct - _hp_scaling_min_pct) / _span if _span > 0 else 1.0
+                    _t = max(0.0, min(1.0, _t))
+                else:
+                    _t = max(0.0, min(1.0, _tgt_hp_ratio))
+                _per_target_bonus = _t * _hp_scaling_per_target_max
                 dmg_skill_obj.hp_scaling_bonus = _per_target_bonus
-                _log.info("[HP_SCALING_PER_TARGET] %s -> %s: hp_ratio=%.3f max_bonus=%.1f%% bonus=%.1f%%",
-                          caster.name, target.name, _tgt_hp_ratio, _hp_scaling_per_target_max, _per_target_bonus)
+                _log.info("[HP_SCALING_PER_TARGET] %s -> %s: hp=%.1f%% min=%.0f%% t=%.3f max_bonus=%.1f%% bonus=%.1f%%",
+                          caster.name, target.name, _tgt_hp_pct, _hp_scaling_min_pct, _t,
+                          _hp_scaling_per_target_max, _per_target_bonus)
 
             # per-target ignore_condition: 条件穿防/穿盾只对**满足条件的目标**生效
             # （历史 bug：只看 targets[0]，首目标命中属性条件时整组都穿防）

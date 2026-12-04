@@ -538,6 +538,7 @@ def _create_circle_battle_enemy_worker(dl, enemy_data: Dict[str, Any]):
 
 # 对抗压制战 worker 全局变量
 _worker_circle_cfg = None
+_worker_circle_modifiers = None
 
 
 def _worker_init_circle(data_dir: str,
@@ -552,7 +553,8 @@ def _worker_init_circle(data_dir: str,
                         mem_cards_data: list = None,
                         enemy_state_overrides: dict = None,
                         enable_rdps: bool = True,
-                        user_data_dir: str = None):
+                        user_data_dir: str = None,
+                        circle_modifiers: dict = None):
     """对抗压制战 worker 初始化"""
     from src.data.data_loader import DataLoader
     from src.data.stat_calculator import StatCalculator
@@ -561,7 +563,7 @@ def _worker_init_circle(data_dir: str,
 
     global _worker_dl, _worker_panel_config, _worker_player_config
     global _worker_stat_calculator, _worker_cfg, _worker_mem_cards
-    global _worker_circle_cfg
+    global _worker_circle_cfg, _worker_circle_modifiers
 
     dl = DataLoader(user_data_dir=user_data_dir or None)
     dl._data_dir = Path(data_dir)
@@ -588,6 +590,7 @@ def _worker_init_circle(data_dir: str,
         'enable_rdps': enable_rdps,
     }
     _worker_mem_cards = list(mem_cards_data) if mem_cards_data else []
+    _worker_circle_modifiers = dict(circle_modifiers) if circle_modifiers else {}
 
 
 def _worker_run_batch_circle(seeds: List[int]) -> List[Dict[str, Any]]:
@@ -646,6 +649,8 @@ def _worker_run_batch_circle(seeds: List[int]) -> List[Dict[str, Any]]:
         controller = CircleBattleController(bf, data_loader=dl, config=bc,
                                             season=season, stage=stage,
                                             enemy_state_overrides=enemy_state_overrides)
+        if _worker_circle_modifiers:
+            controller.set_circle_battle_modifiers(**_worker_circle_modifiers)
         result = controller.execute_battle()
 
         winner = result.get('winner')
@@ -1570,8 +1575,14 @@ class BatchSimulator:
         memory_cards: list = None,
         enemy_state_overrides: dict = None,
         enable_rdps: bool = True,
+        circle_modifiers: dict = None,
     ) -> Dict[str, Any]:
-        """执行对抗压制战多进程批量模拟"""
+        """执行对抗压制战多进程批量模拟
+
+        Args:
+            circle_modifiers: 威胁度 / 作戦バフ / 恐怖心 / BOSS回血 参数，
+                形如 set_circle_battle_modifiers(**circle_modifiers)。
+        """
         if positions_ally is None:
             from src.entities_v2.enums import Position
             positions_ally = [
@@ -1616,7 +1627,7 @@ class BatchSimulator:
         enemies_data, max_turns, total_runs,
         positions_ally, seed_batches, progress_callback,
         season=5, stage=100, memory_cards=None, enemy_state_overrides=None,
-        enable_rdps: bool = True,
+        enable_rdps: bool = True, circle_modifiers: dict = None,
     ):
         self._ensure_dummy_persisted(list(friends_chars or []))
         n_workers = min(self.max_workers, len(seed_batches))
@@ -1635,6 +1646,7 @@ class BatchSimulator:
             enemy_state_overrides if enemy_state_overrides else {},
             enable_rdps,
             self._user_data_dir,
+            circle_modifiers if circle_modifiers else {},
         )
 
         mp_ctx = mp.get_context('spawn')

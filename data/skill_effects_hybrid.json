@@ -28869,7 +28869,7 @@
         "effects": [
           {
             "effect_type": "damage",
-            "target_type": "enemy_single",
+            "target_type": "enemy_column",
             "target_identifier": null,
             "value": null,
             "value_tag": "威力",
@@ -28888,7 +28888,7 @@
           },
           {
             "effect_type": "add_status",
-            "target_type": "enemy_single",
+            "target_type": "enemy_column",
             "target_identifier": null,
             "value": null,
             "value_tag": "burn",
@@ -28912,7 +28912,10 @@
     "display_target_range": 7,
     "display_target_type": 3,
     "parse_status": "success",
-    "parse_notes": []
+    "parse_notes": [
+      "AS: 敵前後列 威力{威力} EN 1ヒット + 3行動分の炎上（攻撃力x30%）",
+      "2026-12-04 修正: damage/add_status 的 target_type 由 enemy_single 改为 enemy_column。原文「敵前後列」（DisplayTargetRange=7=COLUMN），同系列 220042 凍てつく咆哮 亦为 enemy_column。"
+    ]
   },
   "220109": {
     "skill_id": 220109,
@@ -123853,6 +123856,732 @@
       "  1) 敌方**没有 stealth**（己方有「ステルス」）",
       "  2) 盾率 3%（己方 60%）",
       "  3) 敌方**没有**「戦闘中に1度しか発動しない」→ 不设 once_per_battle"
+    ]
+  },
+  "210152": {
+    "skill_id": 210152,
+    "name": "鉄母の湯治",
+    "skill_type": 3,
+    "resource_cost": 8,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "remove_shield",
+            "target_type": "enemy_row",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "remove_all": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_row",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": 1,
+    "display_target_range": 6,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文：前列優先で敵横一列の所持しているシールドを全て解除し、威力{威力}で攻撃する。",
+      "remove_shield(remove_all) 与 damage 同作用于 enemy_row（共享索敌缓存）。",
+      "display_target_priority=1 = FRONT_LINE（前列優先）。",
+      "威力 tag：敌 Lv1=90 / Lv3=140.4 / Lv10=190.8（己方同值在 Lv15）。",
+      "文本与己方 110091 逐字相同。"
+    ]
+  },
+  "220515": {
+    "skill_id": 220515,
+    "name": "システマ・プロビティエＡ",
+    "skill_type": 1,
+    "resource_cost": 2,
+    "cooldown": 2,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_row",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "scale_by_hit_target_count": {
+                "max_count": 3,
+                "power_bonus_max": 50
+              }
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "dmg_taken_up",
+            "target_type": "enemy_row",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "debuff",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "shield_damage_only": true,
+              "scale_by_hit_target_count": {
+                "max_count": 3,
+                "value_bonus_pct_max": 50
+              }
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": 1,
+    "display_target_range": 6,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文：前列優先で敵横一列に威力{威力}で攻撃し、対象がシールドで受けるダメージを{debuff}%増加させるデバフを付与する。",
+      "1～3体の間で攻撃対象となる敵の数が少ないほど、威力が+50まで、デバフ値が+50%まで増加する。",
+      "「シールドで受けるダメージ」→ flags.shield_damage_only=True（引擎 G3 独立乘区）。",
+      "命中数越少越强 → scale_by_hit_target_count（max_count=3，power/value 各 +50）。",
+      "★敌方**没有** Lv11「さらに味方全体にシールド被ダメ減少」分支（己方 120193 有），",
+      "且敌方 SkillMaster 无 shdmg tag —— 故不配 block2。",
+      "威力 tag：敌 Lv1=80 / Lv10=124.8；debuff tag：敌 Lv1=12.5 / Lv10=20。"
+    ]
+  },
+  "220516": {
+    "skill_id": 220516,
+    "name": "温度調節は完璧です",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single_highest_mark_count",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "湯冷め"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "mark",
+            "target_type": "enemy_single_highest_mark_count",
+            "target_identifier": null,
+            "value": 1,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "湯冷め",
+              "is_buff_mark": false,
+              "duration_owner": "caster"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "dmg_taken_down",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "hit_limited": 3,
+              "mark_condition": "湯冷め",
+              "duration_owner": "caster"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文：「湯冷め」状態の敵を優先して敵単体に威力{威力}で攻撃し、自身が1回行動を終えるまでの間「湯冷め」を付与する。",
+      "さらに自身に対し、1回行動を終えるまでの間3ヒットまで「湯冷め」状態の敵からの被ダメージを{dmg}%減少させる効果を付与する。",
+      "「湯冷め状態の敵を優先」→ enemy_single_highest_mark_count + flags.mark_name=湯冷め。",
+      "「自身が1回行動を終えるまで」→ duration_owner=caster。3ヒットまで → hit_limited=3。",
+      "「湯冷め状態の敵からの」→ mark_condition=湯冷め（仅对持该 mark 的攻击者生效，引擎已支持）。",
+      "★敌方**没有** Lv11「自身以外の味方全体に1ヒット同効果」分支（己方 120194 有），故不配 friends block。",
+      "威力 tag：敌方恒为 156（单插值点）；己方 Lv1=100 → Lv10=156。dmg tag：敌 Lv1=20 / Lv10=25。"
+    ]
+  },
+  "230547": {
+    "skill_id": 230547,
+    "name": "鉄壁の湯けむり+",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "before_as_attacked",
+    "global_condition": {
+      "type": "and",
+      "conditions": [
+        {
+          "type": "target_is_self"
+        },
+        {
+          "type": "actor_has_mark",
+          "mark_name": "湯冷め"
+        }
+      ]
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "guard",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "guard",
+            "value_source": null,
+            "duration": -1,
+            "duration_type": "attacker_action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "active_level_min",
+          "value": 5
+        },
+        "effects": [
+          {
+            "effect_type": "dmg_taken_up",
+            "target_type": "enemy_single",
+            "target_identifier": "trigger_attacker",
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "hit",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true,
+              "hit_limited": 1
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": null,
+    "display_target_type": 1,
+    "parse_status": "manual",
+    "parse_notes": [
+      "★★ 与己方 130201 **语义完全反转**，不可照抄：",
+      "  己方：「（同時発動制限）**他の味方**が「湯冷め」状態の敵に攻撃される前に発動。攻撃を**自身に引き寄せ**、{guard}%をガードし**肩代わり**する」",
+      "        → before_any_attacked + target_is_other_ally + cover + guard + simultaneous_limit",
+      "  敌方：「**自身**が「湯冷め」状態の敵に**攻撃される直前**に発動。攻撃を{guard}%ガードする」",
+      "        → before_as_attacked + target_is_self + **仅 guard**（无 cover / 引き寄せ）",
+      "敌方文本没有「同時発動制限」「引き寄せ」「肩代わり」→ 不配 cover、不设 simultaneous_limit。",
+      "guard tag：敌 Lv1=10 / Lv3=20（己方 Lv1=10 / Lv10=20）。",
+      "Lv5+ 追加：对攻击者施加「次に受ける攻撃での被ダメージ増加」（重複可）→ target_identifier=trigger_attacker + hit_limited=1。",
+      "dmg tag 在 Lv1-4 = 0（己方 Lv11+），故 block2 用 active_level_min=5。"
+    ]
+  },
+  "230548": {
+    "skill_id": 230548,
+    "name": "覗きは許しません",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "after_self_attacked",
+    "global_condition": {
+      "type": "actor_has_mark",
+      "mark_name": "湯冷め"
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": "trigger_attacker",
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "damage",
+            "target_type": "adjacent_enemies",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "target_count": 2
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文：「湯冷め」状態の敵からの攻撃を受けた直後に発動。攻撃してきた敵単体および隣接する敵に対し威力{威力}で反撃する。",
+      "trigger after_self_attacked + actor_has_mark(湯冷め)（仅「湯冷め状態の敵」的攻击触发）。",
+      "第一段打 trigger_attacker；第二段打 adjacent_enemies（以主目标为锚，2 体）。",
+      "威力 tag：敌 Lv1=40 / Lv3=62.4 / Lv10=84.8（己方 Lv15=84.8）。文本与己方 130202 逐字相同。"
+    ]
+  },
+  "210153": {
+    "skill_id": 210153,
+    "name": "晶雷連破",
+    "skill_type": 3,
+    "resource_cost": 8,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_all",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 2,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "is_en_attack": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "on_crit",
+          "once_per_skill": false
+        },
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "crit_target",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "is_en_attack": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 5,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "EX: 敵全体 威力{威力} 2ヒットEN。会心発生時 crit_target に1ヒット追加",
+      "追加ヒットは on_crit / once_per_skill=false（110002 一日一不憫・210010 と同型）"
+    ]
+  },
+  "220517": {
+    "skill_id": 220517,
+    "name": "晶震砲",
+    "skill_type": 1,
+    "resource_cost": 2,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_all",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "is_en_attack": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "stun",
+            "target_type": "enemy_all",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": {
+              "type": "target_has_status_ailment"
+            },
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 5,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "AS: 敵全体 威力{威力} EN 1ヒット。対象が状態異常なら1行動分の気絶を付与",
+      "気絶は damage と同一block内で付与（先例 110005 Q.E.D. と同型）"
+    ]
+  },
+  "220518": {
+    "skill_id": 220518,
+    "name": "晶撃拳",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "is_en_attack": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "AS: 敵単体 威力{威力} EN 1ヒット"
+    ]
+  },
+  "230549": {
+    "skill_id": 230549,
+    "name": "孤晶昂進",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_skill_use_count",
+    "global_condition": {
+      "type": "skill_use_count_modulo",
+      "value": 2,
+      "count_skill_types": [
+        1
+      ]
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "atk_up",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "atk",
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "ally_alive_count",
+          "operator": "<=",
+          "value": 1
+        },
+        "effects": [
+          {
+            "effect_type": "dmg_dealt_up",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": null,
+    "display_target_type": 1,
+    "parse_status": "manual",
+    "parse_notes": [
+      "PS: アクティブスキル2回使用ごとに発動（count_skill_types=[1] = AS のみ）",
+      "block1: 自身 atk_up(value_tag=atk) 永続・重複可",
+      "block2: 自身以外の味方が生存していない(ally_alive_count<=1)場合のみ 自身 dmg_dealt_up(value_tag=dmg) 永続・重複可"
+    ]
+  },
+  "230550": {
+    "skill_id": 230550,
+    "name": "残心晶撃",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_turn_end",
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "is_en_attack": true,
+              "hp_scaling": {
+                "max_bonus_pct": 50,
+                "min_hp_pct": 50
+              }
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": 2,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "PS: ターン終了時に発動。後列優先 敵単体 威力{威力} EN 1ヒット",
+      "HP50%地点を最小値とし、対象HPが多いほどダメージ +50% まで増加（hp_scaling.max_bonus_pct=50 / min_hp_pct=50）"
     ]
   }
 }

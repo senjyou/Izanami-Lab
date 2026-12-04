@@ -104996,5 +104996,537 @@
         ]
       }
     }
+  },
+  "210152": {
+    "skill_id": 210152,
+    "name": "鉄母の湯治",
+    "skill_type": 3,
+    "skill_kind": 1,
+    "resource_cost": 8,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 5
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "前列優先で敵横一列の所持しているシールドを全て解除し、威力{威力}で攻撃する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 90.0
+          },
+          {
+            "level": 3,
+            "value": 140.39999389648438
+          },
+          {
+            "level": 10,
+            "value": 190.8000030517578
+          }
+        ]
+      }
+    }
+  },
+  "220515": {
+    "skill_id": 220515,
+    "name": "システマ・プロビティエＡ",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 2,
+    "cooldown": 2,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 5
+      },
+      {
+        "level": 11,
+        "value": 7
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "前列優先で敵横一列に威力{威力}で攻撃し、対象がシールドで受けるダメージを{debuff}%増加させるデバフを付与する。1～3体の間で攻撃対象となる敵の数が少ないほど、威力が+50まで、デバフ値が+50%まで増加する"
+      },
+      {
+        "min_level": 11,
+        "template": "前列優先で敵横一列に威力{威力}で攻撃し、対象がシールドで受けるダメージを{debuff}%増加させるデバフを付与する。1～3体の間で攻撃対象となる敵の数が少ないほど、威力が+50まで、デバフ値が+50%まで増加する。\nさらに味方全体に対し、シールドで受けるダメージを{shdmg}%減少させるバフを付与する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 80.0
+          },
+          {
+            "level": 3,
+            "value": 84.97000122070312
+          },
+          {
+            "level": 4,
+            "value": 94.93000030517578
+          },
+          {
+            "level": 6,
+            "value": 99.91000366210938
+          },
+          {
+            "level": 7,
+            "value": 109.86000061035156
+          },
+          {
+            "level": 9,
+            "value": 114.83999633789062
+          },
+          {
+            "level": 10,
+            "value": 124.80000305175781
+          }
+        ]
+      },
+      "debuff": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 12.5
+          },
+          {
+            "level": 3,
+            "value": 13.319999694824219
+          },
+          {
+            "level": 4,
+            "value": 14.960000038146973
+          },
+          {
+            "level": 6,
+            "value": 15.779999732971191
+          },
+          {
+            "level": 7,
+            "value": 17.420000076293945
+          },
+          {
+            "level": 9,
+            "value": 18.239999771118164
+          },
+          {
+            "level": 10,
+            "value": 20.0
+          }
+        ]
+      }
+    }
+  },
+  "220516": {
+    "skill_id": 220516,
+    "name": "温度調節は完璧です",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 7
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "「湯冷め」状態の敵を優先して敵単体に威力{威力}で攻撃し、自身が1回行動を終えるまでの間「湯冷め」を付与する。\nさらに自身に対し、自身が1回行動を終えるまでの間3ヒットまで「湯冷め」状態の敵からの被ダメージを{dmg}%減少させる効果を付与する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 156.0
+          }
+        ]
+      },
+      "dmg": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 20.0
+          },
+          {
+            "level": 10,
+            "value": 25.0
+          }
+        ]
+      }
+    }
+  },
+  "230547": {
+    "skill_id": 230547,
+    "name": "鉄壁の湯けむり+",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      },
+      {
+        "level": 5,
+        "value": 6
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "自身が「湯冷め」状態の敵に攻撃される直前に発動。攻撃を{guard}%ガードする"
+      },
+      {
+        "min_level": 5,
+        "template": "自身が「湯冷め」状態の敵に攻撃される直前に発動。攻撃を{guard}%ガードする。\nさらに攻撃してくる敵単体に対し、次に受ける攻撃での被ダメージを{dmg}%増加させるデバフを付与する（重複可）"
+      }
+    ],
+    "template_tags": {
+      "guard": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 10.0
+          },
+          {
+            "level": 3,
+            "value": 20.0
+          }
+        ]
+      },
+      "dmg": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 0.0
+          },
+          {
+            "level": 4,
+            "value": 0.0
+          },
+          {
+            "level": 5,
+            "value": 12.5
+          },
+          {
+            "level": 10,
+            "value": 16.5
+          }
+        ]
+      }
+    }
+  },
+  "230548": {
+    "skill_id": 230548,
+    "name": "覗きは許しません",
+    "skill_type": 2,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 1
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "「湯冷め」状態の敵からの攻撃を受けた直後に発動。攻撃してきた敵単体および隣接する敵に対し威力{威力}で反撃する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 40.0
+          },
+          {
+            "level": 3,
+            "value": 62.400001525878906
+          },
+          {
+            "level": 10,
+            "value": 84.80000305175781
+          }
+        ]
+      }
+    }
+  },
+  "210153": {
+    "skill_id": 210153,
+    "name": "晶雷連破",
+    "skill_type": 3,
+    "skill_kind": 1,
+    "resource_cost": 8,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "敵全体に威力{威力}で2ヒットEN攻撃する。会心攻撃が発生した場合、さらにもう1ヒット攻撃する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 35.0
+          },
+          {
+            "level": 3,
+            "value": 37.16999816894531
+          },
+          {
+            "level": 4,
+            "value": 41.529998779296875
+          },
+          {
+            "level": 6,
+            "value": 43.709999084472656
+          },
+          {
+            "level": 7,
+            "value": 48.060001373291016
+          },
+          {
+            "level": 9,
+            "value": 50.2400016784668
+          },
+          {
+            "level": 10,
+            "value": 54.599998474121094
+          }
+        ]
+      }
+    }
+  },
+  "220517": {
+    "skill_id": 220517,
+    "name": "晶震砲",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 2,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "敵全体に威力{威力}でEN攻撃する。対象が状態異常にある場合、1行動分の気絶を付与する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 50.0
+          },
+          {
+            "level": 3,
+            "value": 53.11000061035156
+          },
+          {
+            "level": 4,
+            "value": 59.33000183105469
+          },
+          {
+            "level": 6,
+            "value": 62.439998626708984
+          },
+          {
+            "level": 7,
+            "value": 68.66000366210938
+          },
+          {
+            "level": 9,
+            "value": 71.7699966430664
+          },
+          {
+            "level": 10,
+            "value": 78.0
+          }
+        ]
+      }
+    }
+  },
+  "220518": {
+    "skill_id": 220518,
+    "name": "晶撃拳",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "敵単体に威力{威力}でEN攻撃する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 80.0
+          },
+          {
+            "level": 3,
+            "value": 84.97000122070312
+          },
+          {
+            "level": 4,
+            "value": 94.93000030517578
+          },
+          {
+            "level": 6,
+            "value": 99.91000366210938
+          },
+          {
+            "level": 7,
+            "value": 109.86000061035156
+          },
+          {
+            "level": 9,
+            "value": 114.83999633789062
+          },
+          {
+            "level": 10,
+            "value": 124.80000305175781
+          }
+        ]
+      }
+    }
+  },
+  "230549": {
+    "skill_id": 230549,
+    "name": "孤晶昂進",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "アクティブスキルを2回使用するたびに発動。自身の攻撃力を{atk}%上昇させる（重複可）。\n自身以外の味方が生存していない場合、さらに与ダメージを{dmg}%増加させる（重複可）"
+      }
+    ],
+    "template_tags": {
+      "atk": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 5.0
+          }
+        ]
+      },
+      "dmg": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 5.0
+          }
+        ]
+      }
+    }
+  },
+  "230550": {
+    "skill_id": 230550,
+    "name": "残心晶撃",
+    "skill_type": 2,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "ターン終了時に発動。後列優先で敵単体に威力{威力}でEN攻撃する。HP50%地点を最小値とし、対象のHPが多いほどダメージが+50%まで増加する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 55.0
+          },
+          {
+            "level": 3,
+            "value": 58.41999816894531
+          },
+          {
+            "level": 4,
+            "value": 65.26000213623047
+          },
+          {
+            "level": 6,
+            "value": 68.68000030517578
+          },
+          {
+            "level": 7,
+            "value": 75.52999877929688
+          },
+          {
+            "level": 9,
+            "value": 78.94999694824219
+          },
+          {
+            "level": 10,
+            "value": 85.80000305175781
+          }
+        ]
+      }
+    }
   }
 }

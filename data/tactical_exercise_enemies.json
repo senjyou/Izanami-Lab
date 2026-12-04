@@ -2077,5 +2077,38 @@
     ],
     "position": 5,
     "party_id": 400315
+  },
+  "731305": {
+    "enemy_id": 731305,
+    "name": "惨禍：オルガ・ヴォルコワ",
+    "character_name": "オルガ・ヴォルコワ",
+    "asset_id": "143302",
+    "hp": 491086,
+    "attack": 13257,
+    "defense": 7201,
+    "speed": 649,
+    "hp_grade": 3,
+    "attack_grade": 3,
+    "defense_grade": 3,
+    "speed_grade": 4,
+    "critical_rate": 0.18000000715255737,
+    "critical_rate_grade": 3,
+    "attribute": 3,
+    "type": 1,
+    "role_type": 1,
+    "rarity": 9,
+    "action_point": 4,
+    "passive_point": 4,
+    "enemy_flags": 1,
+    "character_team_master_id": 601,
+    "skill_ids": [
+      210152,
+      220515,
+      220516,
+      230547,
+      230548
+    ],
+    "position": 2,
+    "party_id": 400320
   }
 }

@@ -67,6 +67,7 @@ class DataLoader:
         self._tactical_exercise_enemies: Optional[Dict[int, Dict]] = None
         self._circle_battle_enemies: Optional[Dict[str, Dict]] = None
         self._composite_tactic_enemies: Optional[Dict[str, Any]] = None
+        self._circle_battle_v2: Optional[Dict[str, Any]] = None
         self._simulation_towers: Optional[Dict[str, Any]] = None
 
         self._custom_characters: Dict[int, CharacterData] = {}
@@ -778,6 +779,62 @@ class DataLoader:
         """获取指定赛季指定阶段的数据"""
         season_data = self.get_circle_battle_season(season)
         return season_data.get(str(stage))
+
+    # ── 对抗压制战 v2（赛季 8 / Lv.1-300 / 威胁度 / 作戦バフ）────────────
+
+    def load_circle_battle_v2(self) -> Dict[str, Any]:
+        """加载对抗压制战 v2 数据（含缩放、威胁度、作戦バフ、等级开放表）。
+
+        与 v1（circle_battle_enemies.json）并存，互不影响。
+        v1 是面板预计算版（赛季 5/6/7），v2 保留基础值+成长率，运行时算面板。
+        """
+        if self._circle_battle_v2 is not None:
+            return self._circle_battle_v2
+        self._circle_battle_v2 = {}
+        data_path = self._data_dir / "circle_battle_v2.json"
+        if not data_path.exists():
+            return self._circle_battle_v2
+        with open(data_path, "r", encoding="utf-8") as f:
+            raw = json.load(f)
+        self._circle_battle_v2 = raw
+        stages = raw.get("stages") or {}
+        print(f"[OK] 已加载对抗压制战 v2 (赛季 {raw.get('season')})")
+        return self._circle_battle_v2
+
+    def get_circle_battle_v2(self) -> Dict[str, Any]:
+        if self._circle_battle_v2 is None:
+            self.load_circle_battle_v2()
+        return self._circle_battle_v2 or {}
+
+    def get_circle_afflictions(self) -> List[Dict]:
+        """7 种威胁度定义。"""
+        return list(self.get_circle_battle_v2().get("afflictions") or [])
+
+    def get_circle_strategy_buffs(self) -> List[Dict]:
+        """9 种作戦バフ定义。"""
+        return list(self.get_circle_battle_v2().get("strategy_buffs") or [])
+
+    def get_circle_contribution_multiplier(self) -> Dict[str, Any]:
+        """贡献度倍率（PT 预估用）。"""
+        return dict(self.get_circle_battle_v2().get("contribution_multiplier") or {})
+
+    def get_circle_level_limits(self) -> List[Dict]:
+        """等级开放表 [{level_limit, open_date}]。"""
+        return list(self.get_circle_battle_v2().get("level_limits") or [])
+
+    def get_circle_max_level_limit(self) -> int:
+        """可用的最高 LevelLimit。
+
+        模拟器不判断日期，直接给最大值让用户自由选择。
+        """
+        limits = [int(x["level_limit"]) for x in self.get_circle_level_limits()
+                  if x.get("level_limit") is not None]
+        return max(limits) if limits else 100
+
+    def get_circle_battle_v2_stage(self, stage_seq: int) -> Optional[Dict]:
+        """按关卡序号取数据（stage_seq = min(boss_level, 100)）。"""
+        stages = self.get_circle_battle_v2().get("stages") or {}
+        return stages.get(str(stage_seq))
 
     def load_composite_tactic_enemies(self) -> Dict[str, Any]:
         """加载复合战术演习敌方数据"""
