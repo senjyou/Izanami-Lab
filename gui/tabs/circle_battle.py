@@ -1540,8 +1540,13 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
         self._on_modifier_change()
 
     def _on_modifier_change(self):
-        """Lv 或词条变化：刷新 PT 预估。"""
-        if not hasattr(self, "_pt_card"):
+        """Lv 或词条变化：刷新 PT 预估 **与敌方阵容预览**。
+
+        威胁度 Type 4/5/6 是**局外白值修正**（改敌方 ATK/DEF/SPD），
+        勾选后必须重算并刷新预览面板 —— 否则玩家看到的仍是未加成数值
+        （2026-12-05 修复：此前这里只更新 PT，敌人面板不动）。
+        """
+        if not hasattr(self, "_affliction_panel"):
             return
         try:
             lv = int(self._var_boss_level.get())
@@ -1549,8 +1554,12 @@ class CircleBattleTab(BattleTabMixin, OptimizeTabMixin, ttk.Frame):
             lv = 100
         sels = self._affliction_panel.get_selections()
         threat = sum(x.level for x in sels)
-        if self._circle_mult:
+        if hasattr(self, "_pt_card") and self._circle_mult:
             self._pt_card.update_pt(self._circle_mult, lv, threat, lv > 100)
+        # 威胁度会改敌方面板 → 重算并刷新预览。
+        # _enemy_hp_vars 在预览网格建成后才存在，初始化阶段跳过。
+        if self._is_v2_season() and hasattr(self, "_enemy_hp_vars"):
+            self._on_stage_change()
 
     def _restore_circle_v2_preset(self, data: dict) -> None:
         """恢复 v2 字段（schema 2）。旧预设无这些字段时静默跳过。"""

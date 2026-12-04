@@ -1609,6 +1609,7 @@ class BatchSimulator:
                 season=season, stage=stage, memory_cards=memory_cards,
                 enemy_state_overrides=enemy_state_overrides,
                 enable_rdps=enable_rdps,
+                circle_modifiers=circle_modifiers,
             )
         except Exception as e:
             print(f"  [WARN] 多进程对抗压制战失败，回退到单进程模式: {e}")
@@ -1620,6 +1621,7 @@ class BatchSimulator:
                 season=season, stage=stage, memory_cards=memory_cards,
                 enemy_state_overrides=enemy_state_overrides,
                 enable_rdps=enable_rdps,
+                circle_modifiers=circle_modifiers,
             )
 
     def _run_multiprocess_circle(
@@ -1744,7 +1746,7 @@ class BatchSimulator:
         enemies_data, max_turns, total_runs,
         positions_ally, seed_batches, progress_callback,
         season=5, stage=100, memory_cards=None, enemy_state_overrides=None,
-        enable_rdps: bool = True,
+        enable_rdps: bool = True, circle_modifiers: dict = None,
     ):
         from src.entities_v2.battlefield_state import BattlefieldState
         from src.entities_v2.enums import Side, Position
@@ -1808,6 +1810,8 @@ class BatchSimulator:
                 controller = CircleBattleController(bf, data_loader=dl, config=bc,
                                                     season=season, stage=stage,
                                                     enemy_state_overrides=enemy_state_overrides)
+                if circle_modifiers:
+                    controller.set_circle_battle_modifiers(**circle_modifiers)
                 result = controller.execute_battle()
 
                 winner = result.get('winner')

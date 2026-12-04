@@ -210,6 +210,12 @@ class CircleBattleController(BattleFlowController):
         from ..circle_battle.affliction import (
             has_ap_reduction, has_pp_reduction,
         )
+        from ..entities_v2.enums import AuraUpdateTiming
+
+        # 永续 buff 必须用 DURABLE_* 时机。用 EPHEMERAL_SKILL_END(=1) 会在技能
+        # 结束时被 _update_duration 直接置 0 —— 实战表现为「日志显示已挂载，
+        # 但伤害乘区仍是 1.0000」（2026-12-05 修复）。
+        _PERMA_TIMING = AuraUpdateTiming.DURABLE_TARGET_MANEUVER_END.value
 
         allies = self.battlefield.friend_team
         applied = []
@@ -223,7 +229,7 @@ class CircleBattleController(BattleFlowController):
                     effect_type=SkillEffectType.STATUS_MAX_AP.value,
                     value=-1.0,
                     duration=-1,
-                    timing_type=1,
+                    timing_type=_PERMA_TIMING,
                     value_tag=1,
                     unremovable=True,
                 ))
@@ -255,7 +261,7 @@ class CircleBattleController(BattleFlowController):
                     effect_type=spec.effect_type,
                     value=spec.value,
                     duration=spec.duration,
-                    timing_type=1,
+                    timing_type=_PERMA_TIMING,
                     value_tag=spec.value_tag,
                     unremovable=spec.unremovable,
                     is_stackable=True,
