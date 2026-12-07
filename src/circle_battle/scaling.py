@@ -12,8 +12,15 @@
 
 from __future__ import annotations
 
+import math
+import struct
 from dataclasses import dataclass
 from typing import Optional
+
+
+def _f32(x: float) -> float:
+    """截断到 IEEE-754 单精度（客户端 Unity 用 float 运算）。"""
+    return struct.unpack("f", struct.pack("f", float(x)))[0]
 
 
 @dataclass(frozen=True)
@@ -83,7 +90,7 @@ def level_multiplier(scaling: Optional[LevelScaling], boss_level: int) -> float:
     if scaling is None:
         return 1.0
     n = max(0, int(boss_level) - scaling.min_level)
-    return 1.0 + (scaling.hp_multiplier - 1.0) * n
+    return scaling.hp_multiplier ** n
 
 
 def apply_scaling(stats: PanelStats, scaling: Optional[LevelScaling],
@@ -93,34 +100,35 @@ def apply_scaling(stats: PanelStats, scaling: Optional[LevelScaling],
     只有 boss_level > scaling.min_level 才会放大；
     boss_level <= min_level 时返回原值（缩放表语义：MinLevel 处倍率 = 1.0）。
 
-    公式是**线性加算**，不是逐级复利::
+    公式是**逐级复利**，并且必须用 **float32** 运算 + **floor 截断**::
 
         n          = boss_level - min_level
-        multiplier = 1 + (MultiplierPerLevel - 1) * n
+        multiplier = MultiplierPerLevel ** n
 
-    推导依据（2026-12-04）
-    ---------------------
-    1. 端点整齐性：线性解释下 Lv300 端点恰为 3.4 / 3.0 / 2.0 / 1.5
-       四个干净设计值；复利解释下是 10.87 / 7.32 / 2.71 / 1.65 随机小数。
-    2. 同族命名：EnemyMaster.HpPerLevel、CharacterMaster.BonusHpPerLevel
-       等全工程「PerLevel」字段都是线性加算语义。
-    3. 难度节奏：LevelLimitMaster 在 12-10 从 Lv200 跳到 Lv300，
-       而玩家最高 Lv200（零成长）。线性下 BOSS 血量 +54.5%，
-       复利下 +229.6%（3.3 倍），后者在活动节奏上不成立。
+    取证（2026-12-07，实战面板 Lv125）
+    ----------------------------------
+    输入：BOSS 172141663，unit_level=200，BossLevel=125（n=25），
+          威胁度 攻3/防3/速4（各 +20%），敌方 5 体同属性（协同 HP/ATK +25%）。
+    实测：HP 87,542,990 / ATK 116,933 / DEF 63,156 / SPD 1,334。
 
-    注：曾用「float32 位级反推」论证，该论证无效——
-    float32(1.012) 与 float32(1+0.012) 是同一比特模式，无法区分语义。
+    ====== =========== =========== =========== ==========
+    stat   线性加算     复利f64      复利f32      实测
+    ====== =========== =========== =========== ==========
+    HP     84,460,192  87,542,991  87,542,990  87,542,990
+    ATK    113,977     116,934     116,933     116,933
+    DEF    62,722      63,157      63,156      63,156
+    SPD    1,332       1,334       1,334       1,334
+    ====== =========== =========== =========== ==========
 
-    因此字段名虽叫 XxxMultiplierPerLevel，语义是「1 + 每级增量」，
-    应用时必须线性累加。若误当复利 m^n，会严重超发：
+    只有「复利 + float32 + floor」四项全中。逐项还原：
+      HP  51,975,531 -> x1.012^25 = 70,034,392.0 -> floor 70,034,392 -> x1.25 = 87,542,990
+      ATK 60,788    -> x1.01^25  = 77,956.46   -> floor 77,956    -> x1.2 -> x1.25 = 116,933
+      DEF 46,461    -> x1.005^25 = 52,630.81   -> floor 52,630    -> x1.2 = 63,156
+      SPD 1,045     -> x1.0025^25= 1,112.31    -> floor 1,112     -> x1.2 = 1,334
 
-    ======== ================ ================ ==========
-    BossLv   线性（正确）      复利（错误）      偏差
-    ======== ================ ================ ==========
-    150      83,160,758       94,367,794       +13.5%
-    200      114,345,985      171,336,019      +49.8%
-    300      176,716,439      564,804,837      +219.6%
-    ======== ================ ================ ==========
+    历史备注：2026-12-04 曾误判为「线性加算」，依据是 Lv300 端点恰好
+    3.4/3.0/2.0/1.5 这类整齐值。该推理不成立 —— masterdata 存的就是
+    复利系数本身，端点整齐只是巧合。实战数据才是唯一判据。
     """
     if scaling is None:
         return stats
@@ -128,10 +136,10 @@ def apply_scaling(stats: PanelStats, scaling: Optional[LevelScaling],
     if n == 0:
         return stats
     return PanelStats(
-        hp=round(stats.hp * (1.0 + (scaling.hp_multiplier - 1.0) * n)),
-        attack=round(stats.attack * (1.0 + (scaling.attack_multiplier - 1.0) * n)),
-        defense=round(stats.defense * (1.0 + (scaling.defense_multiplier - 1.0) * n)),
-        speed=round(stats.speed * (1.0 + (scaling.speed_multiplier - 1.0) * n)),
+        hp=math.floor(_f32(stats.hp * _f32(scaling.hp_multiplier ** n))),
+        attack=math.floor(_f32(stats.attack * _f32(scaling.attack_multiplier ** n))),
+        defense=math.floor(_f32(stats.defense * _f32(scaling.defense_multiplier ** n))),
+        speed=math.floor(_f32(stats.speed * _f32(scaling.speed_multiplier ** n))),
     )
 
 

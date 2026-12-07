@@ -51,6 +51,8 @@ class CircleBattleController(BattleFlowController):
         self._affliction_selections: list = []
         self._affliction_types: dict = {}
         self._strategy_buff_specs: list = []
+        # 局外白值类作戦バフ（Type 1~7），在元素协同之前乘算到面板
+        self._panel_buff_specs: list = []
         self._boss_regen_pct: float = 0.0
         self._fear_mult: float = 1.0
 
@@ -61,7 +63,9 @@ class CircleBattleController(BattleFlowController):
         与元素协同的百分比加成是相乘关系，先乘后乘数值等价，但先套用能让
         战斗日志里打印的阵容面板与实际一致。
         """
+        # 局外白值加成（作戦バフ Type 1~7 + 恐怖心），必须在协同之前套用
         self._apply_fear_to_allies()
+        self._apply_panel_buffs()
         self._enemy_base_max_hp = {}
         for unit in self.battlefield.enemy_team:
             try:
@@ -177,7 +181,20 @@ class CircleBattleController(BattleFlowController):
         """
         self._affliction_selections = list(affliction_selections or [])
         self._affliction_types = dict(affliction_types or {})
-        self._strategy_buff_specs = list(strategy_buff_specs or [])
+
+        # 作戦バフ按层级分流（2026-12-07 实战修正）：
+        #   Type 1~7（攻/防/速）-> 局外白值，协同之前乘算到面板
+        #   Type 8/9（增伤/减伤）-> 局内 buff，仍在 battle_start 挂载
+        from ..circle_battle.strategy_buff import (
+            IN_BATTLE_BUFF_TYPES, PANEL_APPLIED_TYPES,
+        )
+        specs = list(strategy_buff_specs or [])
+        self._strategy_buff_specs = [
+            s for s in specs if getattr(s, "buff_type", 0) in IN_BATTLE_BUFF_TYPES
+        ]
+        self._panel_buff_specs = [
+            s for s in specs if getattr(s, "buff_type", 0) in PANEL_APPLIED_TYPES
+        ]
         self._boss_regen_pct = float(boss_regen_pct)
         self._fear_mult = float(fear_mult)
 
@@ -317,6 +334,65 @@ class CircleBattleController(BattleFlowController):
                 Position.ALLY_RIGHT_BACK}
         target = front if scope == "front" else back
         return [u for u in units if getattr(u, "position", None) in target]
+
+    def _apply_panel_buffs(self) -> None:
+        """作戦バフ Type 1~7：**局外白值**加成，在元素协同之前乘算到面板。
+
+        2026-12-07 实战修正：此前七项都当作局内 buff 挂载，导致
+          - 面板显示与实际战斗不一致（战斗日志里 ATK 是基础值）；
+          - 与元素协同的乘算顺序错位（协同先放大基础值，buff 后加，
+            结果与「先加白值再协同」不同）。
+
+        与恐怖心一样，这些是「基礎ステータス」修正，必须早于协同。
+        """
+        specs = getattr(self, "_panel_buff_specs", None) or []
+        if not specs:
+            return
+
+        # BuffSpec.effect_type 存的是 SkillEffectType 名（StatusAttack 等），
+        # 需要映射到 UnitState 的面板字段名。
+        # 兼容两种写法：BuffSpec 若来自 to_buff_specs 是 "StatusAttack"，
+        # 来自 to_panel_stats 则是 "attack"。
+        _STAT_OF = {
+            "StatusAttack": "attack",
+            "StatusDefense": "defense",
+            "StatusSpeed": "speed",
+            "attack": "attack",
+            "defense": "defense",
+            "speed": "speed",
+        }
+
+        allies = self.battlefield.friend_team
+
+        # 同一单位同一属性上的多条加成必须**先加总再乘一次**，
+        # 否则「全体攻+25%」与「前列攻+25%」会变成 1.25×1.25=1.5625
+        # （正确应为 1 + 0.25 + 0.25 = 1.50）。
+        # 用 id(unit) 作键，避免 UnitState 不可哈希。
+        pending = {}   # (id(unit), stat) -> [unit, total_pct, names]
+        applied = []
+        for spec in specs:
+            stat = _STAT_OF.get(spec.effect_type)
+            if stat is None:
+                continue
+            pct = float(spec.value)          # +25.0
+            targets = self._units_in_scope(allies, spec.scope)
+            for u in targets:
+                key = (id(u), stat)
+                if key not in pending:
+                    pending[key] = [u, 0.0, []]
+                pending[key][1] += pct
+                pending[key][2].append(spec.name)
+            applied.append(f"{spec.name}({spec.scope}, {len(targets)}体 +{pct:g}%)")
+
+        for (_, stat), (u, total_pct, names) in pending.items():
+            base = getattr(u, stat, 0)
+            setattr(u, stat, int(base * (1.0 + total_pct / 100.0)))
+
+        if applied:
+            _log.info("[CIRCLE_BATTLE] 局外白值加成: %s", ", ".join(applied))
+            if self.narrative:
+                self.narrative._add("【对抗压制战】局外白值：" + "，".join(applied))
+
 
     def _apply_fear_to_allies(self) -> None:
         """恐怖心（威胁度 Type 7）：我方基础四维 × fear_mult。

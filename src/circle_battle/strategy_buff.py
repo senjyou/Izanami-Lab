@@ -41,6 +41,36 @@ ALL_TYPES = frozenset({
 
 MAX_BUFF_LEVEL = 5
 
+# ── 生效层级（2026-12-07 实战修正）────────────────────────────────────────
+#
+# 实测：只有「与ダメージ増加 / 被ダメージ軽減」参与**局内伤害公式**，
+# 其余七项都是**局外白值**（直接改面板，与元素协同同级，在协同之前套用）。
+#
+#   局外（panel）：攻/防/速 三类属性加成的 7 项
+#   局内（buff） ：Type 8 减伤、Type 9 增伤 —— 进 damage_service 的乘区
+
+#: 直接改局外面板的类型（Type 1~7）
+PANEL_APPLIED_TYPES = frozenset({
+    TYPE_ATK_UP, TYPE_DEF_UP,
+    TYPE_FRONT_ATK_UP, TYPE_BACK_ATK_UP,
+    TYPE_FRONT_DEF_UP, TYPE_BACK_DEF_UP,
+    TYPE_SPD_UP,
+})
+
+#: 仍作为局内 buff 挂载的类型（Type 8/9，只影响伤害乘区）
+IN_BATTLE_BUFF_TYPES = frozenset({TYPE_DMG_TAKEN_DOWN, TYPE_DMG_DEALT_UP})
+
+#: 局外类型 → 受影响的面板属性名
+_PANEL_STAT_OF_TYPE = {
+    TYPE_ATK_UP: "attack",
+    TYPE_FRONT_ATK_UP: "attack",
+    TYPE_BACK_ATK_UP: "attack",
+    TYPE_DEF_UP: "defense",
+    TYPE_FRONT_DEF_UP: "defense",
+    TYPE_BACK_DEF_UP: "defense",
+    TYPE_SPD_UP: "speed",
+}
+
 
 @dataclass(frozen=True)
 class StrategyBuffType:
@@ -160,7 +190,11 @@ def max_total_cost(types: Iterable[StrategyBuffType]) -> int:
 
 @dataclass(frozen=True)
 class BuffSpec:
-    """一条待挂载的 buff 规格，供控制器转成 BuffState。"""
+    """一条待应用的作戦バフ规格。
+
+    仅 Type 8/9（增伤/减伤）会作为局内 buff 挂载；
+    Type 1~7 由 to_panel_stats() 转为局外白值，不走这里。
+    """
 
     buff_id: str
     name: str
@@ -170,6 +204,7 @@ class BuffSpec:
     scope: str              # all / front / back
     duration: int = -1      # 永续
     unremovable: bool = True
+    buff_type: int = 0      # masterdata Type（1~9），供调用方区分层级
 
 
 #: Type → SkillEffectType.value 的映射（字符串，避免依赖 enums 导入顺序）
@@ -193,12 +228,19 @@ def to_buff_specs(selections: Iterable[StrategyBuffSelection],
     符号约定（与 damage_service 一致）：
       DealtDamage    : 正值 = 增伤（result = 1 + Σbuffs）
       ReceivedDamage : **正值** = 减伤（result = 1 - Σbuffs）
+
+    Type 1~7 的 effect_type 是 StatusAttack/StatusDefense/StatusSpeed，
+    调用方据此转成局外面板属性；Type 8/9 才是真正的局内 buff。
     """
     specs: List[BuffSpec] = []
     for sel in selections:
         t = types.get(sel.buff_id)
         if t is None or sel.level <= 0:
             continue
+        # 全部 9 项都返回（BuffSpec.buff_type 标明 Type），由调用方按
+        # PANEL_APPLIED_TYPES / IN_BATTLE_BUFF_TYPES 分流：
+        #   Type 1~7 -> 局外白值（元素协同之前乘算到面板）
+        #   Type 8/9 -> 局内 buff（battle_start 挂载，进伤害乘区）
         pct = t.percent_at(sel.level)          # +25.0 / -15.0
         effect_type = _EFFECT_OF_TYPE.get(t.type)
         if effect_type is None:
@@ -221,8 +263,42 @@ def to_buff_specs(selections: Iterable[StrategyBuffSelection],
             value=value,
             value_tag=0,
             scope=t.scope,
+            buff_type=t.type,
         ))
     return specs
+
+
+def to_panel_stats(selections: Iterable[StrategyBuffSelection],
+                   types: Dict[int, StrategyBuffType]) -> List[BuffSpec]:
+    """把**局外白值**类型的作戦バフ（Type 1~7）转成面板修正规格。
+
+    与 to_buff_specs 的分工：
+      - to_panel_stats  -> Type 1~7，在元素协同**之前**乘算到面板字段
+      - to_buff_specs   -> Type 8/9，battle_start 挂成局内 buff
+
+    返回的 value 是**百分比增量**（+25.0 表示 +25%），调用方按
+    ``stat = int(stat * (1 + pct/100))`` 应用。
+    """
+    out: List[BuffSpec] = []
+    for sel in selections:
+        t = types.get(sel.buff_id)
+        if t is None or sel.level <= 0:
+            continue
+        if t.type not in PANEL_APPLIED_TYPES:
+            continue
+        stat = _PANEL_STAT_OF_TYPE.get(t.type)
+        if stat is None:
+            continue
+        out.append(BuffSpec(
+            buff_id=f"CB_SB_{t.id}",
+            name=t.name,
+            effect_type=stat,          # 这里复用字段存面板属性名
+            value=t.percent_at(sel.level),   # +25.0
+            value_tag=0,
+            scope=t.scope,
+            buff_type=t.type,
+        ))
+    return out
 
 
 def describe(selections: Iterable[StrategyBuffSelection],
