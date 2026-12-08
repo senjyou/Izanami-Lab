@@ -67,12 +67,18 @@ class CircleBattleController(BattleFlowController):
         self._apply_fear_to_allies()
         self._apply_panel_buffs()
         self._enemy_base_max_hp = {}
+        # 同时快照 current_hp：apply_element_synergy 会把 current_hp 重置为
+        # max_hp，单位自带的「非满血入场」会被冲掉。留着它供 _post_synergy_setup
+        # 还原（例如用户指定 BOSS 初始血量、或 BOSS 継続回復 需在第一回合
+        # 就能观测到增量）。
+        self._enemy_base_current_hp = {}
         for unit in self.battlefield.enemy_team:
             try:
                 slot = int(unit.unit_id.rsplit("_", 1)[-1])
             except (ValueError, IndexError):
                 continue
             self._enemy_base_max_hp[slot] = unit.max_hp
+            self._enemy_base_current_hp[slot] = (unit.current_hp, unit.max_hp)
 
     def _post_synergy_setup(self) -> None:
         """元素协同计算完成后，应用敌方初始状态覆盖。
@@ -84,6 +90,8 @@ class CircleBattleController(BattleFlowController):
         用户在GUI输入的current_hp是局外基础血量（协同前），
         需按协同倍率缩放为局内实际血量：scaled_hp = base_hp × (max_hp_after / max_hp_before)
         """
+        self._restore_non_full_hp()
+
         if not self._enemy_state_overrides:
             return
 
@@ -126,6 +134,43 @@ class CircleBattleController(BattleFlowController):
                           slot, unit.name, base_hp,
                           unit.max_hp / base_max_hp if base_max_hp > 0 else 1.0,
                           unit.current_hp, unit.max_hp)
+
+    def _restore_non_full_hp(self) -> None:
+        """协同之后还原敌方「进场即非满血」的状态。
+
+        apply_element_synergy 会把所有单位的 current_hp 设为 max_hp。
+        若单位进场时就不是满血（用户指定 BOSS 初始 HP 等），必须按协同倍率
+        把血量还原，否则第一回合的 BOSS 継続回復 会因已满血而读数为 0，
+        威胁度回血在白值非满血时完全不可观测（2026-12-08 修复）。
+
+        与 _post_synergy_setup 的 override 路径互补：
+          - override 路径：用户在 GUI 明确填了 slot 的 current_hp
+          - 本方法：unit 自带非满血（未被 override 覆盖的 slot）
+        """
+        snap = getattr(self, "_enemy_base_current_hp", None) or {}
+        if not snap:
+            return
+        for unit in self.battlefield.enemy_team:
+            try:
+                slot = int(unit.unit_id.rsplit("_", 1)[-1])
+            except (ValueError, IndexError):
+                continue
+            if slot in (self._enemy_state_overrides or {}):
+                continue          # override 稍后自己处理
+            rec = snap.get(slot)
+            if not rec:
+                continue
+            base_hp, base_max = rec
+            if base_max <= 0 or base_hp >= base_max:
+                continue          # 满血入场，无需还原
+            # 按协同倍率缩放（同 override 的口径）
+            ratio = base_hp / base_max
+            unit.current_hp = max(1, min(unit.max_hp, int(unit.max_hp * ratio)))
+            _log.info(
+                "[CIRCLE_BATTLE] slot=%d %s 还原非满血入场: 局外 %d/%d (%.1f%%) → 局内 %d/%d",
+                slot, unit.name, base_hp, base_max, ratio * 100,
+                unit.current_hp, unit.max_hp)
+
 
     def _log_initial_state(self) -> None:
         """在叙事头部输出之后、触发器之前，输出开局即死单位的阵亡叙事"""
@@ -420,10 +465,15 @@ class CircleBattleController(BattleFlowController):
             self.narrative._add(
                 "【对抗压制战】恐怖心：我方基础属性 ×%.2f" % mult)
 
-    def _execute_turn(self, turn_number: int) -> bool:
-        """覆写：回合开始时先执行 BOSS 継続回復，再走正常回合流程。"""
+    def _on_turn_start_effects(self, turn_number: int) -> None:
+        """回合开始效果：BOSS 継続回復。
+
+        由父类在「第N回合」横幅与资源恢复之后调用，因此叙事顺序为
+          回合横幅 → 资源恢复 → 【BOSS継続回復】 → 回合开始触发
+        此前是覆写 _execute_turn 在 super() 之前调用，导致回血叙事出现在
+        回合横幅**之前**，看起来像在上一回合结束时发生（2026-12-08 修复）。
+        """
         self._on_circle_battle_turn_start(turn_number)
-        return super()._execute_turn(turn_number)
 
     def _on_circle_battle_turn_start(self, turn_number: int) -> None:
         """每回合开始：**BOSS** 継続回復（基数 max_hp）。
@@ -448,6 +498,19 @@ class CircleBattleController(BattleFlowController):
             if actual > 0:
                 _log.info("[CIRCLE_BATTLE] turn %d: BOSS回血 %s +%d (%d→%d/%d)",
                           turn_number, u.name, actual, before, u.current_hp, u.max_hp)
+                # 回血必须计入计分追踪器：Score = 对敌伤害 - 敌方回复量。
+                # 此前只改 current_hp 不记录，导致「未击杀目标统计」里敌方受到的
+                # 伤害量虚高（漏掉 BOSS 継続回復 的抵消项）。（2026-12-08 修复）
+                tracker = getattr(self.battlefield, "scoring_tracker", None)
+                if tracker is not None:
+                    try:
+                        tracker.ensure_unit(u.unit_id, u.name, "enemy")
+                        tracker.record_heal(
+                            source_id=u.unit_id, source_name=u.name, source_side="enemy",
+                            target_id=u.unit_id, target_name=u.name, target_side="enemy",
+                            heal_amount=actual)
+                    except Exception as exc:
+                        _log.warning("[CIRCLE_BATTLE] BOSS回血计分记录失败: %s", exc)
                 if self.narrative:
                     self.narrative._add(
                         "【BOSS継続回復】%s +%d (%d/%d)"

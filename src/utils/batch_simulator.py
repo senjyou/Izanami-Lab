@@ -660,12 +660,17 @@ def _worker_run_batch_circle(seeds: List[int]) -> List[Dict[str, Any]]:
         score_data = result.get("score", {})
         unit_stats = score_data.get("unit_stats", {})
 
-        # 统计敌方未击杀单位受到的伤害
+        # 统计敌方未击杀单位受到的**净**伤害
+        #
+        # 必须扣除敌方自身回血（威胁度 BOSS継続回復 等）：
+        # score 里 damage_received 是毛伤害，hp_received 是被治疗量。
+        # 只报毛伤害会让「未击杀目标统计」虚高（2026-12-08 修复）。
         enemy_damage_received = 0
         alive_enemy_count = 0
         for uid, stats in unit_stats.items():
             if stats.get("side") == "enemy":
-                enemy_damage_received += stats.get("damage_received", 0)
+                enemy_damage_received += (stats.get("damage_received", 0)
+                                          - stats.get("hp_received", 0))
                 # 检查是否存活
                 for u in bf.enemy_team:
                     if u.unit_id == uid and u.is_alive:
@@ -1830,7 +1835,9 @@ class BatchSimulator:
                 if winner != 'FRIEND':
                     for uid, stats in unit_stats.items():
                         if stats.get("side") == "enemy":
-                            enemy_damage_received += stats.get("damage_received", 0)
+                            # 净伤害 = 毛伤害 - 敌方被治疗量（含 BOSS継続回復）
+                            enemy_damage_received += (stats.get("damage_received", 0)
+                                                      - stats.get("hp_received", 0))
                     failed_enemy_damage_received.append(enemy_damage_received)
 
                 ally_dmg = score_data.get("ally_total_damage_dealt", 0)

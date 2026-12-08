@@ -149,6 +149,14 @@ class BattleFlowController:
             self._rdps_tracker.set_damage_service(self.damage_service)
             self._rdps_tracker.set_battlefield(self.battlefield)
 
+    def _on_turn_start_effects(self, turn_number: int) -> None:
+        """回合开始效果钩子（横幅之后、TURN_START 触发器之前）。
+
+        供子类插入「回合开始时」的环境效果，如对抗压制战的 BOSS 継続回復。
+        默认无操作。
+        """
+        pass
+
     def _pre_synergy_setup(self) -> None:
         """元素协同计算之前的钩子，供子类快照协同前属性（如基础max_hp）"""
         pass
@@ -469,6 +477,11 @@ class BattleFlowController:
             self.narrative.turn_start(turn_number, self.config.max_turns)
 
         self._restore_ap_pp_for_all()
+
+        # 子类钩子：回合开始、横幅已出、资源已恢复后执行（如对抗压制战 BOSS 回血）
+        # 放在这里而不是覆写 _execute_turn，是为了让叙事顺序正确：
+        # 「第N回合」横幅 → 资源恢复 → 回合开始效果。
+        self._on_turn_start_effects(turn_number)
 
         # 快照所有存活单位的冷却（用于回合结束冷却递减判断）
         self._turn_start_cooldowns_snapshot = {
