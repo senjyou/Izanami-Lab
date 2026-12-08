@@ -110,14 +110,15 @@ class OptimizeTabMixin:
         enemy_id = selection.get("enemy_id")
         context = {}
         if self._OPTIMIZE_MODE == "circle":
-            stage_data = self.app.data_loader.get_circle_battle_stage(
-                selection.get("season"), selection.get("stage"))
+            stage_data = self._optimize_circle_stage_data(selection)
             if not stage_data:
                 messagebox.showwarning("阶段错误", "无法加载当前对抗压制战阶段数据",
                                        parent=self)
                 return None, None, None
             context = dict(season=selection.get("season"), stage=selection.get("stage"),
                            stage_data=stage_data,
+                           boss_level=self._optimize_boss_level(),
+                           circle_modifiers=self._optimize_circle_modifiers(),
                            enemy_state_overrides=selection.get("enemy_state_overrides"))
         else:
             if not enemy_id:
@@ -143,6 +144,54 @@ class OptimizeTabMixin:
         # five lineup members be listed or the axis cannot be filled.
         constraints = model_mod.default_constraints(template)
         return template, constraints, context
+
+    # ------------------------------------------------- circle stage helpers
+    def _optimize_boss_level(self) -> int:
+        """当前选择的殲滅戦 Lv（v2 赛季才有；v1 赛季返回 100）。"""
+        var = getattr(self, "_var_boss_level", None)
+        if var is None:
+            return 100
+        try:
+            return int(var.get())
+        except Exception:
+            return 100
+
+    def _optimize_circle_modifiers(self) -> dict:
+        """威胁度 / 作戦バフ / 恐怖心 / BOSS回血，与实战使用同一份参数。"""
+        getter = getattr(self, "_circle_modifier_kwargs", None)
+        if getter is None:
+            return {}
+        try:
+            return getter() or {}
+        except Exception:
+            return {}
+
+    def _optimize_circle_stage_data(self, selection):
+        """取当前关卡的敌方数据，同时支持 v1（season_5/6/7）与 v2（赛季 8）。
+
+        v2 赛季的关卡**不在** `get_circle_battle_stage` 索引里 ——
+        它由 `build_lineup(season_data, boss_level, afflictions, types)` 现场
+        组装（含 BossLevel 复利缩放与威胁度白值）。此前优化器直接调用
+        `get_circle_battle_stage(8, 100)` 得到 None，于是「无法加载阶段数据」
+        而整个智能优化不可用（2026-12-08 修复）。
+        """
+        season = selection.get("season")
+        stage = selection.get("stage")
+
+        # v1 优先（season_5/6/7）
+        stage_data = self.app.data_loader.get_circle_battle_stage(season, stage)
+        if stage_data:
+            return stage_data
+
+        # v2：赛季 8
+        builder = getattr(self, "_build_v2_stage_data", None)
+        if builder is not None:
+            try:
+                return builder()
+            except Exception:
+                return None
+        return None
+
 
     def _optimize_pinned_memories(self):
         """The memories currently equipped, offered as the initial pin set."""

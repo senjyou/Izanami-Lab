@@ -225,6 +225,11 @@ class CircleEvaluator(TacticalEvaluator):
                 season=int(self.circle_context.get("season", 1)),
                 stage=int(self.circle_context.get("stage", 1)),
                 enemy_state_overrides=self.circle_context.get("enemy_state_overrides"))
+            # 威胁度局内效果 / 作戦バフ Type8-9 / 恐怖心 / BOSS回血
+            # 必须与实战同源，否则优化出来的阵容与真实战斗评分不一致。
+            modifiers = self.circle_context.get("circle_modifiers") or {}
+            if modifiers:
+                controller.set_circle_battle_modifiers(**modifiers)
             result = controller.execute_battle()
             return float(result["score"]["total_score"])
         finally:
