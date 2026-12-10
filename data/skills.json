@@ -105528,5 +105528,1071 @@
         ]
       }
     }
+  },
+  "400289": {
+    "skill_id": 400289,
+    "name": "速度1行動上昇【左列前衛】",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 0,
+    "cooldown": 0,
+    "cooldown_update_timing": null,
+    "default_max_level": 1,
+    "features": 0,
+    "skill_level_pattern_id": 11,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "戦闘開始時に発動。左列前衛の味方の行動速度を1行動の間{spd}上昇させる"
+      }
+    ],
+    "template_tags": {
+      "spd": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 20.0
+          }
+        ]
+      }
+    },
+    "display_info": {}
+  },
+  "400290": {
+    "skill_id": 400290,
+    "name": "HP上昇【リーリヤ】",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 0,
+    "cooldown": 0,
+    "cooldown_update_timing": null,
+    "default_max_level": 1,
+    "features": 0,
+    "skill_level_pattern_id": 11,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "戦闘開始時に発動。リーリヤ・オリエンスのHPを{hp}上昇させる"
+      }
+    ],
+    "template_tags": {
+      "hp": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 1500.0
+          }
+        ]
+      }
+    },
+    "display_info": {}
+  },
+  "400291": {
+    "skill_id": 400291,
+    "name": "回復量上昇【ENタイプ】",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 0,
+    "cooldown": 0,
+    "cooldown_update_timing": null,
+    "default_max_level": 1,
+    "features": 0,
+    "skill_level_pattern_id": 11,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "戦闘開始時に発動。ENタイプの味方のHP回復量を{buff}%上昇させる"
+      }
+    ],
+    "template_tags": {
+      "buff": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 1.2000000476837158
+          }
+        ]
+      }
+    },
+    "display_info": {}
+  },
+  "400292": {
+    "skill_id": 400292,
+    "name": "攻撃上昇【アヤ】",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 0,
+    "cooldown": 0,
+    "cooldown_update_timing": null,
+    "default_max_level": 1,
+    "features": 0,
+    "skill_level_pattern_id": 11,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "戦闘開始時に発動。アヤ・モノヴェの攻撃力を{atk}上昇させる"
+      }
+    ],
+    "template_tags": {
+      "atk": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 1000.0
+          }
+        ]
+      }
+    },
+    "display_info": {}
+  },
+  "400293": {
+    "skill_id": 400293,
+    "name": "ENダメージ減少【敵中央列前衛】",
+    "skill_type": 2,
+    "skill_kind": 3,
+    "resource_cost": 0,
+    "cooldown": 0,
+    "cooldown_update_timing": null,
+    "default_max_level": 1,
+    "features": 0,
+    "skill_level_pattern_id": 11,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 4
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "戦闘開始時に発動。中央列前衛の敵に対し、EN攻撃で与えるダメージを{dmg}%減少させる"
+      }
+    ],
+    "template_tags": {
+      "dmg": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 8.399999618530273
+          }
+        ]
+      }
+    },
+    "display_info": {}
+  },
+  "400287": {
+    "skill_id": 400287,
+    "name": "幻惑1行動【敵最高与ダメージ】",
+    "skill_type": 2,
+    "skill_kind": 3,
+    "resource_cost": 0,
+    "cooldown": 0,
+    "cooldown_update_timing": null,
+    "default_max_level": 1,
+    "features": 128,
+    "skill_level_pattern_id": 11,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 4
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "味方のHPが50%以下になった際に発動。最も累計与ダメージの高い敵単体に1行動の幻惑を付与する。幻惑はダメージ効果を回復効果へと変換する。回復値は本来のダメージ値の50%となる。\nこのスキルは戦闘中に1度しか発動しない"
+      }
+    ],
+    "template_tags": {},
+    "display_info": {}
+  },
+  "400288": {
+    "skill_id": 400288,
+    "name": "HP上昇【タンク】",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 0,
+    "cooldown": 0,
+    "cooldown_update_timing": null,
+    "default_max_level": 1,
+    "features": 0,
+    "skill_level_pattern_id": 11,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "戦闘開始時に発動。タンクのHPを{hp}上昇させる"
+      }
+    ],
+    "template_tags": {
+      "hp": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 1500.0
+          }
+        ]
+      }
+    },
+    "display_info": {}
+  },
+  "400294": {
+    "skill_id": 400294,
+    "name": "攻撃上昇【後衛】",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 0,
+    "cooldown": 0,
+    "cooldown_update_timing": null,
+    "default_max_level": 1,
+    "features": 0,
+    "skill_level_pattern_id": 11,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "戦闘開始時に発動。味方後衛の攻撃力を{atk}%上昇させる"
+      }
+    ],
+    "template_tags": {
+      "atk": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 4.0
+          }
+        ]
+      }
+    },
+    "display_info": {}
+  },
+  "400295": {
+    "skill_id": 400295,
+    "name": "攻撃上昇【前衛】",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 0,
+    "cooldown": 0,
+    "cooldown_update_timing": null,
+    "default_max_level": 1,
+    "features": 0,
+    "skill_level_pattern_id": 11,
+    "additional_kinds": [
+      {
+        "level": 1,
+        "value": 2
+      }
+    ],
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "戦闘開始時に発動。味方前衛の攻撃力を{atk}%上昇させる"
+      }
+    ],
+    "template_tags": {
+      "atk": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 2.5
+          }
+        ]
+      }
+    },
+    "display_info": {}
+  },
+  "110093": {
+    "skill_id": 110093,
+    "name": "あなたに祝福を",
+    "skill_type": 3,
+    "skill_kind": 4,
+    "resource_cost": 7,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "味方全体のデバフを3つずつ解除する。さらに自身が1回行動を終えるまでの間、味方全体の最大HPを{hp}%上昇させ、向けられるデバフを無効にする効果を付与する。各効果は自身が倒れると解除される"
+      },
+      {
+        "min_level": 11,
+        "template": "味方全体のデバフを3つずつ解除する。さらに自身が1回行動を終えるまでの間、味方全体の与ダメージを{dmg}%増加させて（重複可）、最大HPを{hp}%上昇させ、向けられるデバフを無効にする効果を付与する。各効果は自身が倒れると解除される"
+      }
+    ],
+    "template_tags": {
+      "hp": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 20.0
+          },
+          {
+            "level": 3,
+            "value": 21.100000381469727
+          },
+          {
+            "level": 4,
+            "value": 23.299999237060547
+          },
+          {
+            "level": 6,
+            "value": 24.399999618530273
+          },
+          {
+            "level": 7,
+            "value": 26.600000381469727
+          },
+          {
+            "level": 9,
+            "value": 27.700000762939453
+          },
+          {
+            "level": 10,
+            "value": 30.0
+          }
+        ]
+      },
+      "dmg": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 0.0
+          },
+          {
+            "level": 10,
+            "value": 0.0
+          },
+          {
+            "level": 11,
+            "value": 5.5
+          },
+          {
+            "level": 15,
+            "value": 7.5
+          }
+        ]
+      }
+    }
+  },
+  "120198": {
+    "skill_id": 120198,
+    "name": "聖女の祈り",
+    "skill_type": 1,
+    "skill_kind": 4,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "味方全体から「祝福」を解除後、最もHP割合の高い味方単体が前列に編成されている場合対象のEXゲージを1加算し、最もHP割合の低い味方単体のHPを威力{威力}で回復する。\nさらに対象となった味方2体に対し「祝福」を付与する（自身以外解除不可）。\n「祝福」は自身が2回行動を終えるまでの間対象の攻撃力を20%、防御力を20%上昇させ、20%の確率回避を付与するが、対象同士が受けるダメージの30%を転送しあう状態にする。「祝福」は自身が倒れると解除される。\nHPが100%未満の味方が存在しない場合、このスキルは発動しない。\n自身以外の味方が生存していない場合、このスキルは発動しない"
+      },
+      {
+        "min_level": 11,
+        "template": "味方全体から「祝福」を解除後、最もHP割合の高い味方単体が前列に編成されている場合対象のEXゲージを1加算し、最もHP割合の低い味方単体のHPを威力{威力}で回復する。\nさらに対象となった味方2体に対し「祝福」を付与する（自身以外解除不可）。\n「祝福」は自身が2回行動を終えるまでの間対象の攻撃力を20%、防御力を20%上昇させ、20%の確率回避を付与し、被ダメージを{dmg}%減少させるが、対象同士が受けるダメージの30%を転送しあう状態にする。「祝福」は自身が倒れると解除される。\nHPが100%未満の味方が存在しない場合、このスキルは発動しない。\n自身以外の味方が生存していない場合、このスキルは発動しない"
+      }
+    ],
+    "template_tags": {
+      "dmg": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 0.0
+          },
+          {
+            "level": 10,
+            "value": 0.0
+          },
+          {
+            "level": 11,
+            "value": 10.0
+          },
+          {
+            "level": 15,
+            "value": 15.0
+          }
+        ]
+      },
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 30.0
+          },
+          {
+            "level": 3,
+            "value": 31.0
+          },
+          {
+            "level": 4,
+            "value": 33.0
+          },
+          {
+            "level": 6,
+            "value": 34.0
+          },
+          {
+            "level": 7,
+            "value": 36.0
+          },
+          {
+            "level": 9,
+            "value": 37.0
+          },
+          {
+            "level": 10,
+            "value": 40.0
+          }
+        ]
+      }
+    }
+  },
+  "120199": {
+    "skill_id": 120199,
+    "name": "神のご加護",
+    "skill_type": 1,
+    "skill_kind": 4,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "「祝福」状態の味方を優先して味方2体にかけられているデバフを{cure}個解除し、自身が1回行動を終えるまでの間、向けられるデバフを1個まで無効にするバフを付与する。\n対象が「祝福」状態だった場合、さらに1行動の間対象の会心率を{crt}%上昇させ（重複可）、1スキルの間必中を付与する"
+      },
+      {
+        "min_level": 6,
+        "template": "「祝福」状態の味方を優先して味方2体にかけられているデバフを{cure}個解除し、自身が1回行動を終えるまでの間、向けられるデバフを2個まで無効にするバフを付与する。\n対象が「祝福」状態だった場合、さらに1行動の間対象の会心率を{crt}%上昇させ（重複可）、1スキルの間必中を付与する"
+      },
+      {
+        "min_level": 10,
+        "template": "「祝福」状態の味方を優先して味方2体にかけられているデバフを{cure}個解除し、自身が1回行動を終えるまでの間、向けられるデバフを3個まで無効にするバフを付与する。\n対象が「祝福」状態だった場合、さらに1行動の間対象の会心率を{crt}%上昇させ（重複可）、1スキルの間必中を付与する"
+      }
+    ],
+    "template_tags": {
+      "cure": {
+        "interpolation_mode": 3,
+        "values": [
+          {
+            "level": 1,
+            "value": 1.0
+          },
+          {
+            "level": 4,
+            "value": 2.0
+          },
+          {
+            "level": 8,
+            "value": 3.0
+          }
+        ]
+      },
+      "crt": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 5.0
+          },
+          {
+            "level": 10,
+            "value": 5.0
+          },
+          {
+            "level": 15,
+            "value": 10.0
+          }
+        ]
+      }
+    }
+  },
+  "130204": {
+    "skill_id": 130204,
+    "name": "今手助けしますね",
+    "skill_type": 2,
+    "skill_kind": 4,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "他の味方が敵からデバフを付与された際に発動。対象の味方単体のデバフを2つ解除し、攻撃力×{shield}%のシールドを付与する。シールドは2回攻撃を受けると消滅する。\nさらに最も行動速度の高い敵単体に対し威力100でEN攻撃して1行動の間行動速度を{spd}低下させ、与えたダメージの{cure}%を「祝福」状態の味方に均等に分割して回復する"
+      }
+    ],
+    "template_tags": {
+      "shield": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 40.0
+          },
+          {
+            "level": 3,
+            "value": 41.099998474121094
+          },
+          {
+            "level": 4,
+            "value": 43.29999923706055
+          },
+          {
+            "level": 6,
+            "value": 44.400001525878906
+          },
+          {
+            "level": 7,
+            "value": 46.599998474121094
+          },
+          {
+            "level": 9,
+            "value": 47.70000076293945
+          },
+          {
+            "level": 10,
+            "value": 50.0
+          }
+        ]
+      },
+      "spd": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 70.0
+          },
+          {
+            "level": 3,
+            "value": 74.0
+          },
+          {
+            "level": 4,
+            "value": 82.0
+          },
+          {
+            "level": 6,
+            "value": 86.0
+          },
+          {
+            "level": 7,
+            "value": 94.0
+          },
+          {
+            "level": 9,
+            "value": 98.0
+          },
+          {
+            "level": 10,
+            "value": 100.0
+          }
+        ]
+      },
+      "cure": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 100.0
+          },
+          {
+            "level": 10,
+            "value": 100.0
+          },
+          {
+            "level": 15,
+            "value": 150.0
+          }
+        ]
+      }
+    }
+  },
+  "130205": {
+    "skill_id": 130205,
+    "name": "善意の差し伸べ",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "自身に隣接する味方のHPが50%以下になった際に発動。対象の味方単体に対し、自身が1回行動を終えるまでの間最大HP×{shield}%分のシールドを付与する。シールドは自身が倒れると解除される"
+      },
+      {
+        "min_level": 11,
+        "template": "自身に隣接する味方のHPが50%以下になった際に発動。対象の味方単体に対し、自身が1回行動を終えるまでの間最大HP×{shield}%分のシールドを付与する。シールドは自身が倒れると解除される。\nさらに1行動の間、対象の味方が前列の場合自身と対象の防御力を{def}%上昇させ（重複可）、後列の場合攻撃力を{atk}%上昇させる（重複可）"
+      }
+    ],
+    "template_tags": {
+      "shield": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 40.0
+          },
+          {
+            "level": 3,
+            "value": 41.099998474121094
+          },
+          {
+            "level": 4,
+            "value": 43.29999923706055
+          },
+          {
+            "level": 6,
+            "value": 44.400001525878906
+          },
+          {
+            "level": 7,
+            "value": 46.599998474121094
+          },
+          {
+            "level": 9,
+            "value": 47.70000076293945
+          },
+          {
+            "level": 10,
+            "value": 50.0
+          }
+        ]
+      },
+      "def": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 0.0
+          },
+          {
+            "level": 10,
+            "value": 0.0
+          },
+          {
+            "level": 11,
+            "value": 15.0
+          },
+          {
+            "level": 15,
+            "value": 20.0
+          }
+        ]
+      },
+      "atk": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 0.0
+          },
+          {
+            "level": 10,
+            "value": 0.0
+          },
+          {
+            "level": 11,
+            "value": 15.0
+          },
+          {
+            "level": 15,
+            "value": 20.0
+          }
+        ]
+      }
+    }
+  },
+  "110094": {
+    "skill_id": 110094,
+    "name": "な、何か聞こえたか！？",
+    "skill_type": 3,
+    "skill_kind": 1,
+    "resource_cost": 7,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "威力{威力}で敵左列に2ヒット、中央列に3ヒット、右列に2ヒットEN攻撃する。\nそれぞれの対象範囲で攻撃対象が1体しか存在しない場合、威力は{威力2}となる"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 27.5
+          },
+          {
+            "level": 3,
+            "value": 29.209999084472656
+          },
+          {
+            "level": 4,
+            "value": 32.630001068115234
+          },
+          {
+            "level": 6,
+            "value": 34.34000015258789
+          },
+          {
+            "level": 7,
+            "value": 37.7599983215332
+          },
+          {
+            "level": 9,
+            "value": 39.470001220703125
+          },
+          {
+            "level": 10,
+            "value": 42.900001525878906
+          },
+          {
+            "level": 15,
+            "value": 58.29999923706055
+          }
+        ]
+      },
+      "威力2": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 37.5
+          },
+          {
+            "level": 3,
+            "value": 39.83000183105469
+          },
+          {
+            "level": 4,
+            "value": 44.4900016784668
+          },
+          {
+            "level": 6,
+            "value": 46.83000183105469
+          },
+          {
+            "level": 7,
+            "value": 51.4900016784668
+          },
+          {
+            "level": 9,
+            "value": 53.83000183105469
+          },
+          {
+            "level": 10,
+            "value": 58.5
+          },
+          {
+            "level": 15,
+            "value": 79.5
+          }
+        ]
+      }
+    }
+  },
+  "120200": {
+    "skill_id": 120200,
+    "name": "ヤシマ流近接格闘術",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "敵単体に威力{威力}でEN攻撃する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 75.0
+          },
+          {
+            "level": 3,
+            "value": 79.66000366210938
+          },
+          {
+            "level": 4,
+            "value": 88.98999786376953
+          },
+          {
+            "level": 6,
+            "value": 93.66000366210938
+          },
+          {
+            "level": 7,
+            "value": 102.98999786376953
+          },
+          {
+            "level": 9,
+            "value": 107.66000366210938
+          },
+          {
+            "level": 10,
+            "value": 117.0
+          },
+          {
+            "level": 15,
+            "value": 159.0
+          }
+        ]
+      }
+    }
+  },
+  "130206": {
+    "skill_id": 130206,
+    "name": "この身で防ごう！",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": 2,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "（同時発動制限）他の味方が敵に攻撃される前に発動。攻撃してくる敵単体の与ダメージバフを全て解除して、この行動内での与ダメージを{dmg}%減少させるデバフを付与し、行動が終了するまでの間攻撃を自身に引き寄せ肩代わりする。\nさらに自身が「武心」状態ではない場合、自身に対し攻撃力×75%のシールドと「武心」を付与する。「武心」は解除不可だが、シールドと同時に消滅する"
+      }
+    ],
+    "template_tags": {
+      "dmg": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 15.0
+          },
+          {
+            "level": 3,
+            "value": 15.539999961853027
+          },
+          {
+            "level": 4,
+            "value": 16.610000610351562
+          },
+          {
+            "level": 6,
+            "value": 17.139999389648438
+          },
+          {
+            "level": 7,
+            "value": 18.219999313354492
+          },
+          {
+            "level": 9,
+            "value": 18.75
+          },
+          {
+            "level": 10,
+            "value": 20.0
+          },
+          {
+            "level": 15,
+            "value": 25.0
+          }
+        ]
+      }
+    }
+  },
+  "130207": {
+    "skill_id": 130207,
+    "name": "勝機は逃さん！",
+    "skill_type": 2,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "自身がアクティブスキルで攻撃した後に発動。攻撃した敵単体に威力{威力}で9ヒットEN追撃する。この攻撃が会心攻撃になった場合、自身の会心率を{crt}%上昇させる（重複可）。\n「武心」状態ではない場合、このスキルは発動しない"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 5.5
+          },
+          {
+            "level": 3,
+            "value": 5.840000152587891
+          },
+          {
+            "level": 4,
+            "value": 6.519999980926514
+          },
+          {
+            "level": 6,
+            "value": 6.860000133514404
+          },
+          {
+            "level": 7,
+            "value": 7.550000190734863
+          },
+          {
+            "level": 9,
+            "value": 7.889999866485596
+          },
+          {
+            "level": 10,
+            "value": 8.579999923706055
+          },
+          {
+            "level": 15,
+            "value": 11.65999984741211
+          }
+        ]
+      },
+      "crt": {
+        "interpolation_mode": 1,
+        "values": [
+          {
+            "level": 1,
+            "value": 3.0
+          }
+        ]
+      }
+    }
+  },
+  "130208": {
+    "skill_id": 130208,
+    "name": "ただでは済まさん！",
+    "skill_type": 2,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "自身が敵からの攻撃1ヒットで、最大HP×25%以上のダメージを負った際に発動。攻撃してきた敵単体に対し威力{威力}でEN反撃し、1行動の気絶を付与する。\n「武心」状態の場合、このスキルは発動しない"
+      },
+      {
+        "min_level": 11,
+        "template": "自身が敵からの攻撃1ヒットで、最大HP×25%以上のダメージを負った際に発動。攻撃してきた敵単体に対し威力{威力}でEN反撃し、1行動の気絶を付与する。さらに対象に隣接する敵に対して威力{威力2}でEN攻撃する。\n「武心」状態の場合、このスキルは発動しない"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 60.0
+          },
+          {
+            "level": 3,
+            "value": 63.72999954223633
+          },
+          {
+            "level": 4,
+            "value": 71.19999694824219
+          },
+          {
+            "level": 6,
+            "value": 74.93000030517578
+          },
+          {
+            "level": 7,
+            "value": 82.4000015258789
+          },
+          {
+            "level": 9,
+            "value": 86.12999725341797
+          },
+          {
+            "level": 10,
+            "value": 93.5999984741211
+          }
+        ]
+      },
+      "威力2": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 0.0
+          },
+          {
+            "level": 10,
+            "value": 0.0
+          },
+          {
+            "level": 11,
+            "value": 25.0
+          },
+          {
+            "level": 15,
+            "value": 39.0
+          }
+        ]
+      }
+    }
   }
 }

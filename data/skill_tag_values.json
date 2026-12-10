@@ -31062,5 +31062,661 @@
         }
       ]
     }
+  },
+  "400289": {
+    "spd": {
+      "interpolation_mode": 1,
+      "values": [
+        {
+          "level": 1,
+          "value": 20.0
+        }
+      ]
+    }
+  },
+  "400290": {
+    "hp": {
+      "interpolation_mode": 1,
+      "values": [
+        {
+          "level": 1,
+          "value": 1500.0
+        }
+      ]
+    }
+  },
+  "400291": {
+    "buff": {
+      "interpolation_mode": 1,
+      "values": [
+        {
+          "level": 1,
+          "value": 1.2000000476837158
+        }
+      ]
+    }
+  },
+  "400292": {
+    "atk": {
+      "interpolation_mode": 1,
+      "values": [
+        {
+          "level": 1,
+          "value": 1000.0
+        }
+      ]
+    }
+  },
+  "400293": {
+    "dmg": {
+      "interpolation_mode": 1,
+      "values": [
+        {
+          "level": 1,
+          "value": 8.399999618530273
+        }
+      ]
+    }
+  },
+  "400288": {
+    "hp": {
+      "interpolation_mode": 1,
+      "values": [
+        {
+          "level": 1,
+          "value": 1500.0
+        }
+      ]
+    }
+  },
+  "400294": {
+    "atk": {
+      "interpolation_mode": 1,
+      "values": [
+        {
+          "level": 1,
+          "value": 4.0
+        }
+      ]
+    }
+  },
+  "400295": {
+    "atk": {
+      "interpolation_mode": 1,
+      "values": [
+        {
+          "level": 1,
+          "value": 2.5
+        }
+      ]
+    }
+  },
+  "110093": {
+    "hp": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 20.0
+        },
+        {
+          "level": 3,
+          "value": 21.100000381469727
+        },
+        {
+          "level": 4,
+          "value": 23.299999237060547
+        },
+        {
+          "level": 6,
+          "value": 24.399999618530273
+        },
+        {
+          "level": 7,
+          "value": 26.600000381469727
+        },
+        {
+          "level": 9,
+          "value": 27.700000762939453
+        },
+        {
+          "level": 10,
+          "value": 30.0
+        }
+      ]
+    },
+    "dmg": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 0.0
+        },
+        {
+          "level": 10,
+          "value": 0.0
+        },
+        {
+          "level": 11,
+          "value": 5.5
+        },
+        {
+          "level": 15,
+          "value": 7.5
+        }
+      ]
+    }
+  },
+  "120198": {
+    "dmg": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 0.0
+        },
+        {
+          "level": 10,
+          "value": 0.0
+        },
+        {
+          "level": 11,
+          "value": 10.0
+        },
+        {
+          "level": 15,
+          "value": 15.0
+        }
+      ]
+    },
+    "威力": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 30.0
+        },
+        {
+          "level": 3,
+          "value": 31.0
+        },
+        {
+          "level": 4,
+          "value": 33.0
+        },
+        {
+          "level": 6,
+          "value": 34.0
+        },
+        {
+          "level": 7,
+          "value": 36.0
+        },
+        {
+          "level": 9,
+          "value": 37.0
+        },
+        {
+          "level": 10,
+          "value": 40.0
+        }
+      ]
+    }
+  },
+  "120199": {
+    "cure": {
+      "interpolation_mode": 3,
+      "values": [
+        {
+          "level": 1,
+          "value": 1.0
+        },
+        {
+          "level": 4,
+          "value": 2.0
+        },
+        {
+          "level": 8,
+          "value": 3.0
+        }
+      ]
+    },
+    "crt": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 5.0
+        },
+        {
+          "level": 10,
+          "value": 5.0
+        },
+        {
+          "level": 15,
+          "value": 10.0
+        }
+      ]
+    }
+  },
+  "130204": {
+    "shield": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 40.0
+        },
+        {
+          "level": 3,
+          "value": 41.099998474121094
+        },
+        {
+          "level": 4,
+          "value": 43.29999923706055
+        },
+        {
+          "level": 6,
+          "value": 44.400001525878906
+        },
+        {
+          "level": 7,
+          "value": 46.599998474121094
+        },
+        {
+          "level": 9,
+          "value": 47.70000076293945
+        },
+        {
+          "level": 10,
+          "value": 50.0
+        }
+      ]
+    },
+    "spd": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 70.0
+        },
+        {
+          "level": 3,
+          "value": 74.0
+        },
+        {
+          "level": 4,
+          "value": 82.0
+        },
+        {
+          "level": 6,
+          "value": 86.0
+        },
+        {
+          "level": 7,
+          "value": 94.0
+        },
+        {
+          "level": 9,
+          "value": 98.0
+        },
+        {
+          "level": 10,
+          "value": 100.0
+        }
+      ]
+    },
+    "cure": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 100.0
+        },
+        {
+          "level": 10,
+          "value": 100.0
+        },
+        {
+          "level": 15,
+          "value": 150.0
+        }
+      ]
+    }
+  },
+  "130205": {
+    "shield": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 40.0
+        },
+        {
+          "level": 3,
+          "value": 41.099998474121094
+        },
+        {
+          "level": 4,
+          "value": 43.29999923706055
+        },
+        {
+          "level": 6,
+          "value": 44.400001525878906
+        },
+        {
+          "level": 7,
+          "value": 46.599998474121094
+        },
+        {
+          "level": 9,
+          "value": 47.70000076293945
+        },
+        {
+          "level": 10,
+          "value": 50.0
+        }
+      ]
+    },
+    "def": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 0.0
+        },
+        {
+          "level": 10,
+          "value": 0.0
+        },
+        {
+          "level": 11,
+          "value": 15.0
+        },
+        {
+          "level": 15,
+          "value": 20.0
+        }
+      ]
+    },
+    "atk": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 0.0
+        },
+        {
+          "level": 10,
+          "value": 0.0
+        },
+        {
+          "level": 11,
+          "value": 15.0
+        },
+        {
+          "level": 15,
+          "value": 20.0
+        }
+      ]
+    }
+  },
+  "110094": {
+    "威力": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 27.5
+        },
+        {
+          "level": 3,
+          "value": 29.209999084472656
+        },
+        {
+          "level": 4,
+          "value": 32.630001068115234
+        },
+        {
+          "level": 6,
+          "value": 34.34000015258789
+        },
+        {
+          "level": 7,
+          "value": 37.7599983215332
+        },
+        {
+          "level": 9,
+          "value": 39.470001220703125
+        },
+        {
+          "level": 10,
+          "value": 42.900001525878906
+        },
+        {
+          "level": 15,
+          "value": 58.29999923706055
+        }
+      ]
+    },
+    "威力2": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 37.5
+        },
+        {
+          "level": 3,
+          "value": 39.83000183105469
+        },
+        {
+          "level": 4,
+          "value": 44.4900016784668
+        },
+        {
+          "level": 6,
+          "value": 46.83000183105469
+        },
+        {
+          "level": 7,
+          "value": 51.4900016784668
+        },
+        {
+          "level": 9,
+          "value": 53.83000183105469
+        },
+        {
+          "level": 10,
+          "value": 58.5
+        },
+        {
+          "level": 15,
+          "value": 79.5
+        }
+      ]
+    }
+  },
+  "120200": {
+    "威力": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 75.0
+        },
+        {
+          "level": 3,
+          "value": 79.66000366210938
+        },
+        {
+          "level": 4,
+          "value": 88.98999786376953
+        },
+        {
+          "level": 6,
+          "value": 93.66000366210938
+        },
+        {
+          "level": 7,
+          "value": 102.98999786376953
+        },
+        {
+          "level": 9,
+          "value": 107.66000366210938
+        },
+        {
+          "level": 10,
+          "value": 117.0
+        },
+        {
+          "level": 15,
+          "value": 159.0
+        }
+      ]
+    }
+  },
+  "130206": {
+    "dmg": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 15.0
+        },
+        {
+          "level": 3,
+          "value": 15.539999961853027
+        },
+        {
+          "level": 4,
+          "value": 16.610000610351562
+        },
+        {
+          "level": 6,
+          "value": 17.139999389648438
+        },
+        {
+          "level": 7,
+          "value": 18.219999313354492
+        },
+        {
+          "level": 9,
+          "value": 18.75
+        },
+        {
+          "level": 10,
+          "value": 20.0
+        },
+        {
+          "level": 15,
+          "value": 25.0
+        }
+      ]
+    }
+  },
+  "130207": {
+    "威力": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 5.5
+        },
+        {
+          "level": 3,
+          "value": 5.840000152587891
+        },
+        {
+          "level": 4,
+          "value": 6.519999980926514
+        },
+        {
+          "level": 6,
+          "value": 6.860000133514404
+        },
+        {
+          "level": 7,
+          "value": 7.550000190734863
+        },
+        {
+          "level": 9,
+          "value": 7.889999866485596
+        },
+        {
+          "level": 10,
+          "value": 8.579999923706055
+        },
+        {
+          "level": 15,
+          "value": 11.65999984741211
+        }
+      ]
+    },
+    "crt": {
+      "interpolation_mode": 1,
+      "values": [
+        {
+          "level": 1,
+          "value": 3.0
+        }
+      ]
+    }
+  },
+  "130208": {
+    "威力": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 60.0
+        },
+        {
+          "level": 3,
+          "value": 63.72999954223633
+        },
+        {
+          "level": 4,
+          "value": 71.19999694824219
+        },
+        {
+          "level": 6,
+          "value": 74.93000030517578
+        },
+        {
+          "level": 7,
+          "value": 82.4000015258789
+        },
+        {
+          "level": 9,
+          "value": 86.12999725341797
+        },
+        {
+          "level": 10,
+          "value": 93.5999984741211
+        }
+      ]
+    },
+    "威力2": {
+      "interpolation_mode": 2,
+      "values": [
+        {
+          "level": 1,
+          "value": 0.0
+        },
+        {
+          "level": 10,
+          "value": 0.0
+        },
+        {
+          "level": 11,
+          "value": 25.0
+        },
+        {
+          "level": 15,
+          "value": 39.0
+        }
+      ]
+    }
   }
 }

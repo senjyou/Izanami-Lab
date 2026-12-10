@@ -4142,13 +4142,19 @@ class BattleFlowController:
                 if applied:
                     continue
 
-                # 检查是否有其他trigger类型的结构化数据，有则跳过旧路径
+                # 检查是否有其他trigger类型的结构化数据，有则跳过旧路径。
+                #
+                # 判据必须写成「非 battle_start 一律跳过」，而不是枚举一份白名单：
+                # 白名单漏一个类型，该技能就会在**错误时机**走旧路径（正则解析 +
+                # execute_skill），额外施加一次效果。实例：30044 的 400287
+                # （trigger=hp_below）曾因 hp_below 不在白名单，每次战斗开始都被
+                # 旧路径当成 battle_start 技能执行一次，幻惑被提前挂上；同时
+                # execute_skill 找不到 400xxx 的 skill_effects_hybrid 数据而刷 WARN。
                 effect_data = self.data_loader.get_memory_effect(skill_id)
                 if effect_data:
-                    other_trigger = effect_data.get("trigger", {}).get("type", "")
-                    if other_trigger in ("turn_start", "turn_end", "periodic_start", "periodic_end",
-                                         "after_ally_attacked", "on_any_kill"):
-                        continue  # 由回合开始/结束、受击或击杀逻辑处理，不走旧路径
+                    other_trigger = effect_data.get("trigger", {}).get("type", "battle_start")
+                    if other_trigger != "battle_start":
+                        continue  # 由对应 trigger 的专用入口处理，此处不走旧路径
 
                 # 回退到旧路径（正则解析 + execute_skill）
                 matched_units = self._resolve_memory_card_targets(highlight)

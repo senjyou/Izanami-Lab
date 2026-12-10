@@ -14,7 +14,8 @@
     "601": "クラスナ",
     "802": "STRANGERS Ⅱ",
     "1100": "双頭の斧",
-    "804": "New World, New Dawn"
+    "804": "New World, New Dawn",
+    "901": "ステラマリス"
   },
   "character_base": {
     "100": {
@@ -358,6 +359,18 @@
       "name_ruby": "ついいーふぇい",
       "team_id": 804,
       "team_name": "New World, New Dawn"
+    },
+    "162": {
+      "name": "リーリヤ・オリエンス",
+      "name_ruby": "りーりやおりえんす",
+      "team_id": 901,
+      "team_name": "ステラマリス"
+    },
+    "163": {
+      "name": "アヤ・モノヴェ",
+      "name_ruby": "あやものゔぇ",
+      "team_id": 901,
+      "team_name": "ステラマリス"
     }
   },
   "character_variants": {
@@ -776,6 +789,18 @@
     "152": [
       {
         "character_id": 152301,
+        "rarity": "N/A"
+      }
+    ],
+    "162": [
+      {
+        "character_id": 162301,
+        "rarity": "N/A"
+      }
+    ],
+    "163": [
+      {
+        "character_id": 163301,
         "rarity": "N/A"
       }
     ]

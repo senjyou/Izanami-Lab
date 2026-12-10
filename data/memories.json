@@ -5019,5 +5019,144 @@
         "skill_master_id": 400276
       }
     ]
+  },
+  "10024": {
+    "memory_id": 10024,
+    "name": "何故上手くいかないのだ！",
+    "description": "申してみよ！！　私が『小さい』から……\\n小さいから、迫力を出せぬ人間だと思っておったのか！！",
+    "rarity": 1,
+    "highlights": [
+      {
+        "character_attribute": null,
+        "character_base_master_id": null,
+        "character_master_id": null,
+        "character_role": null,
+        "character_team_master_id": null,
+        "character_type": null,
+        "is_targeting_friendly_party": true,
+        "party_position": 1,
+        "skill_master_id": 400289
+      }
+    ]
+  },
+  "20102": {
+    "memory_id": 20102,
+    "name": "聖女のお仕事",
+    "description": "ひとりでも多くの方の力になれますように――\\n私はいつも、そう祈っています。",
+    "rarity": 2,
+    "highlights": [
+      {
+        "character_attribute": null,
+        "character_base_master_id": 162,
+        "character_master_id": null,
+        "character_role": null,
+        "character_team_master_id": null,
+        "character_type": null,
+        "is_targeting_friendly_party": true,
+        "party_position": null,
+        "skill_master_id": 400290
+      },
+      {
+        "character_attribute": null,
+        "character_base_master_id": null,
+        "character_master_id": null,
+        "character_role": null,
+        "character_team_master_id": null,
+        "character_type": 2,
+        "is_targeting_friendly_party": true,
+        "party_position": null,
+        "skill_master_id": 400291
+      }
+    ]
+  },
+  "20103": {
+    "memory_id": 20103,
+    "name": "アヤの完璧な計画",
+    "description": "そこで見ていろ。\\nヤシマに伝わる型稽古を披露してやろう。",
+    "rarity": 2,
+    "highlights": [
+      {
+        "character_attribute": null,
+        "character_base_master_id": 163,
+        "character_master_id": null,
+        "character_role": null,
+        "character_team_master_id": null,
+        "character_type": null,
+        "is_targeting_friendly_party": true,
+        "party_position": null,
+        "skill_master_id": 400292
+      },
+      {
+        "character_attribute": null,
+        "character_base_master_id": null,
+        "character_master_id": null,
+        "character_role": null,
+        "character_team_master_id": null,
+        "character_type": null,
+        "is_targeting_friendly_party": false,
+        "party_position": 2,
+        "skill_master_id": 400293
+      }
+    ]
+  },
+  "30044": {
+    "memory_id": 30044,
+    "name": "参謀はいつも一枚上手",
+    "description": "ほれ、こんなのはどうじゃ？",
+    "rarity": 3,
+    "highlights": [
+      {
+        "character_attribute": null,
+        "character_base_master_id": null,
+        "character_master_id": null,
+        "character_role": 3,
+        "character_team_master_id": null,
+        "character_type": null,
+        "is_targeting_friendly_party": true,
+        "party_position": null,
+        "skill_master_id": 400288
+      },
+      {
+        "character_attribute": null,
+        "character_base_master_id": null,
+        "character_master_id": null,
+        "character_role": null,
+        "character_team_master_id": null,
+        "character_type": null,
+        "is_targeting_friendly_party": true,
+        "party_position": null,
+        "skill_master_id": 400287
+      }
+    ]
+  },
+  "30047": {
+    "memory_id": 30047,
+    "name": "あたしを焦がさないで",
+    "description": "あーもう……そうだよ。キミの言葉に、ホッとしたんだ。\nあの子たちにキミを取られるんじゃないかと思ってたから。",
+    "rarity": 3,
+    "highlights": [
+      {
+        "character_attribute": null,
+        "character_base_master_id": null,
+        "character_master_id": null,
+        "character_role": null,
+        "character_team_master_id": null,
+        "character_type": null,
+        "is_targeting_friendly_party": true,
+        "party_position": 56,
+        "skill_master_id": 400294
+      },
+      {
+        "character_attribute": null,
+        "character_base_master_id": null,
+        "character_master_id": null,
+        "character_role": null,
+        "character_team_master_id": null,
+        "character_type": null,
+        "is_targeting_friendly_party": true,
+        "party_position": 7,
+        "skill_master_id": 400295
+      }
+    ]
   }
 }

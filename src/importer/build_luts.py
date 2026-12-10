@@ -113,7 +113,11 @@ def validate(skill_lut: Dict[int, int], data_dir: Path) -> List[str]:
 def write_lut(path: Path, payload) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(payload, ensure_ascii=False, indent=1, sort_keys=True)
-    path.write_text(text + "\n", encoding="utf-8")
+    # 必须显式 newline=""：path.write_text 在 Windows 上会把 \n 转成 \r\n，
+    # 把整个 LUT 文件刷成 CRLF（git diff 从「纯新增」爆成「全文件增删」，
+    # 并让依赖文件内容的回归测试假失败）。data/*.json 的基线是 LF。
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(text + "\n")
 
 
 def _load_existing(path: Path):

@@ -8238,5 +8238,188 @@
         ]
       }
     ]
+  },
+  "400289": {
+    "skill_id": 400289,
+    "name": "速度1行動上昇【左列前衛】",
+    "description": "戦闘開始時に発動。左列前衛の味方の行動速度を1行動の間20上昇させる",
+    "trigger": {
+      "type": "battle_start"
+    },
+    "blocks": [
+      {
+        "block_id": 1,
+        "target_type": "highlight_targets",
+        "effects": [
+          {
+            "effect_type": "StatusSpeed",
+            "value": 20,
+            "value_tag": 1,
+            "is_buff": true,
+            "duration": 1,
+            "duration_type": "action",
+            "timing_type": 3,
+            "is_memory_buff": true
+          }
+        ]
+      }
+    ]
+  },
+  "400290": {
+    "skill_id": 400290,
+    "name": "HP上昇【リーリヤ】",
+    "description": "戦闘開始時に発動。リーリヤ・オリエンスのHPを1500上昇させる",
+    "trigger": {
+      "type": "battle_start"
+    },
+    "blocks": [
+      {
+        "block_id": 1,
+        "target_type": "highlight_targets",
+        "effects": [
+          {
+            "effect_type": "StatusMaxHp",
+            "value": 1500,
+            "value_tag": 1,
+            "is_buff": true,
+            "duration": -1,
+            "duration_type": null,
+            "timing_type": 3,
+            "is_memory_buff": true
+          }
+        ]
+      }
+    ]
+  },
+  "400291": {
+    "skill_id": 400291,
+    "name": "回復量上昇【ENタイプ】",
+    "description": "戦闘開始時に発動。ENタイプの味方のHP回復量を1.2%上昇させる",
+    "trigger": {
+      "type": "battle_start"
+    },
+    "blocks": [
+      {
+        "block_id": 1,
+        "target_type": "highlight_targets",
+        "effects": [
+          {
+            "effect_type": "ReceivedHealing",
+            "value": 1.2,
+            "value_tag": 0,
+            "is_buff": true,
+            "duration": -1,
+            "duration_type": null,
+            "timing_type": 3,
+            "is_memory_buff": true
+          }
+        ]
+      }
+    ]
+  },
+  "400292": {
+    "skill_id": 400292,
+    "name": "攻撃上昇【アヤ】",
+    "description": "戦闘開始時に発動。アヤ・モノヴェの攻撃力を1000上昇させる",
+    "trigger": {
+      "type": "battle_start"
+    },
+    "blocks": [
+      {
+        "block_id": 1,
+        "target_type": "highlight_targets",
+        "effects": [
+          {
+            "effect_type": "StatusAttack",
+            "value": 1000,
+            "value_tag": 1,
+            "is_buff": true,
+            "duration": -1,
+            "duration_type": null,
+            "timing_type": 3,
+            "is_memory_buff": true
+          }
+        ]
+      }
+    ]
+  },
+  "400293": {
+    "skill_id": 400293,
+    "name": "ENダメージ減少【敵中央列前衛】",
+    "description": "戦闘開始時に発動。中央列前衛の敵に対し、EN攻撃で与えるダメージを8.4%減少させる",
+    "trigger": {
+      "type": "battle_start"
+    },
+    "blocks": [
+      {
+        "block_id": 1,
+        "target_type": "enemy_position",
+        "effects": [
+          {
+            "effect_type": "DealtDamage",
+            "value": 8.4,
+            "value_tag": 0,
+            "is_buff": false,
+            "duration": -1,
+            "duration_type": null,
+            "timing_type": 3,
+            "is_memory_buff": true,
+            "damage_element": 2
+          }
+        ]
+      }
+    ]
+  },
+  "400294": {
+    "skill_id": 400294,
+    "name": "攻撃上昇【後衛】",
+    "description": "戦闘開始時に発動。味方後衛の攻撃力を4%上昇させる",
+    "trigger": {
+      "type": "battle_start"
+    },
+    "blocks": [
+      {
+        "block_id": 1,
+        "target_type": "highlight_targets",
+        "effects": [
+          {
+            "effect_type": "StatusAttack",
+            "value": 4.0,
+            "value_tag": 0,
+            "is_buff": true,
+            "duration": -1,
+            "duration_type": null,
+            "timing_type": 3,
+            "is_memory_buff": true
+          }
+        ]
+      }
+    ]
+  },
+  "400295": {
+    "skill_id": 400295,
+    "name": "攻撃上昇【前衛】",
+    "description": "戦闘開始時に発動。味方前衛の攻撃力を2.5%上昇させる",
+    "trigger": {
+      "type": "battle_start"
+    },
+    "blocks": [
+      {
+        "block_id": 1,
+        "target_type": "highlight_targets",
+        "effects": [
+          {
+            "effect_type": "StatusAttack",
+            "value": 2.5,
+            "value_tag": 0,
+            "is_buff": true,
+            "duration": -1,
+            "duration_type": null,
+            "timing_type": 3,
+            "is_memory_buff": true
+          }
+        ]
+      }
+    ]
   }
 }

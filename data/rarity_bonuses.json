@@ -9842,5 +9842,207 @@
       "additional_action_point": 2,
       "additional_passive_point": 2
     }
+  },
+  "162301": {
+    "6": {
+      "character_id": 162301,
+      "rarity": 6,
+      "additional_hp": 570,
+      "additional_attack": 397,
+      "additional_defense": 287,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.0,
+      "additional_action_point": 1,
+      "additional_passive_point": 0
+    },
+    "7": {
+      "character_id": 162301,
+      "rarity": 7,
+      "additional_hp": 1140,
+      "additional_attack": 794,
+      "additional_defense": 574,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.0,
+      "additional_action_point": 1,
+      "additional_passive_point": 1
+    },
+    "8": {
+      "character_id": 162301,
+      "rarity": 8,
+      "additional_hp": 1710,
+      "additional_attack": 1191,
+      "additional_defense": 861,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.0,
+      "additional_action_point": 1,
+      "additional_passive_point": 1
+    },
+    "9": {
+      "character_id": 162301,
+      "rarity": 9,
+      "additional_hp": 2280,
+      "additional_attack": 1588,
+      "additional_defense": 1148,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.0,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    },
+    "10": {
+      "character_id": 162301,
+      "rarity": 10,
+      "additional_hp": 2736,
+      "additional_attack": 1906,
+      "additional_defense": 1378,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.009999999776482582,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    },
+    "11": {
+      "character_id": 162301,
+      "rarity": 11,
+      "additional_hp": 3192,
+      "additional_attack": 2224,
+      "additional_defense": 1608,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.019999999552965164,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    },
+    "12": {
+      "character_id": 162301,
+      "rarity": 12,
+      "additional_hp": 3648,
+      "additional_attack": 2542,
+      "additional_defense": 1838,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.029999999329447746,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    },
+    "13": {
+      "character_id": 162301,
+      "rarity": 13,
+      "additional_hp": 4104,
+      "additional_attack": 2860,
+      "additional_defense": 2068,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.03999999910593033,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    },
+    "14": {
+      "character_id": 162301,
+      "rarity": 14,
+      "additional_hp": 4560,
+      "additional_attack": 3178,
+      "additional_defense": 2298,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.05000000074505806,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    }
+  },
+  "163301": {
+    "6": {
+      "character_id": 163301,
+      "rarity": 6,
+      "additional_hp": 502,
+      "additional_attack": 417,
+      "additional_defense": 208,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.0,
+      "additional_action_point": 1,
+      "additional_passive_point": 0
+    },
+    "7": {
+      "character_id": 163301,
+      "rarity": 7,
+      "additional_hp": 1004,
+      "additional_attack": 834,
+      "additional_defense": 416,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.0,
+      "additional_action_point": 1,
+      "additional_passive_point": 1
+    },
+    "8": {
+      "character_id": 163301,
+      "rarity": 8,
+      "additional_hp": 1506,
+      "additional_attack": 1251,
+      "additional_defense": 624,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.0,
+      "additional_action_point": 1,
+      "additional_passive_point": 1
+    },
+    "9": {
+      "character_id": 163301,
+      "rarity": 9,
+      "additional_hp": 2008,
+      "additional_attack": 1668,
+      "additional_defense": 832,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.0,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    },
+    "10": {
+      "character_id": 163301,
+      "rarity": 10,
+      "additional_hp": 2410,
+      "additional_attack": 2002,
+      "additional_defense": 998,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.009999999776482582,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    },
+    "11": {
+      "character_id": 163301,
+      "rarity": 11,
+      "additional_hp": 2812,
+      "additional_attack": 2336,
+      "additional_defense": 1164,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.019999999552965164,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    },
+    "12": {
+      "character_id": 163301,
+      "rarity": 12,
+      "additional_hp": 3214,
+      "additional_attack": 2670,
+      "additional_defense": 1330,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.029999999329447746,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    },
+    "13": {
+      "character_id": 163301,
+      "rarity": 13,
+      "additional_hp": 3616,
+      "additional_attack": 3004,
+      "additional_defense": 1496,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.03999999910593033,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    },
+    "14": {
+      "character_id": 163301,
+      "rarity": 14,
+      "additional_hp": 4018,
+      "additional_attack": 3338,
+      "additional_defense": 1662,
+      "additional_speed": 0,
+      "additional_crit_rate": 0.05000000074505806,
+      "additional_action_point": 2,
+      "additional_passive_point": 2
+    }
   }
 }
