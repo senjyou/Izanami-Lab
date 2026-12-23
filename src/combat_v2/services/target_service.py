@@ -137,8 +137,11 @@ _FARTHEST_PRIORITY_MAP = {
         Position.ALLY_LEFT_FRONT, Position.ALLY_RIGHT_FRONT, Position.ALLY_CENTER_FRONT
     ],
     Position.ENEMY_RIGHT_BACK: [
-        Position.ALLY_LEFT_BACK, Position.ALLY_CENTER_BACK, Position.ALLY_RIGHT_BACK,
-        Position.ALLY_LEFT_FRONT, Position.ALLY_CENTER_FRONT, Position.ALLY_RIGHT_FRONT
+        # 敌我座位在战斗画面中镜像；敌方“右后”的最远目标是画面另一端的我方右后。
+        # 实测 220241：B右后施放，原选靶为 A右后，不是同画面侧的 A左后。
+        Position.ALLY_RIGHT_BACK, Position.ALLY_RIGHT_FRONT,
+        Position.ALLY_CENTER_BACK, Position.ALLY_CENTER_FRONT,
+        Position.ALLY_LEFT_BACK, Position.ALLY_LEFT_FRONT
     ],
 }
 
@@ -353,6 +356,27 @@ class TargetService:
             result = [u for u in candidates if self._is_front_row(u) == anchor_is_front]
             _log.info("[TARGET]   enemy_row_highest_atk: highest_atk=%s (atk=%d, %s row) -> %d units: %s",
                       highest_atk_unit.name, highest_atk_unit.attack,
+                      "FRONT" if anchor_is_front else "BACK",
+                      len(result), [u.name for u in result])
+            return result
+
+        # 220356「裂ノ掃射」：最も防御力が高い敵が含まれる敵横一列。
+        # 与最高攻击横排同型，但比较的是含buff/debuff的有效防御力。
+        if target_type_name == 'enemy_row_highest_def':
+            if not ordered:
+                return []
+            def _effective_def(u):
+                dmg = getattr(self, 'damage_service', None)
+                if dmg is not None:
+                    return dmg._calculate_final_stat(u, 'defense')
+                return u.defense
+            ordered.sort(key=lambda u: -_effective_def(u))
+            self.apply_stealth_redirection(ordered, consume=True)
+            anchor = ordered[0]
+            anchor_is_front = self._is_front_row(anchor)
+            result = [u for u in candidates if self._is_front_row(u) == anchor_is_front]
+            _log.info("[TARGET]   enemy_row_highest_def: highest_def=%s (def=%d, %s row) -> %d units: %s",
+                      anchor.name, _effective_def(anchor),
                       "FRONT" if anchor_is_front else "BACK",
                       len(result), [u.name for u in result])
             return result
@@ -587,7 +611,19 @@ class TargetService:
                     result = [u for u in candidates if u.position == front_pos]
                     _log.info("[TARGET]   LINE: ally_front -> front_pos=%s => %d units: %s",
                               front_pos, len(result), [u.name for u in result])
-                    return result
+                    if result:
+                        return result
+                    # 120117「カバーは任せて！」：正前席为空时仍应保护存活的前排友方。
+                    # 实机右后施放、右前空，保护落到最近的中前而不是整段空放。
+                    _ally_order = _NEAREST_ALLY_MAP.get(caster.position, [])
+                    _rank = {p: i for i, p in enumerate(_ally_order)}
+                    _front_alive = [u for u in candidates if self._is_front_row(u)]
+                    if _front_alive:
+                        _front_alive.sort(key=lambda u: (_rank.get(u.position, len(_rank)), u.unit_id))
+                        _log.info("[TARGET]   LINE: ally_front -> preferred seat empty, alive front ally fallback: %s",
+                                  _front_alive[0].name)
+                        return [_front_alive[0]]
+                    return []
                 _log.info("[TARGET]   LINE: ally_front -> caster at front, no front ally")
                 return []
             # 如果target_type_name明确指定了前排/后排，优先使用该排
@@ -989,10 +1025,11 @@ class TargetService:
         return min(enemies, key=_dist)
 
     def get_nearest_ally(self, caster: UnitState, allies: List[UnitState]) -> Optional[UnitState]:
-        """获取距离施法者最近的友方单位（基于 _NEAREST_PRIORITY_MAP 优先级）"""
+        """获取距离施法者最近的同阵营友方单位（基于 _NEAREST_ALLY_MAP 优先级）"""
         if not allies:
             return None
-        priority = _NEAREST_PRIORITY_MAP.get(caster.position)
+        # 这里的目标与施法者同阵营：必须用同阵营座位顺序，不能用敌人目标表。
+        priority = _NEAREST_ALLY_MAP.get(caster.position)
         if priority:
             pos_rank = {p: i for i, p in enumerate(priority)}
             return min(allies, key=lambda a: pos_rank.get(a.position, len(priority)))

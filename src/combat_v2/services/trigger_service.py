@@ -33,11 +33,16 @@ TRIGGER_TYPE_MAP: Dict[str, TriggerTiming] = {
     "on_linked_enemy_killed": TriggerTiming.PAWN_DIED,
     "on_pawn_died": TriggerTiming.PAWN_DIED,
     "on_kill": TriggerTiming.PAWN_KILLED,
+    # 230248 アニマサージ: 「自身が敵を倒した際」= on_kill と同じく PAWN_KILLED。
+    # PAWN_KILLED の owner==actor(killer) 判定により、他人・敵の撃破では発動しない。
+    "on_pawn_killed": TriggerTiming.PAWN_KILLED,
     "on_any_kill": TriggerTiming.PAWN_ANY_KILL,
     "on_critical": TriggerTiming.PAWN_CAUSED_CRITICAL,
     # 「味方（同陣営、自身を含む）の攻撃が会心攻撃になるたびに発動」
     # （152301 PS1 130192「ご指名」状態の敵への味方の攻撃が会心攻撃になるたびに発動）
     "on_ally_critical": TriggerTiming.PAWN_CAUSED_CRITICAL,
+    # 「敵の攻撃が会心攻撃になるたびに発動」（230567 会心くじき）
+    "on_enemy_critical": TriggerTiming.PAWN_CAUSED_CRITICAL,
     "on_debuff_applied": TriggerTiming.PAWN_RECEIVED_AURA,
     "on_hp_below": TriggerTiming.HP_BELOW,
     "on_skill_use_count": TriggerTiming.SKILL_USE_COUNT,
@@ -46,6 +51,74 @@ TRIGGER_TYPE_MAP: Dict[str, TriggerTiming] = {
     "on_cumulative_damage": TriggerTiming.CUMULATIVE_DAMAGE,
     "after_ps_received": TriggerTiming.AFTER_PS_RECEIVED,
 }
+
+
+# HP割合しきい値を持つ global_condition。value 欠落時のみ pct を読む
+# （230011 は {"type":"ally_hp_below_exists","pct":50} のように pct だけを持つ）。
+# 明示 value が常に優先。mark_count 等の非HP条件へ pct フォールバックを広げない。
+_HP_PERCENT_CONDITION_TYPES = frozenset({
+    "self_hp_percent", "front_ally_hp_below", "ally_hp_below",
+    "ally_hp_below_exists", "hp_below", "enemy_hp_percent",
+})
+# ally_hp_below_exists は説明上「pct%未満」= 既定は厳格 <。
+# データが inclusive:true を明示した場合だけ <= にする（230011 の境界用）。
+# 旧来の HP 条件は既存動作を維持する。
+_HP_STRICT_DEFAULT_CONDITION_TYPES = frozenset({"ally_hp_below_exists"})
+
+
+def _hp_condition_threshold(condition: Dict, default: float = 40.0) -> float:
+    """HP割合条件のしきい値を読む。明示 value 優先、欠落時のみ適格な条件で pct。
+
+    返却値は割合（50 = 50%）。不正な型/欠落時は従来の既定値へフォールバックする。
+    """
+    if not isinstance(condition, dict):
+        return float(default)
+    raw = condition.get('value')
+    if raw is None and condition.get('type') in _HP_PERCENT_CONDITION_TYPES:
+        raw = condition.get('pct')
+    if raw is None:
+        return float(default)
+    try:
+        return float(raw)
+    except (TypeError, ValueError):
+        return float(default)
+
+
+def _hp_condition_inclusive(condition: Dict, cond_type: str) -> bool:
+    """HP『以下』条件が境界を含むか。
+
+    優先順: 明示 operator (< / <=) > 明示 inclusive フラグ > cond_type 既定。
+    既定は ally_hp_below_exists のみ厳格 (<)、その他は従来どおり (<=)。
+    """
+    operator = condition.get('operator')
+    if operator in ('<', '<='):
+        return operator == '<='
+    inclusive = condition.get('inclusive')
+    if inclusive is not None:
+        return bool(inclusive)
+    return cond_type not in _HP_STRICT_DEFAULT_CONDITION_TYPES
+
+
+def _hp_condition_operator(condition: Dict, cond_type: str) -> str:
+    """_check_condition 用の実効演算子。明示 operator を優先する。"""
+    operator = condition.get('operator')
+    if operator:
+        return operator
+    return '<=' if _hp_condition_inclusive(condition, cond_type) else '<'
+
+
+def _hp_threshold_crossed(prev_pct: float, current_pct: float,
+                          threshold: float, operator: str) -> bool:
+    """HP割合がしきい値の境界を『今回のイベントで』跨いだか。
+
+    <= : 上から境界へ到達（prev > T かつ current <= T）。
+    <  : 境界ちょうどから下へ離脱（prev >= T かつ current < T）。
+    """
+    if operator == '<=':
+        return prev_pct > threshold and current_pct <= threshold
+    if operator == '<':
+        return prev_pct >= threshold and current_pct < threshold
+    return False
 
 
 @dataclass
@@ -399,12 +472,29 @@ class TriggerService:
             thresholds = self._get_all_hp_below_thresholds(unit, battlefield)
             
             for threshold in sorted(thresholds, reverse=True):
-                crossed_threshold = unit.prev_hp_percent > threshold and current_hp_percent <= threshold
-                if crossed_threshold:
-                    _log.info("[HP_BELOW] %s: HP从%.1f%%降至%.1f%%（阈值%.0f%%），触发阈值跨越", 
-                              unit.name, unit.prev_hp_percent, current_hp_percent, threshold)
-                    # 找到该阈值对应的PS owner列表，为每个owner记录跨阈值的unit
-                    owner_ids = self._get_hp_below_owners(unit, battlefield, threshold)
+                # <= 条件: 上から境界へ到達した時。 < 条件: 境界から下へ離脱した時。
+                # 同じ閾値に <= と < の owner が混在しても、各条件の境界規則を守る。
+                inclusive_crossed = unit.prev_hp_percent > threshold and current_hp_percent <= threshold
+                strict_crossed = unit.prev_hp_percent >= threshold and current_hp_percent < threshold
+                owner_ids = []
+                crossed_modes = []
+                if inclusive_crossed:
+                    _inc_ids = self._get_hp_below_owners(unit, battlefield, threshold,
+                                                         inclusive=True)
+                    if _inc_ids:
+                        owner_ids.extend(_inc_ids)
+                        crossed_modes.append('<=')
+                if strict_crossed:
+                    _strict_ids = self._get_hp_below_owners(unit, battlefield, threshold,
+                                                            inclusive=False)
+                    if _strict_ids:
+                        owner_ids.extend(_strict_ids)
+                        crossed_modes.append('<')
+                if owner_ids:
+                    _log.info("[HP_BELOW] %s: HP从%.1f%%降至%.1f%%（阈值%.0f%%，%s），触发阈值跨越",
+                              unit.name, unit.prev_hp_percent, current_hp_percent, threshold,
+                              '/'.join(crossed_modes))
+                    # 为每个owner记录跨阈值的unit（去重保序）
                     for oid in owner_ids:
                         if oid not in crossed_by_owner:
                             crossed_by_owner[oid] = []
@@ -452,7 +542,8 @@ class TriggerService:
         
         return actions
 
-    def _get_hp_below_owners(self, unit: UnitState, battlefield: BattlefieldState, threshold: float) -> List[str]:
+    def _get_hp_below_owners(self, unit: UnitState, battlefield: BattlefieldState,
+                             threshold: float, inclusive: Optional[bool] = None) -> List[str]:
         """返回跨越了指定HP阈值时应该触发的PS技能持有者unit_id列表
         
         根据各PS技能的global_condition.ally_filter字段和特殊条件类型决定：
@@ -488,8 +579,12 @@ class TriggerService:
                 if not isinstance(condition, dict):
                     continue
                 cond_type = condition.get('type', '')
-                val = float(condition.get('value', 40))
+                val = _hp_condition_threshold(condition, 40.0)
                 if abs(val - threshold) > 0.01:
+                    continue
+                # trigger_hp_below からは境界mode付きで呼ばれ、同じ閾値でも
+                # <= の owner と < の owner を取り違えない。
+                if inclusive is not None and _hp_condition_inclusive(condition, cond_type) != inclusive:
                     continue
                 ally_filter = condition.get('ally_filter', 'ally')
                 if ally_filter == 'ally' and other_unit.side != unit.side:
@@ -533,8 +628,7 @@ class TriggerService:
             if trigger_type == 'on_hp_below':
                 condition = parsed.get('global_condition')
                 if isinstance(condition, dict):
-                    val = condition.get('value', 40)
-                    return float(val)
+                    return _hp_condition_threshold(condition, 40.0)
         return 40.0  # 默认值
 
     def _get_all_hp_below_thresholds(self, unit: UnitState, battlefield: BattlefieldState) -> set:
@@ -574,7 +668,7 @@ class TriggerService:
                     condition = parsed.get('global_condition')
                     if isinstance(condition, dict):
                         cond_type = condition.get('type', '')
-                        val = condition.get('value', 40)
+                        val = _hp_condition_threshold(condition, 40.0)
                         ally_filter = condition.get('ally_filter', 'ally')
                         # 根据ally_filter决定该持有者的阈值是否适用
                         if ally_filter == 'ally' and other_unit.side != unit.side:
@@ -1360,6 +1454,9 @@ class TriggerService:
             # 自身の暴击も「味方の攻撃」に含む（AS1 自身の暴击で直接 PS1 が発動する）。
             if trigger_type == "on_ally_critical":
                 return owner.side == context.actor.side
+            if trigger_type == "on_enemy_critical":
+                # 敵の攻撃が会心攻撃になった事象（230567 会心くじき）
+                return owner.side != context.actor.side
             return owner.unit_id == context.actor.unit_id
 
         if timing == TriggerTiming.PAWN_RECEIVED_AURA:
@@ -1587,6 +1684,8 @@ class TriggerService:
 
         if cond_type == "self_hp_percent":
             # self_hp_percent 始终检查PS持有者自身的HP，不替换为triggered_by
+            val = _hp_condition_threshold(condition, 0.0)
+            op = _hp_condition_operator(condition, cond_type)
             hp_unit = owner
             hp_pct = hp_unit.current_hp / hp_unit.max_hp * 100 if hp_unit.max_hp > 0 else 0
             result = _eval_condition(hp_pct, op, val)
@@ -1594,7 +1693,7 @@ class TriggerService:
             # 其他触发类型（before_skill_use/on_turn_start/on_battle_start等）只需检查当前状态
             if result and context.timing == TriggerTiming.HP_BELOW and op in ('<=', '<'):
                 prev_pct = getattr(hp_unit, 'prev_hp_percent', 100.0)
-                crossed = prev_pct > val and hp_pct <= val
+                crossed = _hp_threshold_crossed(prev_pct, hp_pct, val, op)
                 result = result and crossed
                 _log.info("[TRIGGER_COND] %s: self_hp_percent %.1f%% %s %.0f%% => %s (checking %s, prev=%.1f%%, crossed=%s)",
                           owner.name, hp_pct, op, val, result, hp_unit.name, prev_pct, crossed)
@@ -1728,6 +1827,11 @@ class TriggerService:
                           owner.name, max_hp_pct, op, val, result)
             return result
 
+        if cond_type == "actor_is_enemy":
+            # 130204等「他の味方が敵からデバフを付与された」：施加者必须是
+            # PS持有者的敌对阵营。同一阵营友方给自己人上的debuff不算。
+            return context.actor is not None and context.actor.side != owner.side
+
         if cond_type == "target_is_ally":
             if not context.targets:
                 return True
@@ -1849,9 +1953,16 @@ class TriggerService:
             if _ota_raw is not None:
                 _seq = _ota_raw if isinstance(_ota_raw, (list, tuple, set)) else [_ota_raw]
                 _ota_vals = {int(v) for v in _seq if v is not None}
+            # row: "front" / "back" 时进一步限定被攻击的其他友方所在排
+            # （230566 押し寄せ止め「前列の他の味方が後列の敵にASで攻撃される前に発動」）
+            _ota_row = str(condition.get('row', '') or '').lower()
 
             def _ota_matched(t) -> bool:
                 if t.unit_id == owner.unit_id or t.side != owner.side:
+                    return False
+                if _ota_row == 'front' and self._is_back_row(t):
+                    return False
+                if _ota_row == 'back' and not self._is_back_row(t):
                     return False
                 if _ota_vals is None:
                     return True
@@ -1862,8 +1973,9 @@ class TriggerService:
                 return bool(_els & _ota_vals)
 
             result = any(_ota_matched(t) for t in context.targets)
-            _log.info("[TRIGGER_COND] %s: target_is_other_ally (elems=%s) => %s",
-                      owner.name, sorted(_ota_vals) if _ota_vals else None, result)
+            _log.info("[TRIGGER_COND] %s: target_is_other_ally (elems=%s, row=%s) => %s",
+                      owner.name, sorted(_ota_vals) if _ota_vals else None,
+                      _ota_row or 'any', result)
             return result
 
         if cond_type == "enemy_has_evade_buff":
@@ -2094,11 +2206,13 @@ class TriggerService:
                 return False
 
             # HP阈值检查 + 阈值跨越验证（仅on_hp_below + <=/<时需要跨越）
+            val = _hp_condition_threshold(condition, 0.0)
+            op = _hp_condition_operator(condition, cond_type)
             hp_pct = hp_unit.current_hp / hp_unit.max_hp * 100 if hp_unit.max_hp > 0 else 0
             result = _eval_condition(hp_pct, op, val)
             if result and context.timing == TriggerTiming.HP_BELOW and op in ('<=', '<'):
                 prev_pct = getattr(hp_unit, 'prev_hp_percent', 100.0)
-                crossed = prev_pct > val and hp_pct <= val
+                crossed = _hp_threshold_crossed(prev_pct, hp_pct, val, op)
                 result = result and crossed
                 _log.info("[TRIGGER_COND] %s: front_ally_hp_below %s hp=%.1f%% %s %.0f%% => %s (prev=%.1f%%, crossed=%s)",
                           owner.name, hp_unit.name, hp_pct, op, val, result, prev_pct, crossed)
@@ -2109,11 +2223,9 @@ class TriggerService:
 
         if cond_type == "ally_hp_below":
             # 任一友方HP≤阈值時発動（用于 エナジーバリア 等技能）
-            # "友方"指玩家方（Side.ALLY），不是PS持有者同阵营
-            # 修复bug：PS持有者在敌方时，敌方HP下降也会错误触发
-            # （_match_trigger_timing 的 ally_filter 使用 owner.side 判断同阵营，
-            #   当PS持有者在敌方时，敌方HP下降被视为"同阵营"通过过滤，
-            #   需在此处显式检查 triggered_by.side == Side.ALLY）
+            # 历史口径："友方"默认指玩家方（Side.ALLY），即使PS持有者被放在敌方也不会
+            # 因敌方HP下降触发（130016 回归守卫 test_reg_100201_doji_ace）。
+            # 敌方PS需要“自己阵营的味方”时显式加 owner_side: true（230568 二度止め）。
             hp_unit = None
             if context.timing == TriggerTiming.HP_BELOW and context.triggered_by:
                 hp_unit = context.triggered_by
@@ -2124,24 +2236,61 @@ class TriggerService:
                 _log.info("[TRIGGER_COND] %s: ally_hp_below -> no unit to check", owner.name)
                 return False
 
-            # 必须是玩家方（Side.ALLY）单位，不是PS持有者同阵营
-            if hp_unit.side != Side.ALLY:
-                _log.info("[TRIGGER_COND] %s: ally_hp_below -> %s is not player ally (side=%s) => False",
-                          owner.name, hp_unit.name, hp_unit.side)
+            _owner_side_mode = bool(condition.get('owner_side')) or condition.get('ally_filter') == 'owner'
+            _required_side = owner.side if _owner_side_mode else Side.ALLY
+            if hp_unit.side != _required_side:
+                _log.info("[TRIGGER_COND] %s: ally_hp_below -> %s is not required-side ally (side=%s, required=%s, owner_side=%s) => False",
+                          owner.name, hp_unit.name, hp_unit.side, _required_side, _owner_side_mode)
                 return False
 
             # HP阈值检查 + 阈值跨越验证（仅on_hp_below + <=/<时需要跨越）
+            val = _hp_condition_threshold(condition, 0.0)
+            op = _hp_condition_operator(condition, cond_type)
             hp_pct = hp_unit.current_hp / hp_unit.max_hp * 100 if hp_unit.max_hp > 0 else 0
             result = _eval_condition(hp_pct, op, val)
             if result and context.timing == TriggerTiming.HP_BELOW and op in ('<=', '<'):
                 prev_pct = getattr(hp_unit, 'prev_hp_percent', 100.0)
-                crossed = prev_pct > val and hp_pct <= val
+                crossed = _hp_threshold_crossed(prev_pct, hp_pct, val, op)
                 result = result and crossed
                 _log.info("[TRIGGER_COND] %s: ally_hp_below %s hp=%.1f%% %s %.0f%% => %s (prev=%.1f%%, crossed=%s)",
                           owner.name, hp_unit.name, hp_pct, op, val, result, prev_pct, crossed)
             else:
                 _log.info("[TRIGGER_COND] %s: ally_hp_below %s hp=%.1f%% %s %.0f%% => %s",
                           owner.name, hp_unit.name, hp_pct, op, val, result)
+            return result
+
+        if cond_type == "ally_hp_below_exists":
+            # 「HPが{pct}%未満の味方がいる」型。230011 の global_condition は
+            # {"type":"ally_hp_below_exists","pct":50} で value を持たない。
+            # value 欠落時のみ pct を読み、演算子は既定 <（inclusive:true の時だけ <=）。
+            val = _hp_condition_threshold(condition, 0.0)
+            op = _hp_condition_operator(condition, cond_type)
+            ally_team = (context.battlefield.friend_team
+                         if owner.side == Side.ALLY else context.battlefield.enemy_team)
+            any_below = any(
+                u.is_alive and u.max_hp > 0
+                and _eval_condition(u.current_hp / u.max_hp * 100.0, op, val)
+                for u in ally_team
+            )
+            result = any_below
+            if result and context.timing == TriggerTiming.HP_BELOW and op in ('<=', '<'):
+                hp_unit = context.triggered_by
+                if hp_unit is None or hp_unit.side != owner.side or hp_unit.max_hp <= 0:
+                    result = False
+                    _log.info("[TRIGGER_COND] %s: ally_hp_below_exists pct=%.1f%% %s: "
+                              "no valid triggered_by on owner side => False",
+                              owner.name, val, op)
+                else:
+                    hp_pct = hp_unit.current_hp / hp_unit.max_hp * 100.0
+                    prev_pct = getattr(hp_unit, 'prev_hp_percent', 100.0)
+                    crossed = _hp_threshold_crossed(prev_pct, hp_pct, val, op)
+                    result = result and crossed
+                    _log.info("[TRIGGER_COND] %s: ally_hp_below_exists %s hp=%.2f%% %s %.1f%% => %s "
+                              "(prev=%.2f%%, crossed=%s)",
+                              owner.name, hp_unit.name, hp_pct, op, val, result, prev_pct, crossed)
+            else:
+                _log.info("[TRIGGER_COND] %s: ally_hp_below_exists %s %.1f%% => %s (alive ally exists=%s)",
+                          owner.name, op, val, result, any_below)
             return result
 
         if cond_type == "target_is_back_row":
@@ -2554,6 +2703,29 @@ class TriggerService:
 
         actions = []
         for cand in candidates:
+            # 受击后回复（230012等）：实际受伤的队伍成员全部阵亡时，没有可治疗对象，
+            # 该PS不发动、不扣PP。不能用已死单位满足 target_is_ally 后、
+            # 再退回默认索敌去治疗未受伤的原目标。
+            if context.timing == TriggerTiming.AFTER_ALLY_ATTACKED and context.targets:
+                _has_live_same_side = any(
+                    t.is_alive and t.side == cand.owner.side for t in context.targets
+                )
+                if not _has_live_same_side and self.data_loader is not None:
+                    _heal_primary_only = False
+                    try:
+                        _pd = self.data_loader.get_parsed_skill_data(cand.skill_id) or {}
+                        _effs = [e for b in _pd.get('effect_blocks', []) for e in b.get('effects', [])]
+                        _heal_primary_only = bool(_effs) and all(
+                            e.get('effect_type') in ('heal', 'remove_debuff')
+                            and e.get('target_identifier') == 'primary_target'
+                            for e in _effs
+                        )
+                    except Exception:
+                        _heal_primary_only = False
+                    if _heal_primary_only:
+                        _log.info("[TRIGGER_MATCH] %s: PS[%d] skipped, all actually attacked allies are dead",
+                                  cand.owner.name, cand.skill_id)
+                        continue
             params = {}
             if context.actor:
                 params['trigger_attacker'] = context.actor

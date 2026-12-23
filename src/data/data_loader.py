@@ -67,6 +67,7 @@ class DataLoader:
         self._tactical_exercise_enemies: Optional[Dict[int, Dict]] = None
         self._circle_battle_enemies: Optional[Dict[str, Dict]] = None
         self._composite_tactic_enemies: Optional[Dict[str, Any]] = None
+        self._composite_tactic_seasons: Optional[Dict[int, Dict[str, Any]]] = None
         self._circle_battle_v2: Optional[Dict[str, Any]] = None
         self._simulation_towers: Optional[Dict[str, Any]] = None
 
@@ -837,37 +838,91 @@ class DataLoader:
         return stages.get(str(stage_seq))
 
     def load_composite_tactic_enemies(self) -> Dict[str, Any]:
-        """加载复合战术演习敌方数据"""
-        if self._composite_tactic_enemies is not None:
-            return self._composite_tactic_enemies
-        self._composite_tactic_enemies = {}
+        """加载复合战术演习敌方数据（多赛季结构；兼容旧版单赛季文件）。
+
+        新版文件结构：
+            {"seasons": [{"season": 1, "label": "第1赛季", "name": "...", "endless": {...}}, ...]}
+        旧版（顶层直接是 {"endless": {...}}）会在内存中视为第 1 赛季，不要求磁盘格式。
+        """
+        if self._composite_tactic_seasons is not None:
+            return self._composite_tactic_seasons
+        self._composite_tactic_seasons = {}
+        self._composite_tactic_enemies = None
         data_path = self._data_dir / "composite_tactic_enemies.json"
         if not data_path.exists():
-            return self._composite_tactic_enemies
+            return self._composite_tactic_seasons
         with open(data_path, "r", encoding="utf-8") as f:
             raw = json.load(f)
-        self._composite_tactic_enemies = raw
-        endless = raw.get("endless", {})
-        enemy_count = len(endless.get("enemies", []))
-        print(f"[OK] 已加载复合战术演习数据 ({enemy_count} 个敌人)")
-        return self._composite_tactic_enemies
+        if isinstance(raw, dict) and isinstance(raw.get("seasons"), list):
+            for entry in raw["seasons"]:
+                if not isinstance(entry, dict):
+                    continue
+                try:
+                    season = int(entry.get("season"))
+                except (TypeError, ValueError):
+                    continue
+                endless = entry.get("endless") if isinstance(entry.get("endless"), dict) else {}
+                self._composite_tactic_seasons[season] = {
+                    "season": season,
+                    "label": entry.get("label") or f"第{season}赛季",
+                    "name": entry.get("name") or "",
+                    "endless": endless,
+                }
+        elif isinstance(raw, dict) and isinstance(raw.get("endless"), dict):
+            # 旧版单赛季文件兼容：视为第 1 赛季
+            self._composite_tactic_seasons[1] = {
+                "season": 1,
+                "label": "第1赛季",
+                "name": "第1回複合戦術演習",
+                "endless": raw["endless"],
+            }
+        self._composite_tactic_enemies = self._composite_tactic_seasons
+        season_desc = ", ".join(
+            f"第{s}赛季({len(e.get('endless', {}).get('enemies', []))}敌)"
+            for s, e in sorted(self._composite_tactic_seasons.items())
+        )
+        print(f"[OK] 已加载复合战术演习数据 ({len(self._composite_tactic_seasons)} 个赛季: {season_desc})")
+        return self._composite_tactic_seasons
 
-    def get_composite_tactic_enemies(self) -> Dict[str, Any]:
-        if self._composite_tactic_enemies is None:
+    def get_composite_tactic_seasons(self) -> List[Dict[str, Any]]:
+        """按赛季编号升序返回全部赛季数据条目。"""
+        if self._composite_tactic_seasons is None:
             self.load_composite_tactic_enemies()
-        return self._composite_tactic_enemies
+        return [self._composite_tactic_seasons[s]
+                for s in sorted(self._composite_tactic_seasons or {})]
 
-    def get_composite_tactic_endless(self) -> Dict[str, Any]:
-        """获取ENDLESS模式数据"""
-        data = self.get_composite_tactic_enemies()
-        return data.get("endless", {})
+    def get_composite_tactic_default_season(self) -> int:
+        """默认赛季 = 已导入的最大赛季编号（当前为 2）。"""
+        if self._composite_tactic_seasons is None:
+            self.load_composite_tactic_enemies()
+        seasons = sorted((self._composite_tactic_seasons or {}).keys())
+        return seasons[-1] if seasons else 0
 
-    def get_composite_tactic_boss(self) -> Optional[Dict]:
-        """获取BOSS(Enemy1)数据"""
-        endless = self.get_composite_tactic_endless()
+    def get_composite_tactic_enemies(self, season: Optional[int] = None) -> Dict[str, Any]:
+        """获取指定赛季（None=最新赛季）的复合战术演习数据条目。"""
+        if self._composite_tactic_seasons is None:
+            self.load_composite_tactic_enemies()
+        seasons = self._composite_tactic_seasons or {}
+        if season is None:
+            season = max(seasons) if seasons else None
+        if season is None:
+            return {}
+        return seasons.get(int(season), {})
+
+    def get_composite_tactic_endless(self, season: Optional[int] = None) -> Dict[str, Any]:
+        """获取指定赛季的 ENDLESS 模式数据。"""
+        data = self.get_composite_tactic_enemies(season)
+        return data.get("endless", {}) if isinstance(data, dict) else {}
+
+    def get_composite_tactic_boss(self, season: Optional[int] = None) -> Optional[Dict]:
+        """获取指定赛季 ENDLESS 的 BOSS 数据（优先 is_boss，其次 boss_index）。"""
+        endless = self.get_composite_tactic_endless(season)
         enemies = endless.get("enemies", [])
+        for enemy in enemies:
+            if enemy.get("is_boss"):
+                return enemy
         boss_index = endless.get("boss_index", 0)
-        if enemies and boss_index < len(enemies):
+        if enemies and isinstance(boss_index, int) and 0 <= boss_index < len(enemies):
             return enemies[boss_index]
         return None
 

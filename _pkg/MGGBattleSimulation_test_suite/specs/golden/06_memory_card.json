@@ -1,0 +1,778 @@
+{
+ "case_id": "06_memory_card",
+ "title": "带回忆卡的战斗",
+ "note": "战斗开始施加回忆卡效果，验证 battle_start 触发与 buff 生效。",
+ "allies": [
+  {
+   "unit_id": "a0",
+   "character_id": 100201,
+   "position": "ally_left_front",
+   "level": 10,
+   "hp": 50000,
+   "atk": 10000,
+   "def": 5000,
+   "spd": 500,
+   "element": 1,
+   "character_type": 2,
+   "skills": [
+    120007,
+    130006,
+    130016
+   ],
+   "skill_levels": {
+    "120007": 10,
+    "130006": 10,
+    "130016": 10
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "unit_id": "e0",
+   "position": "enemy_left_front",
+   "level": 10,
+   "hp": 40000,
+   "atk": 8000,
+   "def": 4000,
+   "spd": 450,
+   "element": 1,
+   "character_type": 1,
+   "skills": []
+  }
+ ],
+ "memory_cards": [
+  10001
+ ],
+ "config": {
+  "max_turns": 4
+ },
+ "expected": {
+  "result": "FINISHED",
+  "winner": "FRIEND",
+  "total_turns": 3,
+  "trace": [
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 130006,
+    "ok": true,
+    "dmg": 0
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 5616
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 1,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 2,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 34384,
+      "mhp": 40000,
+      "ap": 3,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 2,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 2,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 34384,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 3744
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 3,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 30640,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 4,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 30640,
+      "mhp": 40000,
+      "ap": 1,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 130006,
+    "ok": true,
+    "dmg": 0
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 5616
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 5,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 1,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 25024,
+      "mhp": 40000,
+      "ap": 1,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 6,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 1,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 25024,
+      "mhp": 40000,
+      "ap": 0,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 3744
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 7,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 21280,
+      "mhp": 40000,
+      "ap": 3,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 8,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 21280,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 130006,
+    "ok": true,
+    "dmg": 0
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 5616
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 9,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 15664,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 10,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 15664,
+      "mhp": 40000,
+      "ap": 1,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 3744
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 11,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 11920,
+      "mhp": 40000,
+      "ap": 1,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 12,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 11920,
+      "mhp": 40000,
+      "ap": 0,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 130006,
+    "ok": true,
+    "dmg": 0
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 5616
+   },
+   {
+    "k": "act",
+    "turn": 3,
+    "round": 13,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 2,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 6304,
+      "mhp": 40000,
+      "ap": 3,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 3,
+    "round": 14,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 2,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 6304,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 3744
+   },
+   {
+    "k": "act",
+    "turn": 3,
+    "round": 15,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 2560,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 3,
+    "round": 16,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 2560,
+      "mhp": 40000,
+      "ap": 1,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 130006,
+    "ok": true,
+    "dmg": 0
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 5616
+   },
+   {
+    "k": "act",
+    "turn": 3,
+    "round": 17,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 1,
+      "ep": 0,
+      "alive": true,
+      "buffs": [
+       {
+        "type": "StatusMaxHp",
+        "name": "HP上昇【ALL】",
+        "value": 210.0,
+        "duration": -1,
+        "stacks": 1,
+        "debuff": false
+       }
+      ]
+     },
+     "e0": {
+      "hp": 0,
+      "mhp": 40000,
+      "ap": 1,
+      "pp": 3,
+      "ep": 0,
+      "alive": false,
+      "buffs": []
+     }
+    }
+   }
+  ],
+  "final_state": {
+   "a0": {
+    "hp": 50000,
+    "mhp": 50000,
+    "ap": 0,
+    "pp": 1,
+    "ep": 0,
+    "alive": true,
+    "buffs": [
+     {
+      "type": "StatusMaxHp",
+      "name": "HP上昇【ALL】",
+      "value": 210.0,
+      "duration": -1,
+      "stacks": 1,
+      "debuff": false
+     }
+    ]
+   },
+   "e0": {
+    "hp": 0,
+    "mhp": 40000,
+    "ap": 1,
+    "pp": 3,
+    "ep": 0,
+    "alive": false,
+    "buffs": []
+   }
+  }
+ }
+}

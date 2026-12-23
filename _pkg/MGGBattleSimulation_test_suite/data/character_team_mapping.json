@@ -1,0 +1,808 @@
+{
+  "teams": {
+    "101": "シリウスシュガー",
+    "102": "カラフルブーケ",
+    "201": "カオスメイデン",
+    "202": "インスカーレット",
+    "301": "ピクシス・マスール",
+    "401": "トレブルクインテット",
+    "402": "トリニティ・ジュエル",
+    "501": "プレ・クラス－Ａ",
+    "701": "風紀委員会",
+    "801": "STRANGERS Ⅰ",
+    "803": "The Manor's Favor",
+    "601": "クラスナ",
+    "802": "STRANGERS Ⅱ",
+    "1100": "双頭の斧",
+    "804": "New World, New Dawn",
+    "901": "ステラマリス"
+  },
+  "character_base": {
+    "100": {
+      "name": "桃園める",
+      "name_ruby": "ももぞのめる",
+      "team_id": 101,
+      "team_name": "シリウスシュガー"
+    },
+    "101": {
+      "name": "鳴滝七彩",
+      "name_ruby": "なるたきなないろ",
+      "team_id": 101,
+      "team_name": "シリウスシュガー"
+    },
+    "102": {
+      "name": "月ヶ瀬ちゆる",
+      "name_ruby": "つきがせちゆる",
+      "team_id": 101,
+      "team_name": "シリウスシュガー"
+    },
+    "103": {
+      "name": "朽葉ラミ",
+      "name_ruby": "くちばらみ",
+      "team_id": 101,
+      "team_name": "シリウスシュガー"
+    },
+    "104": {
+      "name": "一条白奈",
+      "name_ruby": "いちじょうしろな",
+      "team_id": 101,
+      "team_name": "シリウスシュガー"
+    },
+    "105": {
+      "name": "生駒葵",
+      "name_ruby": "いこまあおい",
+      "team_id": 102,
+      "team_name": "カラフルブーケ"
+    },
+    "106": {
+      "name": "波瀬うるう",
+      "name_ruby": "なみせうるう",
+      "team_id": 102,
+      "team_name": "カラフルブーケ"
+    },
+    "107": {
+      "name": "姫川泉花",
+      "name_ruby": "ひめかわせんか",
+      "team_id": 102,
+      "team_name": "カラフルブーケ"
+    },
+    "108": {
+      "name": "綺羅クララ",
+      "name_ruby": "きらくらら",
+      "team_id": 102,
+      "team_name": "カラフルブーケ"
+    },
+    "109": {
+      "name": "夕凪舞亜",
+      "name_ruby": "ゆうなぎまいあ",
+      "team_id": 102,
+      "team_name": "カラフルブーケ"
+    },
+    "110": {
+      "name": "ユリア・バーンズ",
+      "name_ruby": "ゆりあばーんず",
+      "team_id": 201,
+      "team_name": "カオスメイデン"
+    },
+    "111": {
+      "name": "劉翠蘭",
+      "name_ruby": "りゅうすいらん",
+      "team_id": 201,
+      "team_name": "カオスメイデン"
+    },
+    "112": {
+      "name": "紫雲沙耶",
+      "name_ruby": "しうんさや",
+      "team_id": 201,
+      "team_name": "カオスメイデン"
+    },
+    "113": {
+      "name": "フィー・ドレーゼ",
+      "name_ruby": "ふぃーどれーぜ",
+      "team_id": 201,
+      "team_name": "カオスメイデン"
+    },
+    "114": {
+      "name": "アニス・ベネット",
+      "name_ruby": "あにすべねっと",
+      "team_id": 201,
+      "team_name": "カオスメイデン"
+    },
+    "115": {
+      "name": "榊野ヒイロ",
+      "name_ruby": "さかきのひいろ",
+      "team_id": 202,
+      "team_name": "インスカーレット"
+    },
+    "116": {
+      "name": "フルート・メルヴィル",
+      "name_ruby": "ふるーとめるゔぃる",
+      "team_id": 401,
+      "team_name": "トレブルクインテット"
+    },
+    "117": {
+      "name": "エヴィ・レーナルト",
+      "name_ruby": "えゔぃれーなると",
+      "team_id": 401,
+      "team_name": "トレブルクインテット"
+    },
+    "118": {
+      "name": "シエナ・クラーク",
+      "name_ruby": "しえなくらーく",
+      "team_id": 401,
+      "team_name": "トレブルクインテット"
+    },
+    "119": {
+      "name": "レイラ・ジェンキンス",
+      "name_ruby": "れいらじぇんきんす",
+      "team_id": 401,
+      "team_name": "トレブルクインテット"
+    },
+    "120": {
+      "name": "ロージー・ヒューズ",
+      "name_ruby": "ろーじーひゅーず",
+      "team_id": 401,
+      "team_name": "トレブルクインテット"
+    },
+    "121": {
+      "name": "ドロテア・カークランド",
+      "name_ruby": "どろてあかーくらんど",
+      "team_id": 301,
+      "team_name": "ピクシス・マスール"
+    },
+    "122": {
+      "name": "ミリアム・ヘイワード",
+      "name_ruby": "みりあむへいわーど",
+      "team_id": 301,
+      "team_name": "ピクシス・マスール"
+    },
+    "123": {
+      "name": "ハリエット・ミルズ",
+      "name_ruby": "はりえっとみるず",
+      "team_id": 301,
+      "team_name": "ピクシス・マスール"
+    },
+    "124": {
+      "name": "ケイト・フルニエ",
+      "name_ruby": "けいとふるにえ",
+      "team_id": 301,
+      "team_name": "ピクシス・マスール"
+    },
+    "125": {
+      "name": "ジュリー・ステイシー",
+      "name_ruby": "じゅりーすていしー",
+      "team_id": 501,
+      "team_name": "プレ・クラス－Ａ"
+    },
+    "126": {
+      "name": "黒森ラウラ",
+      "name_ruby": "くろもりらうら",
+      "team_id": 501,
+      "team_name": "プレ・クラス－Ａ"
+    },
+    "127": {
+      "name": "樋向心香",
+      "name_ruby": "ひむかいしんか",
+      "team_id": 501,
+      "team_name": "プレ・クラス－Ａ"
+    },
+    "128": {
+      "name": "ノエル・アルエ",
+      "name_ruby": "のえるあるえ",
+      "team_id": 501,
+      "team_name": "プレ・クラス－Ａ"
+    },
+    "129": {
+      "name": "リュシー・ムーアクロフト",
+      "name_ruby": "りゅしーむーあくろふと",
+      "team_id": 301,
+      "team_name": "ピクシス・マスール"
+    },
+    "130": {
+      "name": "リリー・ラヴォア",
+      "name_ruby": "りりーらゔぉあ",
+      "team_id": 701,
+      "team_name": "風紀委員会"
+    },
+    "131": {
+      "name": "姜小花",
+      "name_ruby": "きょうしゃおふぁ",
+      "team_id": 701,
+      "team_name": "風紀委員会"
+    },
+    "132": {
+      "name": "鑑純夏",
+      "name_ruby": "かがみすみか",
+      "team_id": 801,
+      "team_name": "STRANGERS Ⅰ"
+    },
+    "133": {
+      "name": "御剣冥夜",
+      "name_ruby": "みつるぎめいや",
+      "team_id": 801,
+      "team_name": "STRANGERS Ⅰ"
+    },
+    "134": {
+      "name": "珠瀬壬姫",
+      "name_ruby": "たませみき",
+      "team_id": 801,
+      "team_name": "STRANGERS Ⅰ"
+    },
+    "138": {
+      "name": "レイヴェル・ブライトリーフ",
+      "name_ruby": "れいゔぇるぶらいとりーふ",
+      "team_id": 402,
+      "team_name": "トリニティ・ジュエル"
+    },
+    "139": {
+      "name": "ルナ・メロウ",
+      "name_ruby": "るなめろう",
+      "team_id": 402,
+      "team_name": "トリニティ・ジュエル"
+    },
+    "150": {
+      "name": "ステラ・ブレーメル",
+      "name_ruby": "すてらぶれーめる",
+      "team_id": 803,
+      "team_name": "The Manor's Favor"
+    },
+    "143": {
+      "name": "オルガ・ヴォルコワ",
+      "name_ruby": "おるがゔぉるこわ",
+      "team_id": 601,
+      "team_name": "クラスナ"
+    },
+    "148": {
+      "name": "篁唯依",
+      "name_ruby": "たかむらゆい",
+      "team_id": 803,
+      "team_name": "The Manor's Favor"
+    },
+    "149": {
+      "name": "タリサ・マナンダル",
+      "name_ruby": "たりさまなんだる",
+      "team_id": 803,
+      "team_name": "The Manor's Favor"
+    },
+    "146": {
+      "name": "タチアナ・ドロズドヴァ",
+      "name_ruby": "たちあなどろずどゔぁ",
+      "team_id": 601,
+      "team_name": "クラスナ"
+    },
+    "145": {
+      "name": "エレーナ・パステルコワ",
+      "name_ruby": "えれーなぱすてるこわ",
+      "team_id": 601,
+      "team_name": "クラスナ"
+    },
+    "142": {
+      "name": "大賀真桜",
+      "name_ruby": "たいがまお",
+      "team_id": 701,
+      "team_name": "風紀委員会"
+    },
+    "140": {
+      "name": "リディア・エルドリッジ",
+      "name_ruby": "りでぃあえるどりっじ",
+      "team_id": 402,
+      "team_name": "トリニティ・ジュエル"
+    },
+    "500": {
+      "name": "オルガ＆ナージャ",
+      "name_ruby": "おるが&なーじゃ",
+      "team_id": 601,
+      "team_name": "クラスナ"
+    },
+    "147": {
+      "name": "ニーナ／ジーナ・ミーシナ",
+      "name_ruby": "にーな／じーなみーしな",
+      "team_id": 601,
+      "team_name": "クラスナ"
+    },
+    "135": {
+      "name": "榊千鶴",
+      "name_ruby": "さかきちづる",
+      "team_id": 802,
+      "team_name": "STRANGERS Ⅱ"
+    },
+    "136": {
+      "name": "鎧衣美琴",
+      "name_ruby": "よろいみこと",
+      "team_id": 802,
+      "team_name": "STRANGERS Ⅱ"
+    },
+    "137": {
+      "name": "彩峰慧",
+      "name_ruby": "あやみねけい",
+      "team_id": 802,
+      "team_name": "STRANGERS Ⅱ"
+    },
+    "141": {
+      "name": "カリナ・ジェンティーレ",
+      "name_ruby": "かりなじぇんてぃーれ",
+      "team_id": 701,
+      "team_name": "風紀委員会"
+    },
+    "144": {
+      "name": "ナージャ・ヴォルコワ",
+      "name_ruby": "なーじゃゔぉるこわ",
+      "team_id": 601,
+      "team_name": "クラスナ"
+    },
+    "154": {
+      "name": "コトハ",
+      "name_ruby": "ことは",
+      "team_id": 1100,
+      "team_name": "双頭の斧"
+    },
+    "155": {
+      "name": "ニーナ／ジーナ・ミーシナ",
+      "name_ruby": "にーな／じーなみーしな",
+      "team_id": 601,
+      "team_name": "クラスナ"
+    },
+    "501": {
+      "name": "イーニァ＆クリスカ",
+      "name_ruby": "いーにぁ&くりすか",
+      "team_id": 804,
+      "team_name": "New World, New Dawn"
+    },
+    "153": {
+      "name": "フィカーツィア・ラトロワ",
+      "name_ruby": "ふぃかーつぃあらとろわ",
+      "team_id": 804,
+      "team_name": "New World, New Dawn"
+    },
+    "152": {
+      "name": "崔亦菲",
+      "name_ruby": "ついいーふぇい",
+      "team_id": 804,
+      "team_name": "New World, New Dawn"
+    },
+    "162": {
+      "name": "リーリヤ・オリエンス",
+      "name_ruby": "りーりやおりえんす",
+      "team_id": 901,
+      "team_name": "ステラマリス"
+    },
+    "163": {
+      "name": "アヤ・モノヴェ",
+      "name_ruby": "あやものゔぇ",
+      "team_id": 901,
+      "team_name": "ステラマリス"
+    }
+  },
+  "character_variants": {
+    "100": [
+      {
+        "character_id": 100201,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 100301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 100303,
+        "rarity": "N/A"
+      }
+    ],
+    "101": [
+      {
+        "character_id": 101201,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 101301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 101302,
+        "rarity": "N/A"
+      }
+    ],
+    "102": [
+      {
+        "character_id": 102201,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 102301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 102303,
+        "rarity": "N/A"
+      }
+    ],
+    "103": [
+      {
+        "character_id": 103201,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 103301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 103303,
+        "rarity": "N/A"
+      }
+    ],
+    "104": [
+      {
+        "character_id": 104201,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 104301,
+        "rarity": "N/A"
+      }
+    ],
+    "105": [
+      {
+        "character_id": 105301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 105302,
+        "rarity": "N/A"
+      }
+    ],
+    "106": [
+      {
+        "character_id": 106301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 106302,
+        "rarity": "N/A"
+      }
+    ],
+    "107": [
+      {
+        "character_id": 107301,
+        "rarity": "N/A"
+      }
+    ],
+    "108": [
+      {
+        "character_id": 108301,
+        "rarity": "N/A"
+      }
+    ],
+    "109": [
+      {
+        "character_id": 109301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 109302,
+        "rarity": "N/A"
+      }
+    ],
+    "110": [
+      {
+        "character_id": 110301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 110302,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 110303,
+        "rarity": "N/A"
+      }
+    ],
+    "111": [
+      {
+        "character_id": 111301,
+        "rarity": "N/A"
+      }
+    ],
+    "112": [
+      {
+        "character_id": 112301,
+        "rarity": "N/A"
+      }
+    ],
+    "113": [
+      {
+        "character_id": 113301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 113302,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 113303,
+        "rarity": "N/A"
+      }
+    ],
+    "114": [
+      {
+        "character_id": 114301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 114302,
+        "rarity": "N/A"
+      }
+    ],
+    "115": [
+      {
+        "character_id": 115301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 115302,
+        "rarity": "N/A"
+      }
+    ],
+    "116": [
+      {
+        "character_id": 116301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 116302,
+        "rarity": "N/A"
+      }
+    ],
+    "117": [
+      {
+        "character_id": 117301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 117302,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 117303,
+        "rarity": "N/A"
+      }
+    ],
+    "118": [
+      {
+        "character_id": 118301,
+        "rarity": "N/A"
+      }
+    ],
+    "119": [
+      {
+        "character_id": 119301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 119302,
+        "rarity": "N/A"
+      }
+    ],
+    "120": [
+      {
+        "character_id": 120301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 120302,
+        "rarity": "N/A"
+      }
+    ],
+    "121": [
+      {
+        "character_id": 121301,
+        "rarity": "N/A"
+      }
+    ],
+    "122": [
+      {
+        "character_id": 122201,
+        "rarity": "N/A"
+      }
+    ],
+    "123": [
+      {
+        "character_id": 123201,
+        "rarity": "N/A"
+      }
+    ],
+    "124": [
+      {
+        "character_id": 124201,
+        "rarity": "N/A"
+      }
+    ],
+    "125": [
+      {
+        "character_id": 125101,
+        "rarity": "N/A"
+      }
+    ],
+    "126": [
+      {
+        "character_id": 126101,
+        "rarity": "N/A"
+      }
+    ],
+    "127": [
+      {
+        "character_id": 127101,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 127301,
+        "rarity": "N/A"
+      }
+    ],
+    "128": [
+      {
+        "character_id": 128101,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 128301,
+        "rarity": "N/A"
+      }
+    ],
+    "129": [
+      {
+        "character_id": 129301,
+        "rarity": "N/A"
+      }
+    ],
+    "130": [
+      {
+        "character_id": 130301,
+        "rarity": "N/A"
+      }
+    ],
+    "131": [
+      {
+        "character_id": 131301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 131302,
+        "rarity": "N/A"
+      }
+    ],
+    "132": [
+      {
+        "character_id": 132301,
+        "rarity": "N/A"
+      }
+    ],
+    "133": [
+      {
+        "character_id": 133301,
+        "rarity": "N/A"
+      }
+    ],
+    "134": [
+      {
+        "character_id": 134301,
+        "rarity": "N/A"
+      }
+    ],
+    "138": [
+      {
+        "character_id": 138301,
+        "rarity": "N/A"
+      }
+    ],
+    "139": [
+      {
+        "character_id": 139301,
+        "rarity": "N/A"
+      }
+    ],
+    "150": [
+      {
+        "character_id": 150301,
+        "rarity": "N/A"
+      }
+    ],
+    "143": [
+      {
+        "character_id": 143301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 143302,
+        "rarity": "N/A"
+      }
+    ],
+    "148": [
+      {
+        "character_id": 148301,
+        "rarity": "N/A"
+      }
+    ],
+    "149": [
+      {
+        "character_id": 149301,
+        "rarity": "N/A"
+      }
+    ],
+    "146": [
+      {
+        "character_id": 146301,
+        "rarity": "N/A"
+      }
+    ],
+    "145": [
+      {
+        "character_id": 145301,
+        "rarity": "N/A"
+      },
+      {
+        "character_id": 145302,
+        "rarity": "N/A"
+      }
+    ],
+    "142": [
+      {
+        "character_id": 142302,
+        "rarity": "N/A"
+      }
+    ],
+    "140": [
+      {
+        "character_id": 140302,
+        "rarity": "N/A"
+      }
+    ],
+    "500": [
+      {
+        "character_id": 500301,
+        "rarity": "N/A"
+      }
+    ],
+    "147": [
+      {
+        "character_id": 147301,
+        "rarity": "N/A"
+      }
+    ],
+    "501": [
+      {
+        "character_id": 501301,
+        "rarity": "N/A"
+      }
+    ],
+    "154": [
+      {
+        "character_id": 154302,
+        "rarity": "N/A"
+      }
+    ],
+    "153": [
+      {
+        "character_id": 153301,
+        "rarity": "N/A"
+      }
+    ],
+    "152": [
+      {
+        "character_id": 152301,
+        "rarity": "N/A"
+      }
+    ],
+    "162": [
+      {
+        "character_id": 162301,
+        "rarity": "N/A"
+      }
+    ],
+    "163": [
+      {
+        "character_id": 163301,
+        "rarity": "N/A"
+      }
+    ]
+  }
+}

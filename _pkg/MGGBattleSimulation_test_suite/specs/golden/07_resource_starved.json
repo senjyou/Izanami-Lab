@@ -1,0 +1,679 @@
+{
+ "case_id": "07_resource_starved",
+ "title": "资源受限（PP 而非 AP 驱动）",
+ "note": "AP=2 只能放低消耗技能，验证资源扣除与技能可用性判断。注意：本仓库的行动轴在 AP=0 时仍会反复生成 standby 轮次，因此这里不给 AP=0（会不终止）。",
+ "allies": [
+  {
+   "unit_id": "a0",
+   "character_id": 100201,
+   "position": "ally_left_front",
+   "level": 10,
+   "hp": 50000,
+   "atk": 10000,
+   "def": 5000,
+   "spd": 500,
+   "element": 1,
+   "character_type": 2,
+   "skills": [
+    120007,
+    130006,
+    130016
+   ],
+   "skill_levels": {
+    "120007": 10,
+    "130006": 10,
+    "130016": 10
+   },
+   "ap": 2,
+   "initial_ap": 2
+  }
+ ],
+ "enemies": [
+  {
+   "unit_id": "e0",
+   "position": "enemy_left_front",
+   "level": 10,
+   "hp": 40000,
+   "atk": 8000,
+   "def": 4000,
+   "spd": 450,
+   "element": 1,
+   "character_type": 1,
+   "skills": []
+  }
+ ],
+ "config": {
+  "max_turns": 4
+ },
+ "expected": {
+  "result": "TIMEOUT",
+  "winner": null,
+  "total_turns": 4,
+  "trace": [
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 130006,
+    "ok": true,
+    "dmg": 0
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 5616
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 1,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 34384,
+      "mhp": 40000,
+      "ap": 3,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 2,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 34384,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 3744
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 3,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 30640,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 4,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 30640,
+      "mhp": 40000,
+      "ap": 1,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 5,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 30640,
+      "mhp": 40000,
+      "ap": 0,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 130006,
+    "ok": true,
+    "dmg": 0
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 5616
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 6,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 25024,
+      "mhp": 40000,
+      "ap": 3,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 7,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 25024,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 3744
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 8,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 21280,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 9,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 21280,
+      "mhp": 40000,
+      "ap": 1,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 2,
+    "round": 10,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 21280,
+      "mhp": 40000,
+      "ap": 0,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 130006,
+    "ok": true,
+    "dmg": 0
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 5616
+   },
+   {
+    "k": "act",
+    "turn": 3,
+    "round": 11,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 15664,
+      "mhp": 40000,
+      "ap": 3,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 3,
+    "round": 12,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 15664,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 3744
+   },
+   {
+    "k": "act",
+    "turn": 3,
+    "round": 13,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 11920,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 3,
+    "round": 14,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 11920,
+      "mhp": 40000,
+      "ap": 1,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 3,
+    "round": 15,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 11920,
+      "mhp": 40000,
+      "ap": 0,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 130006,
+    "ok": true,
+    "dmg": 0
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 5616
+   },
+   {
+    "k": "act",
+    "turn": 4,
+    "round": 16,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 6304,
+      "mhp": 40000,
+      "ap": 3,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 4,
+    "round": 17,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 6304,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 3744
+   },
+   {
+    "k": "act",
+    "turn": 4,
+    "round": 18,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 2560,
+      "mhp": 40000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 4,
+    "round": 19,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 2560,
+      "mhp": 40000,
+      "ap": 1,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 4,
+    "round": 20,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 0,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 2560,
+      "mhp": 40000,
+      "ap": 0,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   }
+  ],
+  "final_state": {
+   "a0": {
+    "hp": 50000,
+    "mhp": 50000,
+    "ap": 0,
+    "pp": 2,
+    "ep": 0,
+    "alive": true,
+    "buffs": []
+   },
+   "e0": {
+    "hp": 2560,
+    "mhp": 40000,
+    "ap": 0,
+    "pp": 3,
+    "ep": 0,
+    "alive": true,
+    "buffs": []
+   }
+  }
+ }
+}

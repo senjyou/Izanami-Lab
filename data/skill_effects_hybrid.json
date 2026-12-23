@@ -2288,53 +2288,68 @@
           },
           {
             "effect_type": "heal",
-            "target_type": "enemy_single",
-            "target_identifier": null,
-            "value": null,
-            "value_tag": null,
-            "value_source": "max_hp",
-            "duration": null,
-            "duration_type": null,
-            "duration_tag": null,
-            "hit_count": null,
-            "hit_count_tag": null,
-            "condition": null,
-            "flags": {},
-            "ignore_defense": 0,
-            "ignore_shield": 0
-          },
-          {
-            "effect_type": "heal",
             "target_type": "self",
             "target_identifier": null,
-            "value": null,
-            "value_tag": "威力",
-            "value_source": null,
-            "duration": null,
-            "duration_type": null,
-            "duration_tag": null,
-            "hit_count": null,
-            "hit_count_tag": null,
-            "condition": null,
-            "flags": {},
-            "ignore_defense": 0,
-            "ignore_shield": 0
-          },
-          {
-            "effect_type": "spd_up",
-            "target_type": "enemy_single",
-            "target_identifier": null,
-            "value": 150.0,
+            "value": 30.0,
             "value_tag": null,
             "value_source": null,
-            "duration": 1,
+            "duration": null,
             "duration_type": null,
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
             "flags": {
-              "value_type": "fixed_or_percent"
+              "heal_base": "lost_hp"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "spd_up",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 150.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "fixed_or_percent",
+              "stackable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "active_level_min",
+          "value": 11
+        },
+        "effects": [
+          {
+            "effect_type": "dmg_dealt_up",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true
             },
             "ignore_defense": 0,
             "ignore_shield": 0
@@ -2345,8 +2360,10 @@
     "display_target_priority": null,
     "display_target_range": 1,
     "display_target_type": 3,
-    "parse_status": "success",
-    "parse_notes": []
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文：敵単体威力{威力}+自身の失ったHP30%回復+自身1行動速度150上昇、Lv11+自身与ダメージ{dmg}%上昇(重複可)。修复：heal(self, value=30, heal_base=lost_hp) 取消耗威力的 max_hp 治疗、spd_up(self,150,1action)、B2(active_level_min=11) dmg_dealt_up(self,dmg%,stackable)。与已修同文 210027 同构。"
+    ]
   },
   "110025": {
     "skill_id": 110025,
@@ -21249,53 +21266,68 @@
           },
           {
             "effect_type": "heal",
-            "target_type": "enemy_single",
-            "target_identifier": null,
-            "value": null,
-            "value_tag": null,
-            "value_source": "max_hp",
-            "duration": null,
-            "duration_type": null,
-            "duration_tag": null,
-            "hit_count": null,
-            "hit_count_tag": null,
-            "condition": null,
-            "flags": {},
-            "ignore_defense": 0,
-            "ignore_shield": 0
-          },
-          {
-            "effect_type": "heal",
             "target_type": "self",
             "target_identifier": null,
-            "value": null,
-            "value_tag": "威力",
-            "value_source": null,
-            "duration": null,
-            "duration_type": null,
-            "duration_tag": null,
-            "hit_count": null,
-            "hit_count_tag": null,
-            "condition": null,
-            "flags": {},
-            "ignore_defense": 0,
-            "ignore_shield": 0
-          },
-          {
-            "effect_type": "spd_up",
-            "target_type": "enemy_single",
-            "target_identifier": null,
-            "value": 150.0,
+            "value": 30.0,
             "value_tag": null,
             "value_source": null,
-            "duration": 1,
+            "duration": null,
             "duration_type": null,
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
             "flags": {
-              "value_type": "fixed_or_percent"
+              "heal_base": "lost_hp"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "spd_up",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": 150.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "fixed_or_percent",
+              "stackable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "active_level_min",
+          "value": 5
+        },
+        "effects": [
+          {
+            "effect_type": "dmg_dealt_up",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "dmg",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true
             },
             "ignore_defense": 0,
             "ignore_shield": 0
@@ -21306,8 +21338,10 @@
     "display_target_priority": null,
     "display_target_range": 1,
     "display_target_type": 3,
-    "parse_status": "success",
-    "parse_notes": []
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文：敵単体威力{威力}+自身の失ったHP30%回復+自身1行動速度150上昇、Lv5+自身与ダメージ{dmg}%上昇(重複可)。修复：heal(self, value=30, heal_base=lost_hp)、spd_up(self,150,1action)、B2(active_level_min=5) dmg_dealt_up(self,dmg%,stackable)。等级门槛按本技能 TemplateTags(Lv5=25) 取 Lv5。"
+    ]
   },
   "210020": {
     "skill_id": 210020,
@@ -33734,7 +33768,8 @@
     "trigger_type": "on_hp_below",
     "global_condition": {
       "type": "ally_hp_below_exists",
-      "pct": 50
+      "pct": 50,
+      "inclusive": true
     },
     "effect_blocks": [
       {
@@ -33745,8 +33780,8 @@
             "effect_type": "shield",
             "target_type": "ally_single",
             "target_identifier": null,
-            "value": 50.0,
-            "value_tag": null,
+            "value": null,
+            "value_tag": "shield",
             "value_source": null,
             "duration": 1,
             "duration_type": "hit",
@@ -33756,7 +33791,8 @@
             "condition": null,
             "flags": {
               "shield_base": "atk",
-              "damage_element": "en"
+              "damage_element": "en",
+              "one_hit_en_pool": true
             },
             "ignore_defense": 0,
             "ignore_shield": 0
@@ -40272,7 +40308,10 @@
     "ignore_defense": 0,
     "ignore_shield": 0,
     "trigger_type": "after_as_attacked",
-    "global_condition": null,
+    "global_condition": {
+      "type": "self_has_mark",
+      "mark_name": "ストイック"
+    },
     "effect_blocks": [
       {
         "block_id": 1,
@@ -40305,8 +40344,10 @@
     "display_target_priority": null,
     "display_target_range": 2,
     "display_target_type": 3,
-    "parse_status": "success",
-    "parse_notes": []
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文：自身がアクティブスキルで攻撃された後に発動。敵2体に受けたダメージの{dmg}%のダメージを与えるEN攻撃。自身が「ストイック」状態にない場合は発動しない。修复：global_condition={type:self_has_mark, mark_name:ストイック}（投与源 110027 mark is_buff_mark=true；同文 130072/220187 同写法）。target_identifier=trigger_attacker + flags.target_count=2 保留；引擎缓存只填 attacker 的缺陷由 service handoff 处理。"
+    ]
   },
   "230121": {
     "skill_id": 230121,
@@ -47611,7 +47652,47 @@
             "target_type": "enemy_single",
             "target_identifier": null,
             "value": null,
+            "value_tag": "威力2",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 3,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "is_en_attack": true,
+              "target_count": 3
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
             "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "is_en_attack": true,
+              "target_count": 3
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "remove_ep",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": 3,
+            "value_tag": null,
             "value_source": null,
             "duration": null,
             "duration_type": null,
@@ -47620,7 +47701,7 @@
             "hit_count_tag": null,
             "condition": null,
             "flags": {
-              "is_en_attack": true
+              "target_count": 3
             },
             "ignore_defense": 0,
             "ignore_shield": 0
@@ -47631,8 +47712,10 @@
     "display_target_priority": null,
     "display_target_range": 3,
     "display_target_type": 3,
-    "parse_status": "success",
-    "parse_notes": []
+    "parse_status": "manual",
+    "parse_notes": [
+      "第二期複合戦術演習 512431 用: 原文は 110044/210067 と同一。検証済み 210067 の実装（威力2×3hit + 威力×1hit + remove_ep 3、EN攻撃、敵3体）を写経。旧自動解析は単発威力のみで欠落。"
+    ]
   },
   "210054": {
     "skill_id": 210054,
@@ -52978,19 +53061,22 @@
         "condition": null,
         "effects": [
           {
-            "effect_type": "heal",
+            "effect_type": "add_status",
             "target_type": "enemy_single",
             "target_identifier": null,
             "value": null,
             "value_tag": null,
-            "value_source": "attack",
-            "duration": null,
-            "duration_type": null,
+            "value_source": null,
+            "duration": 5,
+            "duration_type": "action",
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
-            "flags": {},
+            "flags": {
+              "status_type": "burn",
+              "burn_damage_pct": 30
+            },
             "ignore_defense": 0,
             "ignore_shield": 0
           },
@@ -53017,8 +53103,10 @@
     "display_target_priority": null,
     "display_target_range": 1,
     "display_target_type": 3,
-    "parse_status": "success",
-    "parse_notes": []
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文：自身に最も近い敵単体に5行動炎上(攻撃力×30%)+自身HPを威力{威力}で回復。修复：add_status(enemy_single, burn, 5action, burn_damage_pct=30) + heal(self, value_tag=威力)；删除对敌零值 heal。与已修 220156 同构。"
+    ]
   },
   "220211": {
     "skill_id": 220211,
@@ -54025,6 +54113,7 @@
             "hit_count_tag": null,
             "condition": null,
             "flags": {
+              "fewest_mark_priority": "気品",
               "is_en_attack": true
             },
             "ignore_defense": 0,
@@ -54034,17 +54123,39 @@
             "effect_type": "dmg_taken_up",
             "target_type": "enemy_single",
             "target_identifier": null,
-            "value": 0.0,
+            "value": null,
             "value_tag": "dmg",
             "value_source": null,
-            "duration": null,
-            "duration_type": null,
+            "duration": 1,
+            "duration_type": "hit",
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
             "flags": {
               "value_type": "percent",
+              "stackable": true,
+              "attack_limited": 1
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "mark",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": 1,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "気品",
+              "is_buff_mark": false,
               "stackable": true
             },
             "ignore_defense": 0,
@@ -54056,8 +54167,10 @@
     "display_target_priority": null,
     "display_target_range": 1,
     "display_target_type": 3,
-    "parse_status": "success",
-    "parse_notes": []
+    "parse_status": "manual",
+    "parse_notes": [
+      "第二期複合戦術演習 512431 用: 220260 と同一原文の敵版。EN攻撃 + dmg_taken_up(1ヒット限定・重複可) + 気品mark(永続・重複可)、気品が最も少ない敵を優先(fewest_mark_priority)。"
+    ]
   },
   "220229": {
     "skill_id": 220229,
@@ -54102,7 +54215,7 @@
             "value_tag": null,
             "value_source": null,
             "duration": 2,
-            "duration_type": null,
+            "duration_type": "action",
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
@@ -54120,8 +54233,10 @@
     "display_target_priority": null,
     "display_target_range": 1,
     "display_target_type": 3,
-    "parse_status": "success",
-    "parse_notes": []
+    "parse_status": "manual",
+    "parse_notes": [
+      "第二期複合戦術演習 512431 用: 220261 と同一原文の敵版。EN攻撃 + def_down 5%（2行動、重複可）。旧自動解析は duration_type 欠落。"
+    ]
   },
   "220230": {
     "skill_id": 220230,
@@ -54782,7 +54897,9 @@
             "hit_count": 2,
             "hit_count_tag": null,
             "condition": null,
-            "flags": {},
+            "flags": {
+              "furthest_seat_priority": true
+            },
             "ignore_defense": 0,
             "ignore_shield": 0
           }
@@ -61010,7 +61127,7 @@
             "duration": null,
             "duration_type": null,
             "duration_tag": null,
-            "hit_count": null,
+            "hit_count": 3,
             "hit_count_tag": null,
             "condition": null,
             "flags": {},
@@ -61018,28 +61135,36 @@
             "ignore_shield": 0
           },
           {
-            "effect_type": "heal",
-            "target_type": "enemy_single",
+            "effect_type": "card_buff",
+            "target_type": "self",
             "target_identifier": null,
-            "value": null,
-            "value_tag": "cure",
-            "value_source": "max_hp",
-            "duration": null,
-            "duration_type": null,
+            "value": 2,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
-            "condition": null,
+            "condition": {
+              "type": "target_killed"
+            },
             "flags": {},
             "ignore_defense": 0,
             "ignore_shield": 0
-          },
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": null,
+        "effects": [
           {
-            "effect_type": "heal",
+            "effect_type": "lifesteal",
             "target_type": "self",
             "target_identifier": null,
             "value": null,
-            "value_tag": "威力",
+            "value_tag": "cure",
             "value_source": null,
             "duration": null,
             "duration_type": null,
@@ -61057,8 +61182,10 @@
     "display_target_priority": null,
     "display_target_range": 1,
     "display_target_type": 3,
-    "parse_status": "success",
-    "parse_notes": []
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文：敵単体に威力{威力}で3ヒット攻撃し、与えたダメージの{cure}%分自身のHPを回復。この攻撃で敵を倒した場合、1行動の間「スリーカード」を自身に付与。修复：damage(enemy_single, 威力, hit_count=3) + card_buff(self, value=2, 1action, condition target_killed) + B2 lifesteal(self, value_tag=cure)。与已修同文 120125/220389 同构（スリーカード由 card_buff 表示）。"
+    ]
   },
   "220326": {
     "skill_id": 220326,
@@ -65938,12 +66065,14 @@
     "name": "新時代の先駆け",
     "skill_type": 2,
     "resource_cost": 1,
-    "cooldown": null,
-    "cooldown_update_timing": null,
+    "cooldown": 99,
+    "cooldown_update_timing": 1,
     "ignore_defense": 0,
     "ignore_shield": 0,
-    "trigger_type": "on_battle_start",
-    "global_condition": null,
+    "trigger_type": "on_linked_enemy_killed",
+    "global_condition": {
+      "type": "self_damage_link_active"
+    },
     "effect_blocks": [
       {
         "block_id": 1,
@@ -65953,30 +66082,63 @@
             "effect_type": "spd_up",
             "target_type": "self",
             "target_identifier": null,
-            "value": 0.0,
+            "value": null,
             "value_tag": "spd",
             "value_source": null,
-            "duration": null,
+            "duration": -1,
             "duration_type": null,
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
             "flags": {
-              "value_type": "fixed_or_percent",
+              "value_type": "fixed",
               "stackable": true
             },
             "ignore_defense": 0,
             "ignore_shield": 0
           }
         ]
+      },
+      {
+        "block_id": 2,
+        "level_min": 10,
+        "effects": [
+          {
+            "effect_type": "shield",
+            "target_type": "ally_all",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "shield",
+            "value_source": null,
+            "duration": 2,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "shield_base": "atk",
+              "target_count": 2,
+              "include_self": true,
+              "front_priority": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ],
+        "condition": null
       }
     ],
     "display_target_priority": null,
     "display_target_range": null,
     "display_target_type": 1,
-    "parse_status": "success",
-    "parse_notes": []
+    "parse_status": "manual",
+    "parse_notes": [
+      "第二期複合戦術演習 512431 用（敵版、MaxLv10）: on_linked_enemy_killed + self_damage_link_active、spd_up 永続・重複可。Lv10 から前列優先の味方2体に攻撃力×shield% シールド(2行動)を追加。旧自動解析は on_battle_start の spd_up のみで欠落。"
+    ],
+    "once_per_battle": true
   },
   "230234": {
     "skill_id": 230234,
@@ -82328,7 +82490,8 @@
             "hit_count_tag": null,
             "condition": null,
             "flags": {
-              "hit_limited": 2
+              "hit_limited": 2,
+              "consume_once_per_skill": true
             },
             "ignore_defense": 0,
             "ignore_shield": 0
@@ -104154,7 +104317,8 @@
             "hit_count_tag": null,
             "condition": null,
             "flags": {
-              "is_en_attack": true
+              "is_en_attack": true,
+              "en_priority": true
             },
             "ignore_defense": 0,
             "ignore_shield": 0
@@ -113585,7 +113749,7 @@
         "effects": [
           {
             "effect_type": "damage",
-            "target_type": "enemy_row",
+            "target_type": "enemy_row_highest_def",
             "target_identifier": null,
             "value": null,
             "value_tag": "威力",
@@ -113596,7 +113760,9 @@
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
-            "flags": {},
+            "flags": {
+              "anchor_stat": "highest_def"
+            },
             "ignore_defense": 50,
             "ignore_shield": 100
           }
@@ -113642,7 +113808,11 @@
             "condition": null,
             "flags": {
               "is_en_attack": true,
-              "target_count": 2
+              "target_count": 2,
+              "hp_scaling": {
+                "max_bonus_pct": 100,
+                "inverse": true
+              }
             },
             "ignore_defense": 0,
             "ignore_shield": 0
@@ -124984,16 +125154,29 @@
     "cooldown_update_timing": 2,
     "ignore_defense": 0,
     "ignore_shield": 0,
-    "trigger_type": "on_battle_start",
-    "global_condition": null,
+    "trigger_type": "on_debuff_applied",
+    "global_condition": {
+      "type": "condition_list",
+      "mode": "all",
+      "conditions": [
+        {
+          "type": "target_is_ally",
+          "value": 1,
+          "exclude_self": 1
+        },
+        {
+          "type": "actor_is_enemy"
+        }
+      ]
+    },
     "effect_blocks": [
       {
         "block_id": 1,
         "condition": null,
         "effects": [
           {
-            "effect_type": "remove_buff",
-            "target_type": "ally_all",
+            "effect_type": "remove_debuff",
+            "target_type": "debuff_applied_target",
             "target_identifier": null,
             "value": null,
             "value_tag": null,
@@ -125004,58 +125187,29 @@
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
-            "flags": {},
+            "flags": {
+              "count": 2
+            },
             "ignore_defense": 0,
             "ignore_shield": 0
           },
           {
             "effect_type": "shield",
-            "target_type": "ally_all",
-            "target_identifier": null,
-            "value": 0,
-            "value_tag": null,
-            "value_source": null,
-            "duration": null,
-            "duration_type": null,
-            "duration_tag": null,
-            "hit_count": null,
-            "hit_count_tag": null,
-            "condition": null,
-            "flags": {},
-            "ignore_defense": 0,
-            "ignore_shield": 0
-          },
-          {
-            "effect_type": "remove_debuff",
-            "target_type": "ally_all",
+            "target_type": "debuff_applied_target",
             "target_identifier": null,
             "value": null,
-            "value_tag": null,
+            "value_tag": "shield",
             "value_source": null,
-            "duration": null,
-            "duration_type": null,
+            "duration": -1,
+            "duration_type": "hit",
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
-            "flags": {},
-            "ignore_defense": 0,
-            "ignore_shield": 0
-          },
-          {
-            "effect_type": "remove_buff",
-            "target_type": "ally_all",
-            "target_identifier": null,
-            "value": null,
-            "value_tag": null,
-            "value_source": null,
-            "duration": null,
-            "duration_type": null,
-            "duration_tag": null,
-            "hit_count": null,
-            "hit_count_tag": null,
-            "condition": null,
-            "flags": {},
+            "flags": {
+              "shield_base": "atk",
+              "attack_limited": 2
+            },
             "ignore_defense": 0,
             "ignore_shield": 0
           }
@@ -125066,31 +125220,8 @@
         "condition": null,
         "effects": [
           {
-            "effect_type": "shield",
-            "target_type": "ally_all",
-            "target_identifier": null,
-            "value": 0,
-            "value_tag": null,
-            "value_source": null,
-            "duration": null,
-            "duration_type": null,
-            "duration_tag": null,
-            "hit_count": null,
-            "hit_count_tag": null,
-            "condition": null,
-            "flags": {},
-            "ignore_defense": 0,
-            "ignore_shield": 0
-          }
-        ]
-      },
-      {
-        "block_id": 3,
-        "condition": null,
-        "effects": [
-          {
-            "effect_type": "heal",
-            "target_type": "enemy_single",
+            "effect_type": "damage",
+            "target_type": "enemy_single_highest_spd",
             "target_identifier": null,
             "value": 100.0,
             "value_tag": null,
@@ -125101,25 +125232,48 @@
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
-            "flags": {},
+            "flags": {
+              "is_en_attack": true
+            },
             "ignore_defense": 0,
             "ignore_shield": 0
           },
           {
             "effect_type": "spd_down",
-            "target_type": "enemy_single",
+            "target_type": "enemy_single_highest_spd",
             "target_identifier": null,
-            "value": 0.0,
+            "value": null,
             "value_tag": "spd",
             "value_source": null,
             "duration": 1,
-            "duration_type": null,
+            "duration_type": "action",
             "duration_tag": null,
             "hit_count": null,
             "hit_count_tag": null,
             "condition": null,
             "flags": {
               "value_type": "fixed_or_percent"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "split_heal_by_damage",
+            "target_type": "ally_all",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "cure",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "source_block_id": 2,
+              "split_among_targets": true,
+              "target_status_name": "祝福"
             },
             "ignore_defense": 0,
             "ignore_shield": 0
@@ -125130,8 +125284,12 @@
     "display_target_priority": null,
     "display_target_range": 1,
     "display_target_type": 2,
-    "parse_status": "success",
-    "parse_notes": []
+    "parse_status": "manual",
+    "parse_notes": [
+      "原文：他の味方が敵からデバフを付与された際に発動。対象の味方単体のデバフを2つ解除し、攻撃力×{shield}%のシールドを付与（2回攻撃を受けると消滅）。さらに最も行動速度の高い敵単体に威力100でEN攻撃し、1行動の間速度を{spd}低下、与えたダメージの{cure}%を「祝福」状態の味方に均等に分割して回復。",
+      "重写：trigger_type=on_debuff_applied；global_condition=condition_list(all)[target_is_ally(value=1,exclude_self=1), actor_is_enemy]（同 130125 基础 + 新增 actor_is_enemy 限定施加者为敌方）；B1 remove_debuff(debuff_applied_target, flags.count=2) + shield(debuff_applied_target, value_tag=shield, 1actionとして-1/hit, shield_base=atk, attack_limited=2)；B2 damage(enemy_single_highest_spd, value=100, is_en_attack) + spd_down(同对象, value_tag=spd, 1action) + split_heal_by_damage(ally_all, value_tag=cure, source_block_id=2, split_among_targets=true, target_status_name='祝福')。",
+      "新增 schema：split_heal_by_damage.flags.target_status_name（命名状态过滤；只对持有 effect_type 或 name == '祝福' 的存活友方均分；无匹配则治疗0且不回退全员）；global_condition 新增 actor_is_enemy（context.actor 存在且 actor.side != owner.side；用于限定「敵から」）。旧引擎尚未读取这两个新增项：治疗暂落 ally_all、友方施加的减益暂也会触发；需 service/trigger 实现后再验证。"
+    ]
   },
   "130205": {
     "skill_id": 130205,
@@ -125442,5 +125600,893 @@
     "display_target_type": 3,
     "parse_status": "success",
     "parse_notes": []
+  },
+  "220530": {
+    "skill_id": 220530,
+    "name": "猛者討ち",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single_highest_atk",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "AS: 最も攻撃力の高い敵単体に威力{威力}で1ヒット。「ENアタッカーに対して優先して発動」は既存 220507/120161 と同口径（SkillMaster の display メタにも専用値なし）。"
+    ]
+  },
+  "220531": {
+    "skill_id": 220531,
+    "name": "後ろ狩り",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": 2,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "AS: 「後列優先で、敵単体に威力{威力}で攻撃する」→ display_target_priority=2（BACK_LINE）を master から継承。"
+    ]
+  },
+  "230566": {
+    "skill_id": 230566,
+    "name": "押し寄せ止め",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "before_as_attacked",
+    "global_condition": {
+      "type": "and",
+      "conditions": [
+        {
+          "type": "attacker_is_back_row"
+        },
+        {
+          "type": "target_is_other_ally",
+          "row": "front"
+        }
+      ]
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "remove_buff",
+            "target_type": "enemy_single",
+            "target_identifier": "trigger_attacker",
+            "value": 2,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "atk_down",
+            "target_type": "enemy_single",
+            "target_identifier": "trigger_attacker",
+            "value": 25.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": "attacker_action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "cover",
+            "target_type": "self",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": "attacker_action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "self_hp_above",
+          "value": 50
+        },
+        "effects": [
+          {
+            "effect_type": "atk_down",
+            "target_type": "enemy_back_row",
+            "target_identifier": null,
+            "value": 10.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 3,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 2,
+    "parse_status": "manual",
+    "parse_notes": [
+      "PS: （同時発動制限）前列の他の味方が後列の敵にASで攻撃される前。trigger=before_as_attacked + attacker_is_back_row + target_is_other_ally(row=front)。",
+      "Block1: 攻撃敵(trigger_attacker)のバフ2つ解除(remove_buff, LIFO可解除のみ)、この行動内ATK25%低下(attacker_action, 重複可)、cover(attacker_action)。",
+      "Block2: self_hp_above 50 → 敵後衛全体 ATK10%低下 3行動(重複可)。"
+    ],
+    "simultaneous_limit": true,
+    "once_per_action": true
+  },
+  "230567": {
+    "skill_id": 230567,
+    "name": "会心くじき",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_enemy_critical",
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "crit_rate_down",
+            "target_type": "enemy_single",
+            "target_identifier": "trigger_attacker",
+            "value": 5.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 3,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "crit_dmg_down",
+            "target_type": "enemy_single",
+            "target_identifier": "trigger_attacker",
+            "value": 15.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 3,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "PS: on_enemy_critical（敵の攻撃が会心攻撃になるたび）→ 会心を発生させた敵(trigger_attacker)単体に crit_rate_down 5% + crit_dmg_down 15%、3行動、重複可。"
+    ]
+  },
+  "210157": {
+    "skill_id": 210157,
+    "name": "地ならし",
+    "skill_type": 3,
+    "resource_cost": 6,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_row",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "spd_down",
+            "target_type": "enemy_row",
+            "target_identifier": null,
+            "value": 100.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "fixed",
+              "caster_hp_ratio_inverse": true,
+              "caster_hp_ratio_floor": 0.25
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 6,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "EX: 敵横一列に威力{威力}。行動速度を1行動の間最高100低下（caster_hp_ratio_inverse: 付与時HPが低いほど増加、HP25%で最大値100）。spd は固定値100（SkillMaster に spd tag は無し）。"
+    ]
+  },
+  "220528": {
+    "skill_id": 220528,
+    "name": "大つぶし",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": {
+      "type": "self_hp_below",
+      "pct": 50
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_all",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 5,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "AS: 敵全体に威力{威力}。「自身のHPが50%以上の場合、このスキルは発動しない」→ global_condition self_hp_below(pct=50)（HP50%以上で発動不可）。"
+    ]
+  },
+  "220529": {
+    "skill_id": 220529,
+    "name": "二連踏み",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "target_count": 2
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 2,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "AS: 敵2体に威力{威力} → enemy_single + target_count=2。"
+    ]
+  },
+  "230564": {
+    "skill_id": 230564,
+    "name": "闘志の高まり",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_cumulative_damage",
+    "global_condition": {
+      "type": "condition_list",
+      "mode": "all",
+      "conditions": [
+        {
+          "type": "cumulative_damage_percent",
+          "operator": ">=",
+          "value": 10
+        },
+        {
+          "type": "ally_alive_count",
+          "operator": ">=",
+          "value": 2
+        }
+      ]
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "atk_up",
+            "target_type": "ally_all",
+            "target_identifier": null,
+            "value": 3.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true,
+              "unremovable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "def_up",
+            "target_type": "ally_all",
+            "target_identifier": null,
+            "value": 3.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "stackable": true,
+              "unremovable": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 5,
+    "display_target_type": 2,
+    "parse_status": "manual",
+    "parse_notes": [
+      "PS: 自身が累計で最大HP×10%ダメージを受けるたび発動（on_cumulative_damage + cumulative_damage_percent>=10）。",
+      "味方全体(ally_all, 自身含む)に atk_up 3% + def_up 3%、永続(duration=-1)・重複可・解除不可。",
+      "「自身以外の味方が生存していない場合発動しない」→ ally_alive_count>=2。"
+    ]
+  },
+  "230565": {
+    "skill_id": 230565,
+    "name": "首位狩り",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_skill_use_count",
+    "global_condition": {
+      "type": "condition_list",
+      "mode": "all",
+      "conditions": [
+        {
+          "type": "skill_use_count_modulo",
+          "value": 2,
+          "count_skill_types": [
+            1
+          ]
+        },
+        {
+          "type": "ally_alive_count",
+          "operator": "<=",
+          "value": 1
+        }
+      ]
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single_highest_current_hp",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      },
+      {
+        "block_id": 2,
+        "condition": {
+          "type": "prev_target_element_advantage"
+        },
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "attacked_targets",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力2",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "PS: ASを2回使用するたび（on_skill_use_count + skill_use_count_modulo=2, count_skill_types=[1]）。",
+      "自身以外の味方が生存している場合発動しない → ally_alive_count<=1。",
+      "Block1: 最も残りHPの多い敵単体(enemy_single_highest_current_hp)に威力{威力}。",
+      "Block2: 自身が対象に対して有利属性(prev_target_element_advantage)→同対象(attacked_targets)に追加威力{威力2}。"
+    ]
+  },
+  "230563": {
+    "skill_id": 230563,
+    "name": "星明の誓い",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_cumulative_damage",
+    "global_condition": {
+      "type": "ally_cumulative_damage_percent",
+      "operator": ">=",
+      "value": 15
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "mark",
+            "target_type": "ally_all",
+            "target_identifier": null,
+            "value": 1,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "mark_name": "コスモル",
+              "is_buff_mark": true,
+              "stackable": true,
+              "include_triggered_by": true,
+              "target_count": 3
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 3,
+    "display_target_type": 2,
+    "parse_status": "manual",
+    "parse_notes": [
+      "PS: 味方(自身含む)が累計で最大HP×15%ダメージを受けるたび発動（on_cumulative_damage + ally_cumulative_damage_percent>=15）。",
+      "対象の味方(triggered_by=_primary_target)を必ず含む味方3体に「コスモル」を1つ付与(永続・buff mark・重複可)。残り2体は施法者から近い順で補完 (flags.include_triggered_by + target_count=3)。"
+    ]
+  },
+  "220532": {
+    "skill_id": 220532,
+    "name": "厚い守り",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "shield",
+            "target_type": "ally_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "shield",
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "action",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "shield_base": "atk",
+              "lowest_hp_priority": true,
+              "include_self": true,
+              "stackable": true,
+              "duration_owner": "caster"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 2,
+    "parse_status": "manual",
+    "parse_notes": [
+      "AS: 最もHP割合の低い味方単体(自身含む)に攻撃力×{shield}%のシールド。「自身が1回行動を終えるまで」→ duration=1/action + duration_owner=caster。shield tag: Lv1=65 → Lv10=100。"
+    ]
+  },
+  "220533": {
+    "skill_id": 220533,
+    "name": "癒し打ち",
+    "skill_type": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": null,
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage",
+            "target_type": "enemy_single",
+            "target_identifier": null,
+            "value": null,
+            "value_tag": "威力",
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": 1,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {},
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          },
+          {
+            "effect_type": "split_heal_by_damage",
+            "target_type": "ally_single_lowest_hp_x2",
+            "target_identifier": null,
+            "value": 100.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": null,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "source_block_id": 1,
+              "split_among_targets": true,
+              "target_count": 2,
+              "lowest_hp_priority": true
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 3,
+    "parse_status": "manual",
+    "parse_notes": [
+      "AS: 敵単体に威力{威力}。与ダメージの100%をHP割合の低い順に味方2体(自身含む)へ均等分配回復。",
+      "split_heal_by_damage + flags.lowest_hp_priority/target_count=2 でHP割合昇順(万分位截断・同率は距離)に2体選択。"
+    ]
+  },
+  "230568": {
+    "skill_id": 230568,
+    "name": "二度止め",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_hp_below",
+    "global_condition": {
+      "type": "ally_hp_below",
+      "operator": "<=",
+      "value": 40,
+      "ally_filter": "ally",
+      "owner_side": true
+    },
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "dmg_invulnerable",
+            "target_type": "ally_single",
+            "target_identifier": "triggered_by",
+            "value": null,
+            "value_tag": null,
+            "value_source": null,
+            "duration": -1,
+            "duration_type": null,
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "hit_limited": 2,
+              "threshold_pct": 35.0
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": 1,
+    "display_target_type": 2,
+    "parse_status": "manual",
+    "parse_notes": [
+      "PS: 味方(自身含む)のHPが40%以下になった際(on_hp_below + ally_hp_below<=40, ally_filter=ally, owner_side=true)発動。owner_side=true は敵陣営PSでも自陣営の味方を対象にする指定（既存 ally_hp_below のデフォルトはSide.ALLY固定・回归守卫済み）。",
+      "対象の味方単体(triggered_by)に dmg_invulnerable: 現在HPの35%を超える攻撃のみ、2ヒットまで無効(threshold_pct=35, hit_limited=2, 期間指定なし=permanent)。"
+    ]
+  },
+  "230569": {
+    "skill_id": 230569,
+    "name": "つながる守り",
+    "skill_type": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "ignore_defense": 0,
+    "ignore_shield": 0,
+    "trigger_type": "on_turn_start",
+    "global_condition": null,
+    "effect_blocks": [
+      {
+        "block_id": 1,
+        "condition": null,
+        "effects": [
+          {
+            "effect_type": "damage_link",
+            "target_type": "link_anchor_highest_hp",
+            "target_identifier": null,
+            "value": 35.0,
+            "value_tag": null,
+            "value_source": null,
+            "duration": 1,
+            "duration_type": "turn",
+            "duration_tag": null,
+            "hit_count": null,
+            "hit_count_tag": null,
+            "condition": null,
+            "flags": {
+              "value_type": "percent",
+              "link_mode": "to_anchor"
+            },
+            "ignore_defense": 0,
+            "ignore_shield": 0
+          }
+        ]
+      }
+    ],
+    "display_target_priority": null,
+    "display_target_range": null,
+    "display_target_type": 2,
+    "parse_status": "manual",
+    "parse_notes": [
+      "PS: ターン開始時、1ターン。最もHPの多い味方(現在HP最大)を集約先に、自身と最もHPの少ない味方(現在HP最小)が受けたダメージの35%を集約先へ転送するダメージリンクを付与。",
+      "target_type=link_anchor_highest_hp + link_mode=to_anchor。",
+      "対象が重複する場合(自身が最多HP等)は重複を除いてリンクを張る。"
+    ]
   }
 }

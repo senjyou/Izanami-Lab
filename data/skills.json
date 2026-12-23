@@ -106594,5 +106594,528 @@
         ]
       }
     }
+  },
+  "220530": {
+    "skill_id": 220530,
+    "name": "猛者討ち",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "最も攻撃力の高い敵単体に威力{威力}で攻撃する。このスキルはENアタッカーに対して優先して発動する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 55.0
+          },
+          {
+            "level": 3,
+            "value": 58.41999816894531
+          },
+          {
+            "level": 4,
+            "value": 65.26000213623047
+          },
+          {
+            "level": 6,
+            "value": 68.68000030517578
+          },
+          {
+            "level": 7,
+            "value": 75.52999877929688
+          },
+          {
+            "level": 9,
+            "value": 78.94999694824219
+          },
+          {
+            "level": 10,
+            "value": 85.80000305175781
+          }
+        ]
+      }
+    }
+  },
+  "220531": {
+    "skill_id": 220531,
+    "name": "後ろ狩り",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "後列優先で、敵単体に威力{威力}で攻撃する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 55.0
+          },
+          {
+            "level": 3,
+            "value": 58.41999816894531
+          },
+          {
+            "level": 4,
+            "value": 65.26000213623047
+          },
+          {
+            "level": 6,
+            "value": 68.68000030517578
+          },
+          {
+            "level": 7,
+            "value": 75.52999877929688
+          },
+          {
+            "level": 9,
+            "value": 78.94999694824219
+          },
+          {
+            "level": 10,
+            "value": 85.80000305175781
+          }
+        ]
+      }
+    }
+  },
+  "230566": {
+    "skill_id": 230566,
+    "name": "押し寄せ止め",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "（同時発動制限）前列の他の味方が後列の敵にアクティブスキルで攻撃される前に発動。攻撃してくる敵単体のバフを2つ解除し、この行動内の攻撃力を25%低下させ（重複可）、行動が終了するまでの間攻撃を自身に引き寄せて肩代わりする。\nさらに自身のHPが50%以上の場合、3行動の間、敵後衛の攻撃力を10%低下させる（重複可）"
+      }
+    ],
+    "template_tags": {}
+  },
+  "230567": {
+    "skill_id": 230567,
+    "name": "会心くじき",
+    "skill_type": 2,
+    "skill_kind": 3,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "敵の攻撃が会心攻撃になるたびに発動。会心攻撃を発生させた敵単体に対し3行動の間、会心率を5%、会心ダメージを15%減少させる（重複可）"
+      }
+    ],
+    "template_tags": {}
+  },
+  "210157": {
+    "skill_id": 210157,
+    "name": "地ならし",
+    "skill_type": 3,
+    "skill_kind": 1,
+    "resource_cost": 6,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "敵横一列に威力{威力}で攻撃し、1行動の間行動速度を最高100低下させる。速度デバフは自身のHPが少ないほど高い効果を発揮し、HP25%時点で最高値となる"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 45.0
+          },
+          {
+            "level": 3,
+            "value": 47.79999923706055
+          },
+          {
+            "level": 4,
+            "value": 53.400001525878906
+          },
+          {
+            "level": 6,
+            "value": 56.20000076293945
+          },
+          {
+            "level": 7,
+            "value": 61.79999923706055
+          },
+          {
+            "level": 9,
+            "value": 64.58999633789062
+          },
+          {
+            "level": 10,
+            "value": 70.19999694824219
+          }
+        ]
+      }
+    }
+  },
+  "220528": {
+    "skill_id": 220528,
+    "name": "大つぶし",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "敵全体に威力{威力}で攻撃する。\n自身のHPが50%以上の場合、このスキルは発動しない"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 30.0
+          },
+          {
+            "level": 3,
+            "value": 31.860000610351562
+          },
+          {
+            "level": 4,
+            "value": 35.599998474121094
+          },
+          {
+            "level": 6,
+            "value": 37.459999084472656
+          },
+          {
+            "level": 7,
+            "value": 41.20000076293945
+          },
+          {
+            "level": 9,
+            "value": 43.060001373291016
+          },
+          {
+            "level": 10,
+            "value": 46.79999923706055
+          }
+        ]
+      }
+    }
+  },
+  "220529": {
+    "skill_id": 220529,
+    "name": "二連踏み",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "敵2体に威力{威力}で攻撃する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 45.0
+          },
+          {
+            "level": 3,
+            "value": 47.79999923706055
+          },
+          {
+            "level": 4,
+            "value": 53.400001525878906
+          },
+          {
+            "level": 6,
+            "value": 56.20000076293945
+          },
+          {
+            "level": 7,
+            "value": 61.79999923706055
+          },
+          {
+            "level": 9,
+            "value": 64.58999633789062
+          },
+          {
+            "level": 10,
+            "value": 70.19999694824219
+          }
+        ]
+      }
+    }
+  },
+  "230564": {
+    "skill_id": 230564,
+    "name": "闘志の高まり",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "累計で最大HP×10%のダメージを受けた際に発動。味方全体に対し、攻撃力を3%、防御力を3%上昇させる（重複可・解除不可）。\n自身以外の味方が生存していない場合、このスキルは発動しない"
+      }
+    ],
+    "template_tags": {}
+  },
+  "230565": {
+    "skill_id": 230565,
+    "name": "首位狩り",
+    "skill_type": 2,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "アクティブスキルを2回使用するたびに発動。最も残りHPの多い敵単体に威力{威力}で攻撃する。\n自身が対象に対して有利属性だった場合、さらに威力{威力2}で追加攻撃する。\n自身以外の味方が生存している場合、このスキルは発動しない"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 60.0
+          },
+          {
+            "level": 3,
+            "value": 63.72999954223633
+          },
+          {
+            "level": 4,
+            "value": 71.19999694824219
+          },
+          {
+            "level": 6,
+            "value": 74.93000030517578
+          },
+          {
+            "level": 7,
+            "value": 82.4000015258789
+          },
+          {
+            "level": 9,
+            "value": 86.12999725341797
+          },
+          {
+            "level": 10,
+            "value": 93.5999984741211
+          }
+        ]
+      },
+      "威力2": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 30.0
+          },
+          {
+            "level": 3,
+            "value": 31.860000610351562
+          },
+          {
+            "level": 4,
+            "value": 35.599998474121094
+          },
+          {
+            "level": 6,
+            "value": 37.459999084472656
+          },
+          {
+            "level": 7,
+            "value": 41.20000076293945
+          },
+          {
+            "level": 9,
+            "value": 43.060001373291016
+          },
+          {
+            "level": 10,
+            "value": 46.79999923706055
+          }
+        ]
+      }
+    }
+  },
+  "230563": {
+    "skill_id": 230563,
+    "name": "星明の誓い",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "味方が累計で最大HP×15%のダメージを受けた際に発動。対象の味方を含む味方3体に対し、「コスモル」を1つ付与する"
+      }
+    ],
+    "template_tags": {}
+  },
+  "220532": {
+    "skill_id": 220532,
+    "name": "厚い守り",
+    "skill_type": 1,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "最もHP割合の低い味方単体に対し、自身が1回行動を終えるまでの間、攻撃力×{shield}%のシールドを付与する"
+      }
+    ],
+    "template_tags": {
+      "shield": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 65.0
+          },
+          {
+            "level": 10,
+            "value": 100.0
+          }
+        ]
+      }
+    }
+  },
+  "220533": {
+    "skill_id": 220533,
+    "name": "癒し打ち",
+    "skill_type": 1,
+    "skill_kind": 1,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "敵単体に威力{威力}で攻撃し、与えたダメージの100%をHP割合の低い順に味方2体に均等に分配して回復する"
+      }
+    ],
+    "template_tags": {
+      "威力": {
+        "interpolation_mode": 2,
+        "values": [
+          {
+            "level": 1,
+            "value": 100.0
+          },
+          {
+            "level": 3,
+            "value": 106.22000122070312
+          },
+          {
+            "level": 4,
+            "value": 118.66000366210938
+          },
+          {
+            "level": 6,
+            "value": 124.87999725341797
+          },
+          {
+            "level": 7,
+            "value": 137.3300018310547
+          },
+          {
+            "level": 9,
+            "value": 143.5500030517578
+          },
+          {
+            "level": 10,
+            "value": 156.0
+          }
+        ]
+      }
+    }
+  },
+  "230568": {
+    "skill_id": 230568,
+    "name": "二度止め",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": 1,
+    "cooldown_update_timing": 2,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "味方のHPが40%以下になった際に発動。対象の味方単体に対し、現在HPの35%を超える攻撃のみ2ヒットまでダメージを無効にする効果を付与する"
+      }
+    ],
+    "template_tags": {}
+  },
+  "230569": {
+    "skill_id": 230569,
+    "name": "つながる守り",
+    "skill_type": 2,
+    "skill_kind": 2,
+    "resource_cost": 1,
+    "cooldown": null,
+    "cooldown_update_timing": null,
+    "default_max_level": 10,
+    "descriptions": [
+      {
+        "min_level": 1,
+        "template": "ターン開始時に発動。1ターンの間、最もHPの多い味方と自身の間、また最もHPの多い味方と最もHPの少ない味方の間にそれぞれダメージリンクを付与し、受けたダメージの35%を最もHPの多い味方に転送する状態にする"
+      }
+    ],
+    "template_tags": {}
   }
 }

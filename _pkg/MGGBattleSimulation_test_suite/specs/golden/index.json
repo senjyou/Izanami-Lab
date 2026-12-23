@@ -1,0 +1,76 @@
+{
+ "cases": [
+  {
+   "case_id": "01_basic_1v1",
+   "title": "单体攻击最小场景",
+   "file": "01_basic_1v1.json",
+   "trace_len": 31,
+   "result": "FINISHED",
+   "winner": "FRIEND",
+   "total_turns": 3
+  },
+  {
+   "case_id": "02_team_3v3",
+   "title": "三人队伍对三人队伍",
+   "file": "02_team_3v3.json",
+   "trace_len": 36,
+   "result": "FINISHED",
+   "winner": "FRIEND",
+   "total_turns": 2
+  },
+  {
+   "case_id": "03_low_hp_enemy",
+   "title": "低血量敌人（击杀与目标切换）",
+   "file": "03_low_hp_enemy.json",
+   "trace_len": 7,
+   "result": "FINISHED",
+   "winner": "FRIEND",
+   "total_turns": 1
+  },
+  {
+   "case_id": "04_element_advantage",
+   "title": "属性克制（火 vs 风）",
+   "file": "04_element_advantage.json",
+   "trace_len": 24,
+   "result": "FINISHED",
+   "winner": "FRIEND",
+   "total_turns": 3
+  },
+  {
+   "case_id": "05_high_speed_burst",
+   "title": "高速度抢先手",
+   "file": "05_high_speed_burst.json",
+   "trace_len": 31,
+   "result": "FINISHED",
+   "winner": "FRIEND",
+   "total_turns": 3
+  },
+  {
+   "case_id": "06_memory_card",
+   "title": "带回忆卡的战斗",
+   "file": "06_memory_card.json",
+   "trace_len": 31,
+   "result": "FINISHED",
+   "winner": "FRIEND",
+   "total_turns": 3
+  },
+  {
+   "case_id": "07_resource_starved",
+   "title": "资源受限（PP 而非 AP 驱动）",
+   "file": "07_resource_starved.json",
+   "trace_len": 32,
+   "result": "TIMEOUT",
+   "winner": null,
+   "total_turns": 4
+  },
+  {
+   "case_id": "08_long_battle",
+   "title": "多回合持久战",
+   "file": "08_long_battle.json",
+   "trace_len": 125,
+   "result": "FINISHED",
+   "winner": "FRIEND",
+   "total_turns": 6
+  }
+ ]
+}

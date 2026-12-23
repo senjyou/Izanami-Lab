@@ -55,8 +55,19 @@ class CompositeTacticExerciseTab(BattleTabMixin, ttk.Frame):
     def __init__(self, parent, app):
         super().__init__(parent)
         self.app = app
-        self._composite_data: Dict[str, Any] = self.app.data_loader.get_composite_tactic_enemies()
+        self._seasons_list: List[Dict[str, Any]] = self.app.data_loader.get_composite_tactic_seasons()
+        self._season_label_to_num: Dict[str, int] = {}
+        self._season_num_to_label: Dict[int, str] = {}
+        for entry in self._seasons_list:
+            season_num = int(entry.get("season", 0))
+            label = str(entry.get("label") or f"第{season_num}赛季")
+            self._season_label_to_num[label] = season_num
+            self._season_num_to_label[season_num] = label
+        default_season = self.app.data_loader.get_composite_tactic_default_season()
+        self._current_season: int = default_season
+        self._composite_data: Dict[str, Any] = self.app.data_loader.get_composite_tactic_enemies(default_season)
         self._endless_data: Dict[str, Any] = self._composite_data.get("endless", {})
+        self._season_var = tk.StringVar(value=self._season_num_to_label.get(default_season, ""))
 
         # 3支队伍的槽位：每队6角色槽 + 6回忆卡槽
         self._teams_slots: List[List[Dict[str, Any]]] = [[], [], []]
@@ -247,6 +258,14 @@ class CompositeTacticExerciseTab(BattleTabMixin, ttk.Frame):
 
         info_row = ttk.Frame(info_frame)
         info_row.pack(padx=5, pady=5, fill="x")
+        ttk.Label(info_row, text="赛季:", font=("Microsoft YaHei UI", 9)).pack(side=tk.LEFT, padx=(0, 3))
+        season_values = [self._season_num_to_label[n] for n in sorted(self._season_num_to_label)]
+        self._season_combo = ttk.Combobox(
+            info_row, textvariable=self._season_var, values=season_values,
+            state="readonly", width=9, font=("Microsoft YaHei UI", 9),
+        )
+        self._season_combo.pack(side=tk.LEFT, padx=(0, 15))
+        self._season_combo.bind("<<ComboboxSelected>>", self._on_season_change)
         ttk.Label(info_row, text="难度:", font=("Microsoft YaHei UI", 9)).pack(side=tk.LEFT, padx=(0, 3))
         ttk.Label(info_row, text="ENDLESS", font=("Microsoft YaHei UI", 9, "bold")).pack(side=tk.LEFT, padx=(0, 15))
         ttk.Label(info_row, text="每队最大回合:", font=("Microsoft YaHei UI", 9)).pack(side=tk.LEFT, padx=(0, 3))
@@ -444,6 +463,36 @@ class CompositeTacticExerciseTab(BattleTabMixin, ttk.Frame):
                 })
 
     # ── 敌方预览 ──
+
+    def _on_season_change(self, event=None):
+        """赛季下拉切换：更新当前 ENDLESS 数据并刷新敌方预览。"""
+        label = self._season_var.get()
+        season = self._season_label_to_num.get(label)
+        if season is None:
+            return
+        self._set_season(season)
+
+    def _set_season(self, season: int):
+        """切换到指定赛季（供下拉框与外部调用）。"""
+        season = int(season)
+        if season == self._current_season:
+            return
+        entry = self.app.data_loader.get_composite_tactic_enemies(season)
+        if not entry:
+            return
+        self._current_season = season
+        self._composite_data = entry
+        self._endless_data = entry.get("endless", {})
+        label = self._season_num_to_label.get(season, entry.get("label", f"第{season}赛季"))
+        if self._season_var.get() != label:
+            self._season_var.set(label)
+        if hasattr(self, "_max_turn_label"):
+            self._max_turn_label.config(text=str(self._endless_data.get("max_turn", 5)))
+        self._refresh_enemy_preview()
+        if hasattr(self, "_result_panel"):
+            self._result_panel.clear()
+        if hasattr(self, "_progress_var"):
+            self._progress_var.set("")
 
     def _refresh_enemy_preview(self):
         """刷新敌方阵容预览"""
@@ -710,6 +759,8 @@ class CompositeTacticExerciseTab(BattleTabMixin, ttk.Frame):
 
         self._start_btn.config(state="disabled")
         self._log_btn.config(state="disabled")
+        if hasattr(self, "_season_combo"):
+            self._season_combo.config(state="disabled")
         self._result_panel.clear()
         self._result_panel.append_summary("正在进行复合战术演习批量模拟...\n")
 
@@ -756,6 +807,8 @@ class CompositeTacticExerciseTab(BattleTabMixin, ttk.Frame):
     def _display_results(self, sim_count, result):
         self._start_btn.config(state="normal")
         self._log_btn.config(state="normal")
+        if hasattr(self, "_season_combo"):
+            self._season_combo.config(state="readonly")
         self._progress_var.set("完成!")
         self._result_panel.clear()
 
@@ -854,6 +907,8 @@ class CompositeTacticExerciseTab(BattleTabMixin, ttk.Frame):
     def _display_error(self, msg):
         self._start_btn.config(state="normal")
         self._log_btn.config(state="normal")
+        if hasattr(self, "_season_combo"):
+            self._season_combo.config(state="readonly")
         self._progress_var.set("错误!")
         self._result_panel.append_summary(f"\n❌ 战斗出错:\n{msg}\n")
 
@@ -868,6 +923,8 @@ class CompositeTacticExerciseTab(BattleTabMixin, ttk.Frame):
 
         self._start_btn.config(state="disabled")
         self._log_btn.config(state="disabled")
+        if hasattr(self, "_season_combo"):
+            self._season_combo.config(state="disabled")
         self._result_panel.clear()
         self._result_panel.append_summary("正在单次战斗并生成日志...\n")
 
@@ -956,6 +1013,8 @@ class CompositeTacticExerciseTab(BattleTabMixin, ttk.Frame):
     def _display_single_result(self, result, log_path, tracking_log=None, special_notes=None):
         self._start_btn.config(state="normal")
         self._log_btn.config(state="normal")
+        if hasattr(self, "_season_combo"):
+            self._season_combo.config(state="readonly")
         if tracking_log is not None:
             self._rdps_tracking_log = tracking_log
         self._progress_var.set("完成!")

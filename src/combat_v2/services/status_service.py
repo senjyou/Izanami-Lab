@@ -108,6 +108,10 @@ class StatusService:
             (total_heal, regen_details): 总回复量和详情列表
             regen_details中每个dict包含: amount, source_unit_id
         """
+        # 炎上/毒等行动时伤害可令单位阵亡（HP0且is_alive=False）。
+        # 已阵亡者不再结算HoT，更不能把HP从0抬回；存活1HP者的HoT仍正常生效。
+        if not unit.is_alive or unit.current_hp <= 0:
+            return 0, []
         total_heal = 0
         regen_details = []
         buffs_to_remove = []

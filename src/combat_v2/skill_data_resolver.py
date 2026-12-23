@@ -207,8 +207,19 @@ class SkillDataResolver:
                 if value is None or value == 0:
                     etype = effect_data.get('effect_type', '')
                     if etype in ('shield', 'heal', 'recover'):
+                        # 零值回退只用于「没有显式 value_tag、也没有 value_source」的旧配置。
+                        # 若效果已声明 value_source（如 max_hp/attack）但未写 value_tag，
+                        # 不能把解析结果为 0/None 的战斗属性名 tag（dmg/def/spd 等）
+                        # 当作治疗/护盾百分比：例如 110024/210019 的零值对敌 heal
+                        # 曾套到 dmg tag。非零值的既有回退（如 220206/120198 高等级）
+                        # 保持原样，避免改动本批之外的技能行为。
                         for tag_name, tag_value in tag_values.items():
                             if tag_name not in known_tags:
+                                if (effect_data.get('value_source') is not None
+                                        and not value_tag_name
+                                        and tag_name in ('dmg', 'atk', 'def', 'spd', 'crit', 'crt')
+                                        and (tag_value is None or tag_value == 0)):
+                                    continue
                                 value = tag_value
                                 break
                 

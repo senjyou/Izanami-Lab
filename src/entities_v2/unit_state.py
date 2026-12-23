@@ -54,6 +54,7 @@ class BuffState:
     initial_shield_value: int = 0  # shield初始值（用于衰减计算）
     shield_decay_skipped_first: bool = False  # 衰减型盾: 是否已跳过施法当次行动（首次衰减前为False）
     remove_when_depleted: bool = False  # 盾残留归零时移除该盾buff（130200「シールドの消滅と同時に解除」联动解除的触发点）
+    max_hp_applied_to_base: bool = False  # 固定最大HP增量已同步到 unit.max_hp/current_hp；属性动态计算时跳过该层避免重复
     hp_threshold: float = 0.0  # 条件性减伤: HP百分比阈值，仅当HP≥此值时减伤生效
     unremovable: bool = False  # 不可解除: 此buff不可被驱散或过期移除
     mark_condition: str = ""  # mark条件: 仅当攻击者持有指定mark_name时此buff/debuff才生效

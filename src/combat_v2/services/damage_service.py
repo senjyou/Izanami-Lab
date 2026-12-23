@@ -10,6 +10,17 @@ from ..battle_logger import battle_logger
 
 _log = battle_logger()
 
+# 230359「サバイバルスキン」: 「自身のHPが最大HPの{hp}%以下の場合にのみ被ダメージ30%減少」
+# (skills.json hp=50)。该效果以 ReceivedDamage buff 常驻挂层，但只在持有者当前HP
+# 满足条件时才应在减伤乘区生效。数据里的 flags(threshold_pct/threshold_base) 目前
+# 未写入 BuffState，运行时唯一可判别字段是 source_skill_id，故在此按来源登记条件
+# (分子, 分母)，语义为 current_hp / max_hp <= 分子 / 分母。其它 ReceivedDamage
+# buff 不带该条件，保持原有聚合逻辑。
+_RECEIVED_DAMAGE_HP_LE_RATIO = {
+    230359: (1, 2),
+}
+
+
 @dataclass
 class DamageResult:
     total_damage: int
@@ -124,6 +135,16 @@ class DamageService:
                     _log.info("[CONDITIONAL_BUFF] %s: %s skipped (HP %.1f%% < threshold %.1f%%)",
                               unit.name, buff.name, hp_pct, hp_threshold)
                     continue
+            # 条件性减伤：HPが上限のX%以下の場合のみ生效（230359 サバイバルスキン）。
+            # 仅跳过不满足条件的减伤值；buff 层本身仍保留在持有者身上。
+            if (effect_type == SkillEffectType.RECEIVED_DAMAGE.value
+                    and not is_debuff_list
+                    and not DamageService._received_damage_condition_met(buff, unit)):
+                _log.info("[CONDITIONAL_BUFF] %s: %s skipped (source_skill_id=%s, HP condition not met: %s/%s)",
+                          getattr(unit, 'name', '?'), buff.name,
+                          getattr(buff, 'source_skill_id', 0),
+                          getattr(unit, 'current_hp', 0), getattr(unit, 'max_hp', 0))
+                continue
             # 条件性buff：mark_condition检查，仅当攻击者持有指定mark时生效
             mark_cond = getattr(buff, 'mark_condition', '')
             if mark_cond:
@@ -189,6 +210,23 @@ class DamageService:
 
         result = memory_sum + stackable_sum + non_stackable_max
         return result
+
+    @staticmethod
+    def _received_damage_condition_met(buff: BuffState, unit: UnitState = None) -> bool:
+        """ReceivedDamage buff 的HP条件是否满足。
+
+        目前只有 230359 带「当前HP <= 最大HP的50%」条件（见模块常量）。没有登记
+        条件的其它 ReceivedDamage buff 一律返回 True，继续走原有减伤逻辑。
+        条件在每次调用聚合时按 unit 当前HP实时判断；不修改/移除 buff。
+        """
+        ratio = _RECEIVED_DAMAGE_HP_LE_RATIO.get(getattr(buff, 'source_skill_id', 0))
+        if ratio is None:
+            return True
+        if unit is None or getattr(unit, 'max_hp', 0) <= 0:
+            return False
+        numerator, denominator = ratio
+        # 整数交叉相乘避免浮点误差：恰好50%时也必须生效（技能文字为「以下」）。
+        return unit.current_hp * denominator <= unit.max_hp * numerator
 
     def _aggregate_buff_value_signed(self, buffs: List[BuffState], debuffs: List[BuffState],
                                       effect_type: str, value_tag: int = None, unit: UnitState = None,
@@ -400,8 +438,27 @@ class DamageService:
         # 3. 属性克制因子
         skill_element = getattr(skill_data, "element", None) or attacker.element
         attr_factor = self._get_attribute_factor(skill_element, defender.element, attacker, defender)
+        secondary_only = self._is_secondary_only_advantage(
+            skill_element, attacker, defender, attr_factor)
+        if secondary_only:
+            # 220295 实测：单属性攻击者以自身属性仅克制防守方副属性时倍率为1.15，
+            # 而非 _get_attribute_factor 合并主/副属性后的1.25。只在直接伤害路径收窄处理，
+            # 不改变 _get_attribute_factor 本身，避免影响其它伤害路径/双属性攻击者。
+            attr_factor = 1.15
+            _log.info("[DMG_CALC] step3_attr_factor: single-element attacker only beats defender sub-element => factor=1.15")
         _log.info("[DMG_CALC] step3_attr_factor: atk_elem=%d def_elem=%d => factor=%.4f",
                   skill_element, defender.element, attr_factor)
+        # 与原先 base_diff * skill_factor * attr_factor 的乘法分组保持一致；
+        # 仅1.15(=23/20)分支对整数乘积做精确有理数乘法，避免二进制浮点把
+        # floor(53960 * 1.15) 算成62053（精确值应为62054）。
+        _base_skill = base_diff * skill_factor
+        if (secondary_only and isinstance(_base_skill, (int, float))
+                and math.isfinite(_base_skill)
+                and 0 <= _base_skill < 2**48
+                and _base_skill == int(_base_skill)):
+            base_skill_attr = float((int(_base_skill) * 23) // 20)
+        else:
+            base_skill_attr = _base_skill * attr_factor
         
         # 5. 给予伤害倍率（根据技能伤害类型过滤）
         # character_type: 1=物理, 2=EN(能量), 3=敏捷(物理)
@@ -572,9 +629,7 @@ class DamageService:
             hp_scaling_bonus = getattr(skill_data, "hp_scaling_bonus", 0.0) or 0.0
             hp_scaling_factor = 1.0 + hp_scaling_bonus / 100.0 if hp_scaling_bonus > 0 else 1.0
             raw_damage = (
-                base_diff *
-                skill_factor *
-                attr_factor *
+                base_skill_attr *
                 crit_factor *
                 damage_dealt_mult *
                 damage_received_mult *
@@ -777,12 +832,18 @@ class DamageService:
         else:
             target_effect = SkillEffectType.STATUS_DEFENSE.value
 
+        # 回忆卡固定HP上昇（400055等）在施加时已同步进 unit.max_hp/current_hp。
+        # 它仍保留为 StatusMaxHp 的 memory buff 作记录，但属性计算不能再加一次。
+        _stat_buffs = unit.buffs
+        if stat_name == "max_hp":
+            _stat_buffs = [b for b in unit.buffs if not getattr(b, 'max_hp_applied_to_base', False)]
+
         # 百分比buff/debuff：使用三类buff规则汇总 (value_tag=0)
         # 传递 unit 参数以启用 hp_ratio_dynamic_direct 缩放逻辑（如 130156 油断は禁物ですよ）
-        multiplier = self._aggregate_buff_value_signed(unit.buffs, unit.debuffs, target_effect, value_tag=0, unit=unit)
+        multiplier = self._aggregate_buff_value_signed(_stat_buffs, unit.debuffs, target_effect, value_tag=0, unit=unit)
 
         # 固定值buff/debuff：同样使用三类buff规则汇总 (value_tag=1)
-        fixed_add = self._aggregate_buff_value_signed(unit.buffs, unit.debuffs, target_effect, value_tag=1, unit=unit)
+        fixed_add = self._aggregate_buff_value_signed(_stat_buffs, unit.debuffs, target_effect, value_tag=1, unit=unit)
 
         # 公式: Base * (1 + Sum(Percent)) + Sum(Fixed)
         final_val = base_val * (1.0 + multiplier) + fixed_add
@@ -951,6 +1012,49 @@ class DamageService:
         if atk_sub and any(self._check_element_advantage(atk_sub, d) for d in defender_attrs if d):
             factor = max(factor, 1.15 + bonus)
         return factor
+
+    def _is_secondary_only_advantage(self, skill_element: Any, attacker: UnitState,
+                                     defender: UnitState, attr_factor: float) -> bool:
+        """是否为「单属性攻击者以自身属性攻击，仅克制防守方副属性」的窄分支。
+
+        限定条件（缺一不可）：
+        - 攻击者无副属性，技能属性 == 攻击者主属性；
+        - 攻守双方主属性均未被克制，仅克制防守方副属性；
+        - 无额外有利属性修正：advantage_damage == 0，且不带 AdvantageDamageUp/Down buff/debuff；
+        - _get_attribute_factor 当前返回1.25（确认命中“主/副合并”的旧分支）；
+        - 攻守双方为不同阵营（直接伤害的正常情形）。
+        """
+        if attr_factor != 1.25:
+            return False
+        attacker_main = getattr(attacker, "element", None)
+        defender_main = getattr(defender, "element", None)
+        defender_sub = getattr(defender, "sub_element", None)
+        attacker_sub = getattr(attacker, "sub_element", None)
+        if (not isinstance(skill_element, int) or isinstance(skill_element, bool)
+                or not (1 <= skill_element <= 6)):
+            return False
+        if any(not isinstance(x, int) or isinstance(x, bool) or not (1 <= x <= 6)
+               for x in (attacker_main, defender_main, defender_sub)):
+            return False
+        if attacker_sub is not None and attacker_sub != 0:
+            return False
+        if skill_element != attacker_main:
+            return False
+        attacker_side = getattr(attacker, "side", None)
+        defender_side = getattr(defender, "side", None)
+        if attacker_side is None or defender_side is None or attacker_side == defender_side:
+            return False
+        if self._check_element_advantage(skill_element, defender_main):
+            return False
+        if not self._check_element_advantage(skill_element, defender_sub):
+            return False
+        bonus = getattr(attacker, "advantage_damage", None)
+        if type(bonus) not in (int, float) or bonus != 0:
+            return False
+        for buff in tuple(getattr(attacker, "buffs", ()) or ()) + tuple(getattr(attacker, "debuffs", ()) or ()):
+            if getattr(buff, "effect_type", None) in ("AdvantageDamageUp", "AdvantageDamageDown"):
+                return False
+        return True
 
 
     def _check_element_advantage(self, atk_element: int, def_element: int) -> bool:

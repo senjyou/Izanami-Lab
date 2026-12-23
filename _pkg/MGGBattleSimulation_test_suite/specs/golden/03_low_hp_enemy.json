@@ -1,0 +1,257 @@
+{
+ "case_id": "03_low_hp_enemy",
+ "title": "低血量敌人（击杀与目标切换）",
+ "note": "敌人 HP 很低，验证击杀判定、目标重选、后续行动。",
+ "allies": [
+  {
+   "unit_id": "a0",
+   "character_id": 100201,
+   "position": "ally_left_front",
+   "level": 10,
+   "hp": 50000,
+   "atk": 10000,
+   "def": 5000,
+   "spd": 500,
+   "element": 1,
+   "character_type": 2,
+   "skills": [
+    120007,
+    130006,
+    130016
+   ],
+   "skill_levels": {
+    "120007": 10,
+    "130006": 10,
+    "130016": 10
+   }
+  }
+ ],
+ "enemies": [
+  {
+   "unit_id": "e0",
+   "position": "enemy_left_front",
+   "level": 10,
+   "hp": 3000,
+   "atk": 8000,
+   "def": 4000,
+   "spd": 450,
+   "element": 1,
+   "character_type": 1,
+   "skills": [],
+   "current_hp": 3000
+  },
+  {
+   "unit_id": "e1",
+   "position": "enemy_center_back",
+   "level": 10,
+   "hp": 9000,
+   "atk": 8000,
+   "def": 4000,
+   "spd": 450,
+   "element": 1,
+   "character_type": 1,
+   "skills": [],
+   "current_hp": 9000
+  }
+ ],
+ "config": {
+  "max_turns": 5
+ },
+ "expected": {
+  "result": "FINISHED",
+  "winner": "FRIEND",
+  "total_turns": 1,
+  "trace": [
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 130006,
+    "ok": true,
+    "dmg": 0
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 11232
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 1,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 2,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 0,
+      "mhp": 3000,
+      "ap": 3,
+      "pp": 3,
+      "ep": 0,
+      "alive": false,
+      "buffs": []
+     },
+     "e1": {
+      "hp": 3384,
+      "mhp": 9000,
+      "ap": 3,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 2,
+    "actor": "e0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 2,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 0,
+      "mhp": 3000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": false,
+      "buffs": []
+     },
+     "e1": {
+      "hp": 3384,
+      "mhp": 9000,
+      "ap": 3,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 3,
+    "actor": "e1",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 2,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 0,
+      "mhp": 3000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": false,
+      "buffs": []
+     },
+     "e1": {
+      "hp": 3384,
+      "mhp": 9000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     }
+    }
+   },
+   {
+    "k": "skill",
+    "actor": "a0",
+    "skill": 120007,
+    "ok": true,
+    "dmg": 3744
+   },
+   {
+    "k": "act",
+    "turn": 1,
+    "round": 4,
+    "actor": "a0",
+    "state": {
+     "a0": {
+      "hp": 50000,
+      "mhp": 50000,
+      "ap": 1,
+      "pp": 2,
+      "ep": 0,
+      "alive": true,
+      "buffs": []
+     },
+     "e0": {
+      "hp": 0,
+      "mhp": 3000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": false,
+      "buffs": []
+     },
+     "e1": {
+      "hp": 0,
+      "mhp": 9000,
+      "ap": 2,
+      "pp": 3,
+      "ep": 0,
+      "alive": false,
+      "buffs": []
+     }
+    }
+   }
+  ],
+  "final_state": {
+   "a0": {
+    "hp": 50000,
+    "mhp": 50000,
+    "ap": 1,
+    "pp": 2,
+    "ep": 0,
+    "alive": true,
+    "buffs": []
+   },
+   "e0": {
+    "hp": 0,
+    "mhp": 3000,
+    "ap": 2,
+    "pp": 3,
+    "ep": 0,
+    "alive": false,
+    "buffs": []
+   },
+   "e1": {
+    "hp": 0,
+    "mhp": 9000,
+    "ap": 2,
+    "pp": 3,
+    "ep": 0,
+    "alive": false,
+    "buffs": []
+   }
+  }
+ }
+}

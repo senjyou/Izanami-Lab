@@ -735,8 +735,11 @@ class SkillService:
             pct = gc.get('pct', 0)
             from src.entities_v2.enums import Side as _SideGC
             team = battlefield.friend_team if caster.side == _SideGC.ALLY else battlefield.enemy_team
+            _gc_inclusive = bool(gc.get('inclusive', False)) or str(gc.get('operator', '')) in ('<=', 'le')
             found = any(
-                u.is_alive and u.max_hp > 0 and (u.current_hp / u.max_hp * 100.0) < pct
+                u.is_alive and u.max_hp > 0 and (
+                    (u.current_hp / u.max_hp * 100.0) <= pct if _gc_inclusive
+                    else (u.current_hp / u.max_hp * 100.0) < pct)
                 for u in team
             )
             if not found:
@@ -1024,13 +1027,47 @@ class SkillService:
         # 若不在返回时还原，外层技能末尾的 attack_limited 清理会误判为「未应用」
         # 而漏消耗 dmg_dealt_down（与 _caster_buffs_active_during_damage 同口径）。
         _saved_dealt_applied = getattr(self, '_dealt_mult_applied_this_skill', False)
+        # 一次性伤害无效化按「技能攻击」计次：一个技能可以有多个 damage block，
+        # 每个 block 都调用 _apply_damage，但同一层保护只应在整个技能结束时扣 1 次。
+        _saved_invuln_consumed = getattr(self, '_invuln_consumed_this_skill', None)
+        self._invuln_consumed_this_skill = set()
+        # 「対象がバフ状態にあった場合」（120039等）は攻撃開始時点の状態で判定する。
+        # 伤害/回避消费会移除目标身上的Evade等buff，不能用结算后的buffs列表反推。
+        _saved_buffs_at_start = getattr(self, '_buffs_at_skill_start', None)
+        self._buffs_at_skill_start = {
+            u.unit_id: {b.buff_id for b in getattr(u, 'buffs', [])}
+            for u in (battlefield.get_all_units() if battlefield else [])
+        }
         try:
             return self._execute_skill_impl(caster, skill_id, battlefield,
                                             skip_cost=skip_cost,
                                             defer_crit_triggers=defer_crit_triggers)
         finally:
+            # hit_limited 已在首个命中时扣减；若该层已耗尽，等本技能全部 block
+            # 结算完再移除，使同一技能后续 block 仍被本次攻击的保护覆盖。
+            for _iu in (battlefield.get_all_units() if battlefield else []):
+                for _ib in list(getattr(_iu, 'buffs', [])):
+                    if (_ib.effect_type == SkillEffectType.DMG_INVULNERABLE.value
+                            and _ib.buff_id in self._invuln_consumed_this_skill
+                            and _ib.hit_limited <= 0):
+                        _linked = [b for b in _iu.buffs
+                                   if b.effect_type == SkillEffectType.HEAL_OVER_TIME.value
+                                   and b.source_skill_id == _ib.source_skill_id
+                                   and b.source_unit_id == _ib.source_unit_id]
+                        for _lb in _linked:
+                            _iu.buffs = [b for b in _iu.buffs if b.buff_id != _lb.buff_id]
+                        _iu.buffs = [b for b in _iu.buffs if b.buff_id != _ib.buff_id]
+                        _log.info("[DMG_INVULNERABLE] %s: buff EXPIRED after skill (hit_limited=0)", _iu.name)
             self._skill_exec_depth -= 1
             self._dealt_mult_applied_this_skill = _saved_dealt_applied
+            if _saved_invuln_consumed is None:
+                self.__dict__.pop('_invuln_consumed_this_skill', None)
+            else:
+                self._invuln_consumed_this_skill = _saved_invuln_consumed
+            if _saved_buffs_at_start is None:
+                self.__dict__.pop('_buffs_at_skill_start', None)
+            else:
+                self._buffs_at_skill_start = _saved_buffs_at_start
 
     def _execute_skill_impl(self, caster: UnitState, skill_id: int,
                       battlefield: BattlefieldState, skip_cost: bool = False,
@@ -1412,7 +1449,7 @@ class SkillService:
                                 "enemy_column_highest_atk", "enemy_column_highest_hp_ratio",
                                 "enemy_column_highest_damage_dealt",
                                 "enemy_column_lowest_mark_count",
-                                "enemy_row_highest_atk", "enemy_row_others",
+                                "enemy_row_highest_atk", "enemy_row_highest_def", "enemy_row_others",
                                 "enemy_row_of_lowest_mark_count",
                                 "enemy_row_lowest_mark_count",
                             }
@@ -2143,10 +2180,16 @@ class SkillService:
                             if u.unit_id not in seen_ids and u.is_alive:
                                 seen_ids.add(u.unit_id)
                                 damaged_units.append(u)
-                    has_buff = any(
-                        any(b for b in u.buffs)
-                        for u in damaged_units
-                    ) if damaged_units else False
+                    # 120039「対象がバフ状態にあった場合」：看本次技能开始前的快照。
+                    # Evade等会被同一次攻击消耗，若读当前buffs会把“曾经有buff”误判为否。
+                    _start_buffs = getattr(self, '_buffs_at_skill_start', None)
+                    if _start_buffs is not None:
+                        has_buff = any(bool(_start_buffs.get(u.unit_id)) for u in damaged_units)
+                    else:
+                        has_buff = any(
+                            any(b for b in u.buffs)
+                            for u in damaged_units
+                        ) if damaged_units else False
                     if not has_buff:
                         _log.info("[SKILL_EXEC] %s: skipping block %d (target_has_buff: no target has buff)",
                                   caster.name, block.block_id)
@@ -2529,7 +2572,16 @@ class SkillService:
                     if target_identifier == "trigger_attacker":
                         trigger_attacker = getattr(self, '_trigger_attacker', None)
                         if trigger_attacker and trigger_attacker.is_alive:
-                            self._block_damage_targets[effect.target_type] = [trigger_attacker]
+                            _ta_flags = getattr(effect, 'flags', {}) or {}
+                            _ta_count = int(_ta_flags.get('target_count', 1) or 1)
+                            _ta_targets = [trigger_attacker]
+                            if _ta_count > 1:
+                                _ta_others = [u for u in battlefield.get_all_units()
+                                              if u.is_alive and u.side != caster.side
+                                              and u.unit_id != trigger_attacker.unit_id]
+                                _ta_others.sort(key=lambda u: self._get_distance_key(caster, u))
+                                _ta_targets.extend(_ta_others[:max(0, _ta_count - 1)])
+                            self._block_damage_targets[effect.target_type] = _ta_targets
                             _log.info("[SKILL_EXEC] %s: using trigger_attacker=%s as damage target (pre-populate)",
                                       caster.name, trigger_attacker.name)
                             continue
@@ -2987,9 +3039,14 @@ class SkillService:
                                   caster.name, best.name, best_spd)
                     elif effect.target_type and "furthest" in effect.target_type and "column_furthest" not in effect.target_type and dmg_targets:
                         # 选择距施法者最远的敌方（基于列参考点的曼哈顿距离）
+                        _furthest_key = (
+                            (lambda u: self._get_farthest_seat_key(caster, u))
+                            if effect_flags_block.get('furthest_seat_priority')
+                            else (lambda u: self._get_farthest_key(caster.position, u))
+                        )
                         best = self.target_service.select_min_with_stealth(
                             dmg_targets,
-                            key_func=lambda u: self._get_farthest_key(caster.position, u),
+                            key_func=_furthest_key,
                             consume=True
                         )
                         dmg_targets = [best] if best else []
@@ -3286,9 +3343,11 @@ class SkillService:
                                   caster.name, anchor_col, [t.name for t in dmg_targets])
                     elif effect.target_type == "enemy_column_highest_hp_ratio" and dmg_targets:
                         # 先找HP割合最高的敌方，然后选其所在的列（S7 サーヴェント 220462 ストリームブレイク）
+                        _hp_en_priority = bool((getattr(effect, 'flags', {}) or {}).get('en_priority'))
                         anchor = self.target_service.select_max_with_stealth(
                             dmg_targets,
                             key_func=lambda u: (int((u.current_hp / u.max_hp) * 10000) / 10000 if u.max_hp > 0 else 0,
+                                                (1 if _hp_en_priority and getattr(u, 'character_type', 0) == 2 else 0),
                                                 -self.target_service._get_sort_key(caster, u)),
                             consume=True
                         )
@@ -3525,6 +3584,14 @@ class SkillService:
                             if debuff.attack_limited > 0 and debuff.buff_id not in self._debuffs_applied_this_skill:
                                 # dmg_dealt_down should be consumed when the unit ATTACKS (not when attacked)
                                 if debuff.effect_type in (SkillEffectType.DEALT_DAMAGE.value,):
+                                    continue
+                                # 属性限定的一次性受击修正只在对应伤害类型真正命中时扣次。
+                                # 例：130126 的「下一次 EN 攻击被伤害增加」不能被纯物理招式消耗。
+                                _limited_element = getattr(debuff, 'damage_element', 0) or 0
+                                if _limited_element not in (0, 2 if getattr(caster, 'character_type', 1) == 2 else 1):
+                                    _log.info("[ATTACK_LIMITED] %s: debuff %s SKIPPED (damage_element=%s, attack_element=%s)",
+                                              unit.name, debuff.effect_type, _limited_element,
+                                              2 if getattr(caster, 'character_type', 1) == 2 else 1)
                                     continue
                                 debuff.attack_limited -= 1
                                 _log.info("[ATTACK_LIMITED] %s: debuff %s attack_limited %d->%d",
@@ -3999,9 +4066,12 @@ class SkillService:
         #   → min_hp_pct=50：HP<=50% は増傷0、HP100% で +max、50%~100% を線形補間
         _hp_scaling_per_target_max = 0.0
         _hp_scaling_min_pct = 0.0
+        _hp_scaling_per_target_inverse = False
         if hp_scaling_flag and isinstance(hp_scaling_flag, dict):
             _hp_scaling_per_target_max = float(hp_scaling_flag.get('max_bonus_pct', 0) or 0)
             _hp_scaling_min_pct = float(hp_scaling_flag.get('min_hp_pct', 0) or 0)
+            _hp_scaling_per_target_inverse = bool(
+                hp_scaling_flag.get('inverse', False) or effect_flags.get('hp_scaling_inverse', False))
 
         # 准备per-target附魔处理：收集ENCHANT_DAMAGE/ADD_DAMAGE/SUB_UNIT/carried_debuff buffs
         # 并初始化 _per_target_enchant_cache（_apply_block_enchant_damage 读取此缓存）
@@ -4027,10 +4097,15 @@ class SkillService:
                     _t = max(0.0, min(1.0, _t))
                 else:
                     _t = max(0.0, min(1.0, _tgt_hp_ratio))
+                # 220357 裂ノ双弾：対象のHPが少ないほど増傷（最大+100%）。
+                # 正向 hp_scaling 是 HP越多越增伤；inverse 用 (1 - HP比例) 线性反转。
+                # 每个目标用自己的、受击前HP比例，互不共用首目标值。
+                if _hp_scaling_per_target_inverse:
+                    _t = 1.0 - _t
                 _per_target_bonus = _t * _hp_scaling_per_target_max
                 dmg_skill_obj.hp_scaling_bonus = _per_target_bonus
-                _log.info("[HP_SCALING_PER_TARGET] %s -> %s: hp=%.1f%% min=%.0f%% t=%.3f max_bonus=%.1f%% bonus=%.1f%%",
-                          caster.name, target.name, _tgt_hp_pct, _hp_scaling_min_pct, _t,
+                _log.info("[HP_SCALING_PER_TARGET] %s -> %s: hp=%.1f%% min=%.0f%% inverse=%s t=%.3f max_bonus=%.1f%% bonus=%.1f%%",
+                          caster.name, target.name, _tgt_hp_pct, _hp_scaling_min_pct, _hp_scaling_per_target_inverse, _t,
                           _hp_scaling_per_target_max, _per_target_bonus)
 
             # per-target ignore_condition: 条件穿防/穿盾只对**满足条件的目标**生效
@@ -4315,6 +4390,14 @@ class SkillService:
             target_identifier = getattr(effect, 'target_identifier', None)
             if trigger_attacker and target_identifier == "trigger_attacker" and trigger_attacker.is_alive:
                 targets = [trigger_attacker]
+                _ta_flags = getattr(effect, 'flags', {}) or {}
+                _ta_count = int(_ta_flags.get('target_count', 1) or 1)
+                if _ta_count > 1:
+                    _ta_others = [u for u in battlefield.get_all_units()
+                                  if u.is_alive and u.side != caster.side
+                                  and u.unit_id != trigger_attacker.unit_id]
+                    _ta_others.sort(key=lambda u: self._get_distance_key(caster, u))
+                    targets.extend(_ta_others[:max(0, _ta_count - 1)])
                 _log.info("[DAMAGE_APPLY] %s: using trigger_attacker=%s as damage target",
                           caster.name, trigger_attacker.name)
             else:
@@ -4487,13 +4570,30 @@ class SkillService:
         if self.trigger_service and not self._recursion_guard and not self._before_attack_triggers_fired:
             self._recursion_guard = True
             self._before_attack_triggers_fired = True  # 同一技能内只触发一次
+            # 每一次新的攻击实例都有独立的防守 simultaneous_limit 名额。
+            # 230349 的追击补刀所占用的是上一次攻击窗口的额度；随后触发的
+            # 130153 是新的攻击，不能让旧额度阻止 230037 替队友代受。
+            # 嵌套的当前攻击内部仍共享本额度（双护卫只一位付费）；返回外层恢复。
+            _outer_sl_quota = getattr(self.trigger_service, '_simultaneous_limit_triggered_in_phase', False)
+            self.trigger_service._simultaneous_limit_triggered_in_phase = False
             try:
                 # 收集所有攻击目标（跨damage效果/block）
                 # 确保before_attack触发器能检查到技能的所有攻击目标，
                 # 而非仅当前damage效果的目标（如enemy_single不含adjacent_enemies的目标）
                 # 优先使用预扫描的cover候选（包含所有block的攻击目标，在技能执行前已扫描完成）
                 pre_scanned = getattr(self, '_pre_scanned_cover_candidates', None)
-                if pre_scanned:
+                _ps_primary = getattr(self, '_primary_target', None)
+                _ps_override_targets = (
+                    getattr(self, '_current_skill_is_ps', False)
+                    and _ps_primary is not None
+                    and any(t.unit_id == _ps_primary.unit_id for t in targets)
+                )
+                if _ps_override_targets:
+                    # 追击/受击后PS的真实伤害目标是触发上下文的 _primary_target；
+                    # 预扫描按普通 enemy_single 选出的候选不一定是本次实际目标。
+                    # 通知目标必须与实际结算目标一致，否则自保PS会扣错队友PP（R8）。
+                    damage_targets = list(targets)
+                elif pre_scanned:
                     damage_targets = [u for u in pre_scanned if u.is_alive]
                 else:
                     damage_targets = targets  # 默认使用当前damage效果的目标
@@ -4612,6 +4712,7 @@ class SkillService:
                 self._execute_trigger_actions_inline(before_any_actions, battlefield, trigger_timing="before_any_attacked")
                 self._execute_trigger_actions_inline(before_as_actions, battlefield, trigger_timing="before_as_attacked")
             finally:
+                self.trigger_service._simultaneous_limit_triggered_in_phase = _outer_sl_quota
                 self._recursion_guard = False
 
     def _apply_damage_handle_overkill_target(
@@ -4763,6 +4864,17 @@ class SkillService:
     def _apply_damage_apply_invulnerable_and_freeze(
         self, target: UnitState, dmg_result, actual_damage: int
     ) -> Tuple[Any, int]:
+        """按保护来源分流：120117的每技能消耗一次 vs 原逐hit阈值保护。"""
+        _bs = [b for b in target.buffs if b.effect_type == SkillEffectType.DMG_INVULNERABLE.value]
+        if (_bs and getattr(_bs[0], 'hit_limited_flags', {}).get('consume_once_per_skill')):
+            return self._apply_damage_apply_invulnerable_and_freeze_per_skill_mode(
+                target, dmg_result, actual_damage)
+        return self._apply_damage_apply_invulnerable_and_freeze_legacy(
+            target, dmg_result, actual_damage)
+
+    def _apply_damage_apply_invulnerable_and_freeze_legacy(
+        self, target: UnitState, dmg_result, actual_damage: int
+    ) -> Tuple[Any, int]:
         """处理 DMG_INVULNERABLE 伤害无效化 + freeze 受击增伤解除。
 
         涵盖原 _apply_damage L2896-L2979 逻辑：
@@ -4889,6 +5001,134 @@ class SkillService:
 
         return dmg_result, actual_damage
 
+
+    def _apply_damage_apply_invulnerable_and_freeze_per_skill_mode(
+        self, target: UnitState, dmg_result, actual_damage: int
+    ) -> Tuple[Any, int]:
+        """处理 DMG_INVULNERABLE 伤害无效化 + freeze 受击增伤解除。
+
+        涵盖原 _apply_damage L2896-L2979 逻辑：
+
+        DMG_INVULNERABLE (伤害无效化):
+        - threshold_pct > 0: 現在HPのX%を超える攻撃のみダメージを無効にする
+        - threshold_pct = 0: 全ての攻撃ダメージを無効にする（攻撃無効化）
+        - 每hit独立判断: hit_dmg > threshold_value 时无效化为1点伤害
+        - hit_limited 递减: 每次 nullify 消耗1次，到0时移除buff（含 linked HOT 同步移除）
+        - 修改 dmg_result (重建 hit_details/hit_crits/hit_evades) 和 actual_damage
+
+        FREEZE (冻结受击增伤):
+        - 目标有 FREEZE debuff 且非完全闪避时: 伤害增加 freeze.value%，解除冻结
+        - 完全闪避时: 不解除冻结（_log.info [FREEZE_KEEP]）
+
+        Args:
+            target: 目标单位（持有 DMG_INVULNERABLE buff 或 FREEZE debuff）
+            dmg_result: 主攻击伤害计算结果
+            actual_damage: 当前伤害值
+
+        Returns:
+            (dmg_result, actual_damage): 可能被修改的伤害结果和伤害值
+        """
+        # dmg_invulnerable: 伤害无效化（实际造成1点伤害）
+        invuln_buffs = [b for b in target.buffs if b.effect_type == SkillEffectType.DMG_INVULNERABLE.value]
+        if invuln_buffs:
+            invuln_buff = invuln_buffs[0]
+            _consumed_this_skill = getattr(self, '_invuln_consumed_this_skill', None)
+            _already_consumed = (_consumed_this_skill is not None
+                                 and invuln_buff.buff_id in _consumed_this_skill)
+            threshold = invuln_buff.threshold_pct
+            if threshold > 0 or invuln_buff.hit_limited > 0 or _already_consumed:
+                threshold_value = int(target.current_hp * threshold) if threshold > 0 else 0
+                nullified_damage = 0
+                new_hit_details = []
+                new_hit_crits = []
+                new_hit_evades = []
+                nullified_this_skill = False
+                for idx, hit_dmg in enumerate(dmg_result.hit_details):
+                    should_nullify = False
+                    if threshold > 0:
+                        # 現在HPのX%を超える攻撃のみダメージを無効にする
+                        should_nullify = hit_dmg > 0 and hit_dmg > threshold_value
+                    else:
+                        # 无阈值模式：所有伤害>0的hit都无效化
+                        should_nullify = hit_dmg > 0
+                    if should_nullify and (invuln_buff.hit_limited > 0 or _already_consumed):
+                        nullified_this_skill = True
+                        nullified_damage += (hit_dmg - 1)  # 差值：原伤害-1
+                        new_hit_details.append(1)  # 伤害无效=1点伤害
+                        # 无效化只改伤害值，不改暴击结果：原hit的暴击判定必须保留。
+                        #
+                        # 依据1（附魔暴击共享，本bug的直接原因）：
+                        #   _process_enchant_damage_for_target 用
+                        #   force_crit = any(target_info["hit_crits"]) 决定附魔/追加/子单位
+                        #   伤害是否暴击（见 project_memory.md「暴击必须共享主攻击」）。
+                        #   此处改写为 False 后，主攻击暴击但被无效化时附魔伤害丢失暴击。
+                        #   实例（step_crit_console_tactical_20261015_130931.txt）：
+                        #   L520 主伤害 464747 crit=True → L521 被无效化为1 →
+                        #   L526 附魔 59477 crit=False（应暴击）。
+                        #
+                        # 依据2（与同类「最低1点伤害」路径保持一致）：
+                        #   _apply_damage_absorb_shields_and_subunits 的最低1点伤害规则、
+                        #   freeze 增伤分支都只改 actual_damage，均不动 hit_crits。
+                        #   无效化把伤害压到1点与它们同类，不应单独改写暴击标记。
+                        #
+                        # 依据3（实战伤害下限不清除暴击标记）：
+                        #   服务端回放 dump/battle_001_narrative.txt 中同为「1 点」的hit，
+                        #   L443 带【Critical·Guarded】而 L1322/L1590/L2261 仅【Guarded】，
+                        #   说明暴击标记与最终伤害值相互独立、由判定时的暴击结果决定。
+                        new_hit_crits.append(dmg_result.hit_crits[idx] if idx < len(dmg_result.hit_crits) else False)
+                        new_hit_evades.append(False)
+                        _log.info("[DMG_INVULNERABLE] %s: hit[%d] %d (hp*%.2f%%) -> 1 damage (nullified)",
+                                  target.name, idx + 1, hit_dmg, threshold * 100)
+                    else:
+                        new_hit_details.append(hit_dmg)
+                        new_hit_crits.append(dmg_result.hit_crits[idx] if idx < len(dmg_result.hit_crits) else False)
+                        new_hit_evades.append(dmg_result.hit_evades[idx] if idx < len(dmg_result.hit_evades) else False)
+                if nullified_damage > 0:
+                    actual_damage -= nullified_damage
+                    dmg_result = DamageResult(
+                        total_damage=actual_damage,
+                        is_critical=dmg_result.is_critical,
+                        attribute_factor=dmg_result.attribute_factor,
+                        hit_details=new_hit_details,
+                        hit_crits=new_hit_crits,
+                        hit_evades=new_hit_evades,
+                        calc_detail=dmg_result.calc_detail,
+                    )
+                    _log.info("[DMG_INVULNERABLE] %s: nullified %d damage (reduced to 1 per hit), remaining=%d",
+                              target.name, nullified_damage, actual_damage)
+                # 120117「攻撃を2回受けるまで」：一次技能攻击（含多段）只消耗一次。
+                # 不能按 hit_details 每段扣一次，否则两段招会把两层保护一次打光。
+                if nullified_this_skill:
+                    if not _already_consumed:
+                        invuln_buff.hit_limited -= 1
+                        if _consumed_this_skill is not None:
+                            _consumed_this_skill.add(invuln_buff.buff_id)
+                        _log.info("[DMG_INVULNERABLE] %s: consumed once for this skill attack, hit_limited=%d",
+                                  target.name, invuln_buff.hit_limited)
+                        if invuln_buff.hit_limited <= 0:
+                            _log.info("[DMG_INVULNERABLE] %s: reached 0, expiration deferred until skill end", target.name)
+
+        # 冻结受击增伤：如果目标有冻结debuff，伤害增加冻结value%，然后解除冻结
+        # 但如果目标完全闪避了所有攻击（miss），则不解除冻结
+        fully_evaded = dmg_result.hit_evades and all(dmg_result.hit_evades)
+        freeze_debuffs = [d for d in target.debuffs if d.effect_type == SkillEffectType.FREEZE.value]
+        if freeze_debuffs and not fully_evaded:
+            freeze_debuff = freeze_debuffs[0]
+            freeze_dmg_up = freeze_debuff.value / 100.0 if freeze_debuff.value else 0.0
+            if freeze_dmg_up > 0:
+                bonus = int(actual_damage * freeze_dmg_up)
+                actual_damage += bonus
+                _log.info("[FREEZE_BREAK] %s: freeze damage up +%.0f%%, damage %d->%d",
+                          target.name, freeze_debuff.value, actual_damage - bonus, actual_damage)
+            # 解除冻结
+            target.debuffs = [d for d in target.debuffs if d.effect_type != SkillEffectType.FREEZE.value]
+            target.is_frozen = False
+            _log.info("[FREEZE_BREAK] %s: freeze removed by damage", target.name)
+        elif freeze_debuffs and fully_evaded:
+            _log.info("[FREEZE_KEEP] %s: attack fully evaded (miss), freeze NOT removed", target.name)
+
+        return dmg_result, actual_damage
+
     def _apply_damage_absorb_shields_and_subunits(
         self, caster: UnitState, target: UnitState, dmg_skill_obj,
         dmg_result, actual_damage: int, battlefield: BattlefieldState
@@ -4923,6 +5163,7 @@ class SkillService:
             - sub_unit_absorbs: 子单位吸收信息列表（供叙事日志使用）
         """
         shield_absorbed = 0
+        en_shield_used = 0
         shield_penetration = 0
         if dmg_skill_obj.ignore_shield:
             shield_penetration = min(dmg_skill_obj.ignore_shield / 100.0, 1.0)
@@ -4937,13 +5178,39 @@ class SkillService:
 
             if is_en_damage and target.en_shield > 0:
                 if shield_portion <= target.en_shield:
+                    en_shield_used = shield_portion
                     shield_absorbed += shield_portion
                     target.en_shield -= shield_portion
                     shield_portion = 0
                 else:
+                    en_shield_used = target.en_shield
                     shield_absorbed += target.en_shield
                     shield_portion -= target.en_shield
                     target.en_shield = 0
+                # 130126「ライブ開始だよ！」：EN盾耗尽时，同一次付与的加攻也消失。
+                # 只处理带 linked_mark、且确实把 EN 盾池打到 0 的盾；剩 1 点盾、
+                # 其他来源的盾/加攻仍各自保留（按 source_skill_id + source_unit_id 配对）。
+                if target.en_shield == 0:
+                    _linked_shields = [
+                        b for b in target.buffs
+                        if b.effect_type in ("shield", "Shield")
+                        and getattr(b, 'damage_element', 0) == 2
+                        and getattr(b, 'linked_buff_id', '')
+                    ]
+                    for _ls in _linked_shields:
+                        _ls_source = (getattr(_ls, 'source_skill_id', None),
+                                      getattr(_ls, 'source_unit_id', None))
+                        _paired = [
+                            b for b in target.buffs
+                            if b is not _ls
+                            and b.effect_type in ("StatusAttack", "atk_up")
+                            and (getattr(b, 'source_skill_id', None),
+                                 getattr(b, 'source_unit_id', None)) == _ls_source
+                        ]
+                        target.buffs = [b for b in target.buffs if b is not _ls and b not in _paired]
+                        for _pb in _paired:
+                            _log.info("[SHIELD_DEPLETED_LINK] %s: removed %s paired with depleted shield %s",
+                                      target.name, _pb.effect_type, _ls.buff_id)
 
             if not is_en_damage and shield_portion > 0 and target.physical_shield > 0:
                 if shield_portion <= target.physical_shield:
@@ -4990,6 +5257,25 @@ class SkillService:
                               target.name, shield_absorbed, _shield_mult, _extra)
                     shield_portion = max(0, shield_portion) + max(0, _extra)
                     shield_absorbed = max(0, shield_absorbed - max(0, _extra))
+
+        # 230011「ぽよぽよプロテクト」等、EN盾を1ヒットだけ防ぐ型：
+        # 実際にEN盾がダメージを吸収したら、残量の有無に関わらず盾を消滅させる。
+        # （実機：154,338盾が92,063吸收後に消滅、HP136は不変）
+        if getattr(caster, 'character_type', 1) == 2 and en_shield_used > 0:
+            _one_hit_en = [b for b in target.buffs
+                           if b.effect_type in ("shield", "Shield")
+                           and getattr(b, 'hit_limited', 0) > 0
+                           and getattr(b, 'damage_element', 0) == 2]
+            # 单一 EN 盾层才按一击池处理；混合属性盾/多层盾不在这里猜测。
+            _all_en_shields = [b for b in target.buffs
+                               if b.effect_type in ("shield", "Shield")
+                               and getattr(b, 'damage_element', 0) == 2]
+            if len(_one_hit_en) == 1 and len(_all_en_shields) == 1:
+                _sb = _one_hit_en[0]
+                target.en_shield = 0
+                target.buffs = [b for b in target.buffs if b.buff_id != _sb.buff_id]
+                _log.info("[HIT_LIMITED_SHIELD] %s: one-hit EN shield consumed after absorbing %d, leftover discarded",
+                          target.name, en_shield_used)
 
         actual_damage = shield_portion + direct_damage
         # 非闪避命中最低1点伤害，可作用于护盾或HP
@@ -6004,7 +6290,15 @@ class SkillService:
                         if dl.direction == "outgoing" and not dl.is_sharing:
                             source_hp_loss = target["hp_before"] - target["hp_after"]
                             # 剩余伤害 = 原始伤害 - 转移伤害
+                            # 转移额与原目标余伤各自向下取整；不能用「总伤害−已取整转移额」
+                            # 反推，否则无限小数部分会全部压到原目标，使其多掉 1 点。
+                            # （55% 分伤：59169 应得 26626 + 32542，而非 26627 + 32542。）
                             remaining_dmg = source_total_dmg - transfer_dmg
+                            if (transfer_dmg == transfer_dmg_total
+                                    and len(per_hit_transfers) == 1
+                                    and not target.get("shield_absorbed")
+                                    and 0 < dl.value < 100):
+                                remaining_dmg = int(source_total_dmg * (100 - dl.value) / 100)
                             # 源目标应该承受的HP损失 = min(剩余伤害, 源目标HP_before)
                             source_expected_hp_loss = min(remaining_dmg, target["hp_before"])
                             # 回退量 = 实际HP损失 - 应该HP损失
@@ -6128,13 +6422,32 @@ class SkillService:
                 reflect_dmg = int(source_total_dmg * coverer.reflect_rate / 100)
                 if reflect_dmg <= 0:
                     continue
+                # 代受后的反伤仍是一次伤害结算：普通护盾先吸收，只有剩余部分进入 HP。
+                # 实机 230224：普通盾 52,101→21,830、HP 不变。这里只承诺普通盾池；
+                # 存在属性盾或带特殊生命周期的盾时维持旧路径，避免误改未验证机制。
+                _blocked = 0
+                _plain_shield = not (caster.physical_shield or caster.en_shield)
+                for _sb in caster.buffs:
+                    if (getattr(_sb, 'sub_unit_hp', 0) > 0
+                            or (_sb.effect_type in ('shield', 'Shield')
+                                and any(getattr(_sb, _f, None) for _f in (
+                                    'attack_limited', 'hit_limited', 'layer_group',
+                                    'remove_when_depleted', 'linked_buff_id',
+                                    'shield_damage_only', 'shield_decay_pct')))):
+                        _plain_shield = False
+                        break
+                if _plain_shield and caster.shield > 0:
+                    _blocked = min(caster.shield, reflect_dmg)
+                    caster.shield -= _blocked
+                    reflect_dmg -= _blocked
                 caster_hp_before = caster.current_hp
-                # 反射伤害不被盾吸收（直接扣HP），也不享受减伤（简化处理）
-                caster.current_hp = max(0, caster.current_hp - reflect_dmg)
+                # 吸收后的余量进入 HP；反伤本身不再吃减伤，也不再被二次反射。
+                if reflect_dmg > 0:
+                    caster.current_hp = max(0, caster.current_hp - reflect_dmg)
                 caster.damage_taken_total += reflect_dmg
                 coverer.damage_dealt_total += reflect_dmg
-                _log.info("[REFLECT_DAMAGE] %s -> %s: reflected %d dmg (%.0f%% of %d [hp:%d+shield:%d]), caster hp %d->%d",
-                          coverer.name, caster.name, reflect_dmg, coverer.reflect_rate,
+                _log.info("[REFLECT_DAMAGE] %s -> %s: reflected %d to HP + %d to shield (%.0f%% of %d [hp:%d+shield:%d]), caster hp %d->%d",
+                          coverer.name, caster.name, reflect_dmg, _blocked, coverer.reflect_rate,
                           source_total_dmg, tgt_info.get("actual_damage", 0), tgt_info.get("shield_absorbed", 0),
                           caster_hp_before, caster.current_hp)
                 # 计分追踪
@@ -6145,7 +6458,7 @@ class SkillService:
                     _scoring_tracker.record_damage(
                         source_id=coverer.unit_id, source_name=coverer.name, source_side=_coverer_side,
                         target_id=caster.unit_id, target_name=caster.name, target_side=_caster_side,
-                        actual_damage=reflect_dmg, shield_absorbed=0,
+                        actual_damage=reflect_dmg, shield_absorbed=_blocked,
                         overflow=reflect_dmg if _caster_side == "enemy" else 0,
                     )
                 reflect_transfers.append({
@@ -6154,6 +6467,7 @@ class SkillService:
                     "attacker_id": caster.unit_id,
                     "attacker_name": caster.name,
                     "reflect_dmg": reflect_dmg,
+                    "shield_absorbed": _blocked,
                     "hp_before": caster_hp_before,
                     "hp_after": caster.current_hp,
                     "max_hp": caster.max_hp,
@@ -7752,6 +8066,11 @@ class SkillService:
                     targets = [allies[0]]
                     _log.info("[HEAL] %s: nearest_attacked_ally -> %s (among %d)",
                               caster.name, targets[0].name, len(allies))
+                else:
+                    # 230012: 实际受伤者全部阵亡时没有可治目标，不能保留默认选人
+                    # （默认 select_targets 会选到未受伤的原目标/其他友方，造成凭空治疗）。
+                    _log.info("[HEAL] %s: all actually damaged allies are dead, skip heal", caster.name)
+                    return None
             elif getattr(self, '_primary_target', None):
                 primary = self._primary_target
                 if primary and primary.is_alive:
@@ -9325,6 +9644,9 @@ class SkillService:
                 from src.entities_v2.enums import Position as _Pos
                 ref_pos = ref_ally.position
                 is_front = 'FRONT' in ref_pos.name
+                # 只有前序block确实直疗了anchor才从HoT集合中排除该人；
+                # 120016等纯HoT技能没有直疗，整个行/列都保留。
+                _healed_direct_ids = {t.unit_id for t in getattr(self, '_last_heal_targets', [])}
                 if effect.target_type == 'ally_row':
                     # Same row (front/back)
                     if caster.side == _Side3.ALLY:
@@ -9339,9 +9661,12 @@ class SkillService:
                         } if is_front else {
                             _Pos.ENEMY_LEFT_BACK, _Pos.ENEMY_CENTER_BACK, _Pos.ENEMY_RIGHT_BACK
                         }
-                    row_allies = [u for u in all_allies if u.position in row_positions]
+                    row_allies = [u for u in all_allies
+                                  if u.position in row_positions
+                                  and (u.unit_id not in _healed_direct_ids or
+                                       u.unit_id != getattr(ref_ally, 'unit_id', None))]
+                    targets = row_allies
                     if row_allies:
-                        targets = row_allies
                         _log.info("[AURA_APPLY] %s: lowest_hp_row_only -> row=%s targets=%s (ref=%s hp_pct=%.1f%%)",
                                   caster.name, "front" if is_front else "back",
                                   [t.name for t in targets], ref_ally.name,
@@ -9353,9 +9678,13 @@ class SkillService:
                     for pos in _POS_RC:
                         if _POS_RC[pos][1] == col_index:
                             col_positions.add(pos)
-                    col_allies = [u for u in all_allies if u.position in col_positions]
+                    col_allies = [u for u in all_allies
+                                  if u.position in col_positions
+                                  and (u.unit_id not in _healed_direct_ids or
+                                       u.unit_id != getattr(ref_ally, 'unit_id', None))]
+                    # 孤列无其他人时不回退全体，X只给空集合。
+                    targets = col_allies
                     if col_allies:
-                        targets = col_allies
                         _log.info("[AURA_APPLY] %s: lowest_hp_row_only (column) -> col=%d targets=%s (ref=%s hp_pct=%.1f%%)",
                                   caster.name, col_index,
                                   [t.name for t in targets], ref_ally.name,
@@ -9428,6 +9757,31 @@ class SkillService:
             else:
                 targets = []
                 _log.info("[AURA_APPLY] %s: healed_target -> no heal target recorded, skip", caster.name)
+        # include_triggered_by: 触发上下文目标（被弹友方等）必须包含在目标集合内，
+        # 再按 target_count 补足其余友方（230563 星明の誓い「対象の味方を含む味方3体」）。
+        # 其余目标沿用 aura 目标排序（距施法者最近优先）。
+        if effect_flags_aura.get('include_triggered_by'):
+            _it_primary = getattr(self, '_primary_target', None)
+            if (_it_primary is not None and _it_primary.is_alive
+                    and _it_primary.side == caster.side):
+                _it_team = (battlefield.friend_team if caster.side == Side.ALLY
+                            else battlefield.enemy_team)
+                _it_rest = [u for u in _it_team
+                            if u.is_alive and u.unit_id != _it_primary.unit_id]
+                _it_rest.sort(key=lambda u: self.target_service._get_sort_key(caster, u))
+                _it_existing = [u for u in targets
+                                if u.is_alive and u.unit_id != _it_primary.unit_id]
+                _it_merged = [_it_primary]
+                _it_seen = {_it_primary.unit_id}
+                for _it_u in _it_existing + _it_rest:
+                    if _it_u.unit_id not in _it_seen:
+                        _it_seen.add(_it_u.unit_id)
+                        _it_merged.append(_it_u)
+                targets = _it_merged
+                _log.info("[AURA_APPLY] %s: include_triggered_by -> %s",
+                          caster.name, [t.name for t in targets])
+            else:
+                _log.info("[AURA_APPLY] %s: include_triggered_by primary unavailable", caster.name)
         aura_target_count = effect_flags_aura.get('target_count')
         if aura_target_count is not None and aura_target_count > 0 and len(targets) > aura_target_count:
             targets = targets[:aura_target_count]
@@ -10113,6 +10467,10 @@ class SkillService:
         _splash_flag = effect_flags_aura.get('splash_to_adjacent') if effect_flags_aura else None
         if _splash_flag:
             _hlf['splash_to_adjacent'] = True
+        if effect_flags_aura and effect_flags_aura.get('consume_once_per_skill'):
+            # dmg_invulnerable 的「每技能只消耗1次」是显式opt-in（120117）；
+            # 其他阈值型保护仍为逐hit消耗 (hit_limited)。
+            _hlf['consume_once_per_skill'] = True
 
         # === BuffState 创建 ===
         _eff_value_tag = getattr(effect, 'value_tag', None)
@@ -10494,6 +10852,58 @@ class SkillService:
                 _log.info("[DAMAGE_LINK] %s -> %s: bidirectional link applied (value=%.0f%%, duration=%d, type=%s, unremovable=%s)",
                           target.name, partner.name, value, duration, duration_type or "permanent", unremovable)
 
+        elif link_mode == "to_anchor":
+            # 230569 つながる守り: targets[0] = 集約先（最もHPの多い味方）、
+            # 以降の targets が受けたダメージの value% を anchor に転送する。
+            if len(targets) < 2:
+                _log.info("[DAMAGE_LINK] %s: to_anchor needs >=2 targets, skip", caster.name)
+                return None
+            anchor = targets[0]
+            for src in targets[1:]:
+                if src.unit_id == anchor.unit_id:
+                    continue
+                link_id = str(uuid.uuid4())
+                entry_out = DamageLinkEntry(
+                    link_id=link_id,
+                    partner_unit_id=anchor.unit_id,
+                    value=float(value),
+                    source_skill_id=self._current_skill_id,
+                    source_unit_id=caster.unit_id,
+                    direction="outgoing",
+                    is_unremovable=unremovable,
+                    is_sharing=is_sharing,
+                    duration=duration,
+                    duration_type=duration_type,
+                    just_applied=True,
+                    linked_buff_id=_dl_linked_buff_id,
+                )
+                src.damage_links.append(entry_out)
+                entry_in = DamageLinkEntry(
+                    link_id=link_id,
+                    partner_unit_id=src.unit_id,
+                    value=float(value),
+                    source_skill_id=self._current_skill_id,
+                    source_unit_id=caster.unit_id,
+                    direction="incoming",
+                    is_unremovable=unremovable,
+                    is_sharing=is_sharing,
+                    duration=duration,
+                    duration_type=duration_type,
+                    just_applied=True,
+                    linked_buff_id=_dl_linked_buff_id,
+                )
+                anchor.damage_links.append(entry_in)
+                applied.append({
+                    "target_id": src.unit_id,
+                    "target_name": src.name,
+                    "partner_id": anchor.unit_id,
+                    "partner_name": anchor.name,
+                    "direction": "outgoing",
+                    "value": float(value),
+                })
+                _log.info("[DAMAGE_LINK] %s -> %s: to_anchor link applied (value=%.0f%%, duration=%d, type=%s, unremovable=%s)",
+                          src.name, anchor.name, value, duration, duration_type or "permanent", unremovable)
+
         elif link_mode == "to_primary_target":
             # 110071: caster (outgoing) -> primary_target (incoming)
             # targets = [caster, primary_target]
@@ -10608,6 +11018,33 @@ class SkillService:
         """解析damage_link效果的目标列表（复用_apply_aura的目标选择逻辑）"""
         target_type = effect.target_type
         _dl_flags = getattr(effect, 'flags', {}) or {}
+
+        if target_type == "link_anchor_highest_hp":
+            # 230569 つながる守り: 「最もHPの多い味方」を集約先に、自身と
+            # 「最もHPの少ない味方」が受けたダメージを転送するリンクを張る。
+            _la_team = (battlefield.friend_team if caster.side == Side.ALLY
+                        else battlefield.enemy_team)
+            _la_alive = [u for u in _la_team if u.is_alive]
+            if not _la_alive:
+                return []
+            _la_anchor = sorted(
+                _la_alive,
+                key=lambda u: (-u.current_hp, self.target_service._get_sort_key(caster, u)),
+            )[0]
+            _la_lowest = sorted(
+                _la_alive,
+                key=lambda u: (u.current_hp, self.target_service._get_sort_key(caster, u)),
+            )[0]
+            _la_result = []
+            _la_seen = set()
+            for _la_u in (_la_anchor, caster, _la_lowest):
+                if (_la_u is not None and _la_u.is_alive
+                        and _la_u.unit_id not in _la_seen):
+                    _la_seen.add(_la_u.unit_id)
+                    _la_result.append(_la_u)
+            _log.info("[DAMAGE_LINK] %s: link_anchor_highest_hp anchor=%s self=%s lowest=%s",
+                      caster.name, _la_anchor.name, caster.name, _la_lowest.name)
+            return _la_result
 
         # 153301 AS2 120189: 「シャイ属性を優先して最もHP割合が低い他の味方単体」と自身の間にリンク
         # to_caster 模式下 targets 中不含施法者（施法者本身跳过 outgoing），
@@ -11395,6 +11832,26 @@ class SkillService:
             else:
                 _log.info("[REMOVE_BUFF] %s: crit_target unavailable, no targets", caster.name)
                 return None
+        elif getattr(effect, 'target_identifier', None) == "trigger_attacker":
+            # 反応型PSで「攻撃してくる敵単体のバフを解除」（230566 押し寄せ止め）
+            # 通常索敵へフォールバックすると無関係な最寄り敵を解除してしまうため、
+            # trigger_attacker が敵として生存している場合のみ対象にする。
+            _ta = getattr(self, '_trigger_attacker', None)
+            if _ta is not None and _ta.is_alive and _ta.side != caster.side:
+                targets = [_ta]
+                _log.info("[REMOVE_BUFF] %s: trigger_attacker -> %s", caster.name, _ta.name)
+            else:
+                targets = []
+                _log.info("[REMOVE_BUFF] %s: trigger_attacker unavailable, no targets", caster.name)
+        elif getattr(effect, 'target_identifier', None) == "triggered_by":
+            # 触发器上下文目标（被攻击/累计伤害的友方等）
+            _tb = getattr(self, '_primary_target', None)
+            if _tb is not None and _tb.is_alive:
+                targets = [_tb]
+                _log.info("[REMOVE_BUFF] %s: triggered_by -> %s", caster.name, _tb.name)
+            else:
+                targets = []
+                _log.info("[REMOVE_BUFF] %s: triggered_by unavailable, no targets", caster.name)
         else:
             # 特殊索敌类型（lowest_mark_count/highest_atk/furthest等）必须用
             # ALL_PAWNS 取全部候选再后过滤，否则 ONE_PAWN 会先选最近敌方，
@@ -11809,18 +12266,50 @@ class SkillService:
 
         total_heal_value = int(total_damage * percent / 100)
 
-        target_skill_obj = type('obj', (object,), {
-            'display_target_type': self._resolve_target_type(effect.target_type),
-            'display_target_range': self._resolve_target_range(effect.target_type),
-            'display_target_priority': None,
-            'target_type_name': effect.target_type,
-        })()
-        targets = self.target_service.select_targets(target_skill_obj, caster, battlefield)
-        alive_targets = [t for t in targets if t.is_alive]
+        if shbd_flags.get('lowest_hp_priority'):
+            # 230533 癒し打ち: 「HP割合の低い順に味方2体」。
+            # 既存の ally_single_lowest_hp_x2 は残りHP絶対値順のため、
+            # flags指定時はHP割合（万分位截断）昇順→距離の順で選び直す。
+            _sh_team = (battlefield.friend_team if caster.side == Side.ALLY
+                        else battlefield.enemy_team)
+            _sh_alive = [u for u in _sh_team if u.is_alive]
+            _sh_alive.sort(key=lambda u: (
+                int((u.current_hp / u.max_hp) * 10000) / 10000 if u.max_hp > 0 else 0,
+                self.target_service._get_sort_key(caster, u),
+            ))
+            _sh_count = int(shbd_flags.get('target_count') or 0)
+            alive_targets = _sh_alive[:_sh_count] if _sh_count > 0 else _sh_alive
+            _log.info("[SPLIT_HEAL_BY_DAMAGE] %s: lowest_hp_ratio targets -> %s",
+                      caster.name, [(t.name, t.current_hp / max(t.max_hp, 1)) for t in alive_targets])
+        else:
+            target_skill_obj = type('obj', (object,), {
+                'display_target_type': self._resolve_target_type(effect.target_type),
+                'display_target_range': self._resolve_target_range(effect.target_type),
+                'display_target_priority': None,
+                'target_type_name': effect.target_type,
+            })()
+            targets = self.target_service.select_targets(target_skill_obj, caster, battlefield)
+            alive_targets = [t for t in targets if t.is_alive]
+        # 130204「祝福」：伤害转治疗只均分给持有指定命名状态的友方。
+        # 未持有该状态者不得仅因是 ally_all 就分到治疗；池为空时均分总额作废。
+        _target_status_name = str(shbd_flags.get('target_status_name') or '')
+        if _target_status_name:
+            def _has_named_status(u):
+                for b in list(getattr(u, 'buffs', []) or []) + list(getattr(u, 'debuffs', []) or []):
+                    if str(getattr(b, 'effect_type', '') or '') == _target_status_name:
+                        return True
+                    if str(getattr(b, 'name', '') or '') == _target_status_name:
+                        return True
+                return False
+            alive_targets = [u for u in alive_targets if _has_named_status(u)]
+            _log.info("[SPLIT_HEAL_BY_DAMAGE] %s: target_status_name=%s -> %s",
+                      caster.name, _target_status_name, [u.name for u in alive_targets])
         if not alive_targets:
             _log.info("[SPLIT_HEAL_BY_DAMAGE] %s: no alive targets", caster.name)
             return {"effect_type": "split_heal_by_damage", "target_count": 0, "total_heal": 0,
-                    "details": [], "heals": [], "heal_link_transfers": []}
+                    "details": [], "heals": [], "heal_link_transfers": [],
+                    "source_block_id": source_block_id, "source_damage_total": total_damage,
+                    "percent": percent}
 
         per_target = total_heal_value // len(alive_targets) if split else total_heal_value
         details = []
@@ -12872,6 +13361,7 @@ class SkillService:
                  "enemy_row_of_lowest_def",
                  "enemy_single_lowest_def_x2",
                  "enemy_row_highest_atk",
+                 "enemy_row_highest_def",
                  "enemy_row_others",
                  "enemy_back_center_single",
                  "enemy_all_exclude_primary",
@@ -12930,6 +13420,7 @@ class SkillService:
                  "enemy_row_of_lowest_def",
                  "enemy_row_of_lowest_mark_count",
                  "enemy_row_highest_atk",
+                 "enemy_row_highest_def",
                  "enemy_row_others",
                  "attacker_row"):
             return DisplayTargetRange.LINE.value
@@ -13019,9 +13510,14 @@ class SkillService:
             )
             dmg_targets = [best] if best else []
         elif target_type and "furthest" in target_type and "column_furthest" not in target_type:
+            _furthest_key = (
+                (lambda u: self._get_farthest_seat_key(caster, u))
+                if (effect_flags or {}).get('furthest_seat_priority')
+                else (lambda u: self._get_farthest_key(caster.position, u))
+            )
             best = self.target_service.select_min_with_stealth(
                 dmg_targets,
-                key_func=lambda u: self._get_farthest_key(caster.position, u),
+                key_func=_furthest_key,
                 consume=consume_stealth
             )
             dmg_targets = [best] if best else []
@@ -13232,9 +13728,11 @@ class SkillService:
             dmg_targets = [best] if best else []
         elif target_type == "enemy_column_highest_hp_ratio":
             # 先找HP割合最高的敌方，然后选其所在的列（S7 220462 ストリームブレイク）
+            _hp_en_priority = bool((effect_flags or {}).get('en_priority'))
             anchor = self.target_service.select_max_with_stealth(
                 dmg_targets,
                 key_func=lambda u: (int((u.current_hp / u.max_hp) * 10000) / 10000 if u.max_hp > 0 else 0,
+                                    (1 if _hp_en_priority and getattr(u, 'character_type', 0) == 2 else 0),
                                     -self.target_service._get_sort_key(caster, u)),
                 consume=consume_stealth
             )
@@ -13272,6 +13770,10 @@ class SkillService:
         tr, tc = _POS_RC[unit.position]
         dist_sq = (tr - 0) ** 2 + (tc - cc) ** 2
         return (-dist_sq, tr, tc)
+
+    def _get_farthest_seat_key(self, caster: UnitState, unit: UnitState):
+        """220241 等显式启用座位优先级的技能使用统一 TargetService 最远键。"""
+        return self.target_service._get_farthest_key(caster, unit)
 
     def _is_element_advantage_vs(self, caster: UnitState, target: UnitState) -> bool:
         """「自身が対象に対して有利属性」判定（双属性対応）。
@@ -14586,7 +15088,20 @@ class SkillService:
     def _apply_remove_shield(self, caster: UnitState, effect, battlefield: BattlefieldState) -> Optional[Dict]:
         """移除目标所有护盾buff和shield值（天崩等技能）"""
         rs_target_type = getattr(effect, 'target_type', 'enemy_single')
-        if self.target_service:
+        if getattr(effect, 'target_identifier', None) == 'trigger_attacker':
+            # 230381「裂ノ破盾」：自身被攻击前，移除实际来袭者的全部盾。
+            # 不能用普通 enemy_single 重新选最近敌，否则来袭者不是最近敌时
+            # 会清错人的盾并放过攻击者（C11）。
+            _rs_attacker = getattr(self, '_trigger_attacker', None)
+            if (_rs_attacker is not None and _rs_attacker.is_alive
+                    and _rs_attacker.side != caster.side):
+                targets = [_rs_attacker]
+                _log.info("[REMOVE_SHIELD] %s: trigger_attacker -> %s",
+                          caster.name, _rs_attacker.name)
+            else:
+                targets = []
+                _log.info("[REMOVE_SHIELD] %s: trigger_attacker unavailable, no targets", caster.name)
+        elif self.target_service:
             cached_targets = getattr(self, '_block_damage_targets', None)
             if cached_targets is not None and isinstance(cached_targets, dict) and rs_target_type in cached_targets:
                 targets = list(cached_targets[rs_target_type])
@@ -14877,11 +15392,21 @@ class SkillService:
         # 检测真AoE：攻击目标覆盖了所有存活友方（除caster外）
         from src.entities_v2.enums import Side as _SideCover
         ally_team = battlefield.friend_team if caster.side == _SideCover.ALLY else battlefield.enemy_team
-        all_alive_allies_excl_caster = [u for u in ally_team
-                                         if u.unit_id != caster.unit_id and u.is_alive]
         covered_ids = {t.unit_id for t in covered_candidates}
-        is_true_aoe = len(covered_candidates) >= len(all_alive_allies_excl_caster) and \
-            all(u.unit_id in covered_ids for u in all_alive_allies_excl_caster)
+        # 只在「本次攻击实际涉及的排」内判断是否整排覆盖。旧实现把未受击的后排
+        # 也拿来比较，导致 220333 打前排时，存活的后排把攻击误判为非全体，
+        # 代受锚点从实机的左前变成距右前最近的中前（VP15）。
+        _target_rows = set()
+        for _t in candidates:
+            if getattr(_t, 'is_alive', False) and _t is not caster:
+                _target_rows.add('FRONT' if self.target_service._is_front_row(_t) else 'BACK')
+        _eligible_in_rows = [
+            u for u in ally_team
+            if u.unit_id != caster.unit_id and u.is_alive
+            and ('FRONT' if self.target_service._is_front_row(u) else 'BACK') in _target_rows
+        ]
+        is_true_aoe = bool(_target_rows) and len(covered_candidates) >= len(_eligible_in_rows) and \
+            all(u.unit_id in covered_ids for u in _eligible_in_rows)
 
         from src.entities_v2.enums import Position as _Pos
         # 位置编号优先级（左前=1 > 中前=2 > 右前=3 > 左后=4 > 中后=5 > 右后=6）

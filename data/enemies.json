@@ -393554,5 +393554,164 @@
       "230547": 10,
       "230548": 10
     }
+  },
+  "174150563": {
+    "enemy_id": 174150563,
+    "name": "ガルドシェル",
+    "asset_id": "e174100",
+    "hp": 359833,
+    "attack": 911,
+    "defense": 447,
+    "speed": 555,
+    "hp_grade": 4,
+    "attack_grade": 5,
+    "defense_grade": 3,
+    "speed_grade": 4,
+    "critical_rate": 0.20000000298023224,
+    "critical_rate_grade": 3,
+    "attribute": 5,
+    "type": 1,
+    "role_type": 5,
+    "rarity": 9,
+    "skill_ids": [
+      220530,
+      220531,
+      230566,
+      230567
+    ],
+    "skill_levels": {
+      "220530": 10,
+      "220531": 10,
+      "230566": 10,
+      "230567": 10
+    }
+  },
+  "173141663": {
+    "enemy_id": 173141663,
+    "name": "グランガルドン",
+    "asset_id": "e173104",
+    "hp": 4541682,
+    "attack": 794,
+    "defense": 771,
+    "speed": 314,
+    "hp_grade": 5,
+    "attack_grade": 4,
+    "defense_grade": 5,
+    "speed_grade": 2,
+    "critical_rate": 0.20000000298023224,
+    "critical_rate_grade": 3,
+    "attribute": 4,
+    "type": 1,
+    "role_type": 3,
+    "rarity": 9,
+    "skill_ids": [
+      210157,
+      220528,
+      220529,
+      230564,
+      230565
+    ],
+    "skill_levels": {
+      "210157": 10,
+      "220528": 10,
+      "220529": 10,
+      "230564": 10,
+      "230565": 10
+    }
+  },
+  "151110363": {
+    "enemy_id": 151110363,
+    "name": "プラネノ",
+    "asset_id": "e151101",
+    "hp": 407332,
+    "attack": 647,
+    "defense": 305,
+    "speed": 386,
+    "hp_grade": 4,
+    "attack_grade": 3,
+    "defense_grade": 2,
+    "speed_grade": 2,
+    "critical_rate": 0.20000000298023224,
+    "critical_rate_grade": 3,
+    "attribute": 1,
+    "type": 2,
+    "role_type": 4,
+    "rarity": 9,
+    "skill_ids": [
+      220267,
+      220268,
+      230275,
+      230563
+    ],
+    "skill_levels": {
+      "220267": 10,
+      "220268": 10,
+      "230275": 10,
+      "230563": 10
+    }
+  },
+  "174260563": {
+    "enemy_id": 174260563,
+    "name": "ガルドホーン",
+    "asset_id": "e174200",
+    "hp": 362433,
+    "attack": 911,
+    "defense": 447,
+    "speed": 555,
+    "hp_grade": 4,
+    "attack_grade": 5,
+    "defense_grade": 3,
+    "speed_grade": 4,
+    "critical_rate": 0.20000000298023224,
+    "critical_rate_grade": 3,
+    "attribute": 6,
+    "type": 1,
+    "role_type": 4,
+    "rarity": 9,
+    "skill_ids": [
+      220532,
+      220533,
+      230568,
+      230569
+    ],
+    "skill_levels": {
+      "220532": 10,
+      "220533": 10,
+      "230568": 10,
+      "230569": 10
+    }
+  },
+  "512431": {
+    "enemy_id": 512431,
+    "name": "ドロテア・カークランド",
+    "asset_id": "121302",
+    "hp": 368016,
+    "attack": 39066,
+    "defense": 20407,
+    "speed": 679,
+    "hp_grade": 4,
+    "attack_grade": 4,
+    "defense_grade": 3,
+    "speed_grade": 3,
+    "critical_rate": 0.15000000596046448,
+    "critical_rate_grade": 3,
+    "attribute": 4,
+    "type": 2,
+    "role_type": 2,
+    "rarity": 9,
+    "skill_ids": [
+      210053,
+      220228,
+      220229,
+      230232,
+      230233
+    ],
+    "skill_levels": {
+      "210053": 15,
+      "220228": 15,
+      "220229": 15,
+      "230232": 15,
+      "230233": 15
+    }
   }
 }

@@ -87,6 +87,8 @@ class BattleFlowController:
         self.resource_service = ResourceService()
         self.target_service = TargetService()
         self.damage_service = DamageService()
+        # 目标选择需要读取有效防御（含增减益）来定位「最高防御敌人所在横排」。
+        self.target_service.damage_service = self.damage_service
         self.aura_service = AuraService()
         self.status_service = StatusService()
 
@@ -631,6 +633,11 @@ class BattleFlowController:
         return False
 
     def _execute_unit_action(self, unit: UnitState, turn: int) -> None:
+        # 行动轴在轮初生成；若该单位排队期间已因DOT/反击等阵亡，不得再执行
+        # 回合开始的HoT/DOT结算或行动。否则死者还会被回血/继续耗状态。
+        if not unit.is_alive:
+            _log.info("[ACT] %s is dead before its action starts, skip", unit.name)
+            return
         self.battlefield.round_number += 1
 
         # 同時発動制限新机制：单位行动开始时重置全局标志位（AS执行前阶段开始）
@@ -795,9 +802,10 @@ class BattleFlowController:
                 and getattr(unit, 'character_id', 0) == _MAGOKORO_CHAR_ID):
             self._track_magokoro_as2_targets(skill_result, unit)
 
-        # Guard cleanup: AS技能执行完毕后立即清理由该攻击者触发的Guard buff
-        # Guard效果只在触发它的那次技能攻击中生效，后续PS技能不应享受Guard减伤
-        self._cleanup_guard_buffs(unit)
+        # 同一行动内的 post-AS 追击（130184等）仍属于本次已付费代受的攻击行动：
+        # 实机 VP09/R6 两次伤害均继续由同一代受者承受，因此不能在AS主结算后
+        # 立即清掉 cover/guard。统一延后到本行动结束的 _cleanup_guard_buffs(...,
+        # action_ended=True)；单次独立 PS 的清理点保持不变。
 
         # 充能技能检测：如果AS技能的Features包含RequiresCharging(32)，触发on_ally_charge_use
         # 注意：蓄力技能已在上方提前处理，此处保留用于非蓄力的充能检测
@@ -1096,29 +1104,38 @@ class BattleFlowController:
             if self.narrative:
                 self.narrative.death(self._get_display_name(u))
             u.is_death_notified = True
-            # 查找DOT的施法者作为击杀者
-            dot_source_id = None
-            for debuff in u.debuffs:
-                if debuff.effect_type in (
-                    SkillEffectType.CONFLAGRATION.value,
-                    SkillEffectType.POISON.value,
-                    SkillEffectType.ACTION_DAMAGE.value,
-                ):
-                    dot_source_id = debuff.source_unit_id
-                    break
-            killer = next((x for x in self.battlefield.get_all_units()
-                           if x.unit_id == dot_source_id), None) if dot_source_id else None
-            if killer:
-                kill_actions = self.trigger_service.trigger_pawn_killed(killer, self.battlefield)
-                self._execute_trigger_actions(kill_actions, killer)
-                any_kill_actions = self.trigger_service.trigger_pawn_any_kill(killer, self.battlefield)
-                self._execute_trigger_actions(any_kill_actions, killer)
+            # 炎上/毒/行动时伤害的付与者是持续伤害来源，但不是一个刚完成
+            # 直接击杀的技能施放者。实机 120025 炎上致死时 130033 不发动；
+            # 后来直接击杀才获得奖励。因此这里只做死亡通知/清理/复活钩子，
+            # 不向 DoT 付与者派发 PAWN_KILLED / PAWN_ANY_KILL 奖励。
+            _log.info("[DOT_DEATH] %s: death from DoT, no direct-kill trigger reward", u.name)
         # 付与者死亡清理（必须早于复活钩子：复活=视为倒下）
         self._remove_caster_death_effects(dot_killed)
+        self._cleanup_self_statuses_on_death(dot_killed)
         # 允许子类（如战术演习）在此执行复活等逻辑
         self._on_deaths_resolved(dot_killed)
         if self.narrative:
             self._on_death_narrative_complete(dot_killed)
+
+    def _cleanup_self_statuses_on_death(self, newly_dead: list) -> None:
+        """阵亡者的自身状态随退场移除（保留不可解除与回忆卡自带层）。"""
+        for _dead in newly_dead:
+            if _dead.is_alive:
+                continue
+            _kept_buffs = [b for b in _dead.buffs
+                           if getattr(b, 'is_memory_buff', False)
+                           or getattr(b, 'unremovable', False)]
+            _kept_debuffs = [d for d in _dead.debuffs
+                             if getattr(d, 'is_memory_buff', False)
+                             or getattr(d, 'unremovable', False)]
+            if len(_kept_buffs) != len(_dead.buffs) or len(_kept_debuffs) != len(_dead.debuffs):
+                _log.info("[DEATH_CLEANUP] %s: removed %d buffs / %d debuffs on death",
+                          _dead.name, len(_dead.buffs) - len(_kept_buffs),
+                          len(_dead.debuffs) - len(_kept_debuffs))
+            _dead.buffs = _kept_buffs
+            _dead.debuffs = _kept_debuffs
+            _dead.is_stunned = False
+            _dead.is_frozen = False
 
     def _start_charging(
         self,
@@ -4982,6 +4999,22 @@ class BattleFlowController:
         is_debuff = not is_buff
         final_value = abs(value)
 
+        # 固定值最大HP上昇の回忆卡（400055「味方全体のHPを300上昇」等）：
+        # 文字与400206实机都是「最大HP+当前HP」同步上升。BuffState 仍保留为
+        # 回忆卡来源记录，但实际增量直接落到 UnitState.max_hp/current_hp；
+        # BuffState.max_hp_applied_to_base=True 令动态属性计算跳过这一层，防重复。
+        _fixed_perm_maxhp = (
+            effect_type == SkillEffectType.STATUS_MAX_HP.value
+            and bool(is_buff) and value_tag == 1 and duration < 0
+            and final_value > 0 and not is_debuff
+        )
+        if _fixed_perm_maxhp and any(
+                b.source_skill_id == skill_id and getattr(b, 'max_hp_applied_to_base', False)
+                for b in target_unit.buffs):
+            _log.info("[MEMORY]       %s: fixed max HP already applied (source skill=%d), skip duplicate",
+                      target_unit.name, skill_id)
+            return
+
         buff = BuffState(
             buff_id=f"memory_{skill_id}_{target_unit.unit_id}",
             name=skill_name,
@@ -5005,9 +5038,24 @@ class BattleFlowController:
             hit_limited=int(effect.get("hit_limited", 0) or 0),
             # 解除不可（「解除不可」类 buff，如履历里的 mark 联动）
             unremovable=bool(effect.get("unremovable", False)),
+            max_hp_applied_to_base=_fixed_perm_maxhp,
         )
 
         success = self.aura_service.add_aura(target_unit, buff)
+
+        if success and _fixed_perm_maxhp:
+            _delta = int(abs(final_value))
+            _old_max = target_unit.max_hp
+            _old_hp = target_unit.current_hp
+            target_unit.max_hp += _delta
+            target_unit.current_hp = min(target_unit.max_hp, target_unit.current_hp + _delta)
+            _log.info("[MEMORY]       max_hp: %s -> %s maxHP %d->%d (+%d), HP %d->%d",
+                      card_name, target_unit.name, _old_max, target_unit.max_hp, _delta,
+                      _old_hp, target_unit.current_hp)
+            if self.narrative:
+                self.narrative.memory_effect(
+                    card_name, self._get_display_name(target_unit),
+                    f"最大HP+{_delta} HP {_old_hp}→{target_unit.current_hp}")
 
         # StatusMaxAp（最大AP修正）：除创建 buff 外，还需让本回合的额外AP立即可用。
         # 原因：回合流程中 AP 恢复（_restore_ap_pp_for_all）发生在回忆卡触发**之前**，
