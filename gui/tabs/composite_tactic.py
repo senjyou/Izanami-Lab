@@ -132,30 +132,6 @@ class CompositeTacticExerciseTab(BattleTabMixin, ttk.Frame):
         from gui.widgets.formation_card import load_portrait
         return load_portrait(cid, crop=False)
 
-    def _open_char_picker(self, slot_idx, is_enemy: bool = False):
-        """打开角色选择弹窗（使用当前队伍的槽位）。"""
-        dialog = CharacterPickerDialog(self, self.app, title="选择角色")
-        self.wait_window(dialog)
-        if dialog.result is not None:
-            team_idx = self._current_team_index
-            self._set_slot_char(self._teams_slots[team_idx][slot_idx], dialog.result)
-            self._refresh_team_list()
-
-    def _open_mem_picker(self, slot_idx, is_enemy: bool = False):
-        """打开回忆卡选择弹窗（使用当前队伍的回忆卡槽位）。"""
-        team_idx = self._current_team_index
-        exclude = set()
-        for s in self._teams_mem_slots[team_idx]:
-            if s["mid"] is not None:
-                exclude.add(s["mid"])
-        current_mid = self._teams_mem_slots[team_idx][slot_idx]["mid"]
-        exclude.discard(current_mid)
-
-        dialog = MemoryPickerDialog(self, self.app, title="选择回忆卡", exclude_ids=exclude)
-        self.wait_window(dialog)
-        if dialog.result is not None:
-            self._set_mem_slot(slot_idx, dialog.result)
-
     def _set_mem_slot(self, slot_idx, mid, is_enemy: bool = False):
         """设置回忆卡槽位内容（使用当前队伍）。"""
         team_idx = self._current_team_index
